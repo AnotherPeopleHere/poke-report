@@ -400,6 +400,8 @@ ideas = {"generated": out["generated"], "lists": NL,
          "decks": [{"id": d, "name": deck_name[d], "share": round(players_by_deck[d] / max(1, total_players), 4), "deps": deps(d), "main": main_mons(d), "cards": deck_cards(d)} for d in idea_decks],
          "co": co,
          # main Pokémon of every archetype of the lab (the site works out the prize trade against your weak spots)
-         "mains": {d: main_mons(d) for d in lab_decks}}
+         "mains": {d: main_mons(d) for d in lab_decks},
+         # the cards each archetype plays in at least 40% of its lists (its "kit": Tools, Stadiums, defensive Pokémon...)
+         "kits": {d: [x[0] for x in deck_cards(d) if x[1] >= .4] for d in lab_decks}}
 json.dump(ideas, open(os.path.join(os.path.dirname(OUT) or ".", "ideas.json"), "w"), ensure_ascii=False, separators=(",", ":"))
 print("ideas:", len(ideas["usage"]), "cards in use,", len(co), "Pokémon with partners")

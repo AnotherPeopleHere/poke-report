@@ -1,5 +1,5 @@
 {
-"version": 1,
+"version": 2,
 "note": "Schede delle carte scritte a mano dal testo esatto (data/cards.json). Vedi assets/lab.js per l'uso.",
 "cards": {
 "Team Rocket's Watchtower": [
@@ -836,5 +836,301 @@
 "cost": 2
 }
 ]
+},
+"defense": {
+"Hero's Cape": {
+"hp": 100,
+"who": "attached",
+"via": "tool",
+"ace": true
+},
+"Growing Grass Energy": {
+"hp": 20,
+"who": "attached",
+"via": "energy",
+"sel": {
+"types": [
+"Grass"
+]
+}
+},
+"Cynthia's Power Weight": {
+"hp": 70,
+"who": "attached",
+"via": "tool",
+"sel": {
+"prefix": "Cynthia's"
+}
+},
+"Ancient Booster Energy Capsule": {
+"hp": 60,
+"who": "attached",
+"via": "tool",
+"sel": {
+"ancient": true
+}
+},
+"Lively Stadium": {
+"hp": 30,
+"who": "both",
+"via": "stadium",
+"sel": {
+"basic": true
+}
+},
+"Gravity Mountain": {
+"hp": -30,
+"who": "both",
+"via": "stadium",
+"sel": {
+"stage2": true
+}
+},
+"Ludicolo": {
+"hp": 40,
+"who": "team",
+"via": "ability"
+},
+"Ange Floette": {
+"hp": 150,
+"who": "both",
+"via": "stadium",
+"sel": {
+"prefix": "Mega Floette"
+}
+},
+"Okidogi": {
+"hp": 100,
+"who": "self",
+"via": "ability",
+"cond": "con Energia Oscurità"
+},
+"Tyrantrum": {
+"hp": 150,
+"who": "self",
+"via": "ability",
+"cond": "con Energia speciale"
+},
+"Conkeldurr": {
+"hp": 80,
+"who": "self",
+"via": "ability",
+"cond": "+40 per Energia Lotta: 2"
+},
+"Kakuna": {
+"red": 20,
+"who": "self",
+"via": "ability"
+},
+"Turtwig": {
+"red": 20,
+"who": "self",
+"via": "ability"
+},
+"Furfrou": {
+"red": 20,
+"who": "self",
+"via": "ability"
+},
+"Tangrowth": {
+"red": 30,
+"who": "self",
+"via": "ability"
+},
+"Mudsdale": {
+"red": 30,
+"who": "self",
+"via": "ability"
+},
+"Dubwool": {
+"red": 30,
+"who": "self",
+"via": "ability"
+},
+"Cetitan": {
+"red": 30,
+"who": "self",
+"via": "ability"
+},
+"Mega Diancie ex": {
+"red": 30,
+"who": "self",
+"via": "ability"
+},
+"Bouffalant ex": {
+"red": 30,
+"who": "self",
+"via": "ability"
+},
+"Regirock": {
+"red": 30,
+"who": "self",
+"via": "ability",
+"cond": "con Energia"
+},
+"Steelix": {
+"red": 60,
+"who": "self",
+"via": "ability",
+"cond": "a PS pieni",
+"once": true
+},
+"Bronzong": {
+"red": 10,
+"who": "team",
+"via": "ability"
+},
+"Bouffalant": {
+"red": 60,
+"who": "team",
+"via": "ability",
+"sel": {
+"basic": true,
+"types": [
+"Colorless"
+]
+},
+"cond": "con un altro Bouffalant in gioco"
+},
+"Klinklang": {
+"red": 20,
+"who": "team",
+"via": "ability",
+"cond": "con Energia Metallo",
+"sel": {
+"types": [
+"Metal"
+]
+}
+},
+"Aurorus": {
+"red": 50,
+"who": "team",
+"via": "ability",
+"cond": "con Energia Acqua",
+"sel": {
+"types": [
+"Water"
+]
+}
+},
+"Full Metal Lab": {
+"red": 30,
+"who": "both",
+"via": "stadium",
+"sel": {
+"types": [
+"Metal"
+]
+}
+},
+"Granite Cave": {
+"red": 30,
+"who": "both",
+"via": "stadium",
+"sel": {
+"prefix": "Steven's"
+}
+},
+"Steven's Carbink": {
+"red": 30,
+"who": "team",
+"via": "ability",
+"sel": {
+"prefix": "Steven's"
+}
+},
+"Custom Vest": {
+"red": 60,
+"who": "attached",
+"via": "tool",
+"frm": "mega",
+"sel": {
+"notMega": true
+}
+},
+"Sacred Charm": {
+"red": 30,
+"who": "attached",
+"via": "tool",
+"frm": "ability"
+},
+"Thick Scale": {
+"red": 50,
+"who": "attached",
+"via": "tool",
+"frm": [
+"Grass",
+"Fire",
+"Water",
+"Lightning"
+],
+"sel": {
+"types": [
+"Dragon"
+]
+}
+},
+"Haban Berry": {
+"red": 60,
+"who": "attached",
+"via": "tool",
+"frm": [
+"Dragon"
+],
+"once": true
+},
+"Occa Berry": {
+"red": 60,
+"who": "attached",
+"via": "tool",
+"frm": [
+"Fire"
+],
+"once": true
+},
+"Passho Berry": {
+"red": 60,
+"who": "attached",
+"via": "tool",
+"frm": [
+"Water"
+],
+"once": true
+},
+"Payapa Berry": {
+"red": 60,
+"who": "attached",
+"via": "tool",
+"frm": [
+"Psychic"
+],
+"once": true
+},
+"Colbur Berry": {
+"red": 60,
+"who": "attached",
+"via": "tool",
+"frm": [
+"Darkness"
+],
+"once": true
+},
+"Babiri Berry": {
+"red": 60,
+"who": "attached",
+"via": "tool",
+"frm": [
+"Metal"
+],
+"once": true
+},
+"Garbodor": {
+"red": 20,
+"who": "team",
+"via": "ability",
+"frm": "tool",
+"cond": "se l'attaccante ha un Oggetto"
+}
 }
 }
