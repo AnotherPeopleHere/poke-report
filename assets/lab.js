@@ -38,6 +38,9 @@ function plainWeak(R, weak){
     ${weak.length?`Le partite più difficili sono contro ${names(weak.map(x=>x.o.name))}.`:'Non ha avversari davvero difficili.'}${good.length?` Va forte contro ${names(good.map(x=>x.o.name))}.`:''}
     ${weak.length?' Nella scheda <b>Tech</b> trovi le carte che aiutano contro i mazzi difficili.':''}</p></div>`;
 }
+const S = () => App.lang()==='simple';
+const freq = sh => sh>=.05 ? 'lo incontri spesso' : sh>=.02 ? 'lo incontri ogni tanto' : 'lo incontri di rado';
+const toExpert = '<p class="src lab-foot">Vuoi percentuali e numeri di partite? <button type="button" class="linkbtn" data-lang-set="expert">Passa a Esperto</button></p>';
 function drawWeak(){
   const box=$('#labBody'); if(!box || !LAB) return;
   const R=rows(LAB, asId);
@@ -48,6 +51,12 @@ function drawWeak(){
   const list=R.list.filter(x=>x.o.share>=.004 || x.g>=20).sort(sortBy==='risk' ? (a,b)=>b.risk-a.risk : (a,b)=>b.o.share-a.o.share);
   const fc = R.field>=.52 ? 'good' : R.field<.48 ? 'bad' : '';
   const W=LAB.window||{};
+  if(S()){ const L=R.list.filter(x=>!x.mirror && x.o.share>=.01).sort((a,b)=>b.o.share-a.o.share).slice(0,12);
+    box.innerHTML = `<div class="lab-who">${spr(R.me.name)}<div><b>${esc(R.me.name)}</b><small class="src">il tuo ${App.gl('archetipo','archetipo')}</small></div>${pick}</div>${plainWeak(R, weak)}
+      <div class="lab-h"><h3>Contro chi giocherai più spesso</h3></div>
+      <div class="sw-list">${L.map(x=>{ const [c,t]= x.g<20?['few','Pochi dati']:x.adj<.47?['bad','Difficile']:x.adj>.53?['good','Favorevole']:['even','Alla pari'];
+        return `<div class="sw-r">${spr(x.o.name)}<div><b>${esc(x.o.name)}</b><small class="src">${freq(x.o.share)}</small></div><span class="sw-t ${c}">${t}</span></div>`; }).join('')}</div>${toExpert}`;
+    return; }
   box.innerHTML = `<div class="lab-who">${spr(R.me.name)}<div><b>${esc(R.me.name)}</b><small class="src">${pct(R.me.share,1)} dei giocatori · ${R.me.players.toLocaleString('it-IT')} liste</small></div>${pick}</div>
     ${plainWeak(R, weak)}
     <div class="lab-sum"><div><span>Contro il ${App.gl("meta","meta")}</span><b class="num ${fc}">${pct(R.field,1)}</b><small>vittorie attese, pesate su quanto è giocato ogni mazzo</small></div>
@@ -90,8 +99,18 @@ function drawTech(){
       <small class="src">${App.gl('tech','tech')} in ${pct(x.inc)} delle liste ${esc(R.me.name)} · di solito ${String(x.cop).replace('.',',')} ${x.cop>=1.5?'copie':'copia'}${x.all!=null?` · sul meta complessivo ${sgn(x.all)}`:''}</small>
       <div class="tc-per">${x.per.map(p=>`<span class="${p.lift>=0?'up':'dn'}" title="Con la carta ${pct(p.with)} su ${p.gw} partite · senza ${pct(p.without)} su ${p.go}">${spr(LAB.decks[p.k].name)}${sgn(p.lift)} <em>${p.gw}/${p.go}</em></span>`).join('')}</div></div>
       <div class="tc-a"><b class="num ${x.lift>=0?'good':'bad'}">${sgn(x.lift)}</b>${out?`<small>nel tuo mazzo: ${x.have}</small>`:x.have?`<small>nel tuo mazzo: ${x.have}</small>`:c?`<button type="button" class="btn small primary" data-addc="${esc(x.n)}" data-n="${q}">Aggiungi${q>1?' ×'+q:''}</button>`:''}</div></div>`; };
+  const plainT = T.length && good.length ? `<div class="lab-plain"><span class="lp-k">In parole semplici</span><p>Contro ${names(T.map(k=>LAB.decks[k].name))}, le liste ${esc(R.me.name)} che giocano <b>${esc(good[0].n)}</b> vincono più spesso di quelle che non la giocano${S()?'':` (${sgn(good[0].lift)})`}.${good[0].have?' Ce l’hai già nel mazzo.':` Prova ad aggiungerne ${Math.max(1,Math.round(good[0].cop))}.`}${bad.length?` Se ti serve spazio, valuta di togliere <b>${esc(bad[0].n)}</b>.`:''}</p></div>`:'';
+  if(S()){ const easy=(x,out)=>{ const c=DL.byName(x.n), q=Math.max(1,Math.round(x.cop)), vs=x.per.filter(p=>out?p.lift<-.02:p.lift>.02).map(p=>LAB.decks[p.k].name);
+      return `<div class="tc-r"><span class="tc-th">${c&&DL.thumb?DL.thumb(c):''}</span><div class="tc-b"><b>${esc(x.n)}</b><small class="src">${vs.length?`${out?'Va peggio':'Aiuta'} contro ${esc(vs.join(', '))}`:out?'Va un po’ peggio contro questi mazzi':'Aiuta un po’ contro questi mazzi'} · di solito ${q} ${q>1?'copie':'copia'}</small></div>
+        <div class="tc-a">${x.have?`<small>nel tuo mazzo: ${x.have}</small>`:out?'':c?`<button type="button" class="btn small primary" data-addc="${esc(x.n)}" data-n="${q}">Aggiungi${q>1?' ×'+q:''}</button>`:''}</div></div>`; };
+    box.innerHTML = `<div class="lab-who">${spr(R.me.name)}<div><b>${esc(R.me.name)}</b><small class="src">il tuo ${App.gl('archetipo','archetipo')}</small></div>${pick}</div>${plainT}
+      <div class="lab-h"><h3>Contro chi vuoi prepararti</h3><span class="src">già scelti i mazzi più difficili per te · tocca per cambiare</span></div>
+      <div class="lab-tgs">${opps.map(chip).join('')}</div>
+      ${!T.length?'<div class="empty-state"><b>Scegli almeno un mazzo</b>Tocca uno o più mazzi qui sopra.</div>':`<div class="lab-h"><h3>Carte da provare</h3></div><div class="tc-list">${good.length?good.slice(0,5).map(x=>easy(x,false)).join(''):'<p class="src">Nessuna carta fa una differenza chiara contro questi mazzi.</p>'}</div>
+      ${bad.length?`<div class="lab-h"><h3>Da togliere, se ti serve spazio</h3></div><div class="tc-list">${bad.slice(0,3).map(x=>easy(x,true)).join('')}</div>`:''}`}${toExpert}`;
+    return; }
   box.innerHTML = `<div class="lab-who">${spr(R.me.name)}<div><b>${esc(R.me.name)}</b><small class="src">${D.lists.toLocaleString('it-IT')} liste analizzate</small></div>${pick}</div>
-    ${T.length && good.length ? `<div class="lab-plain"><span class="lp-k">In parole semplici</span><p>Contro ${names(T.map(k=>LAB.decks[k].name))}, le liste ${esc(R.me.name)} che giocano <b>${esc(good[0].n)}</b> vincono più spesso di quelle che non la giocano (${sgn(good[0].lift)}).${good[0].have?' Ce l’hai già nel mazzo.':` Prova ad aggiungerne ${Math.max(1,Math.round(good[0].cop))}.`}${bad.length?` Se ti serve spazio, valuta di togliere <b>${esc(bad[0].n)}</b>.`:''}</p></div>`:''}
+    ${plainT}
     <div class="lab-h"><h3>Bersagli</h3><span class="src">i tuoi punti deboli sono già selezionati · tocca per cambiare</span></div>
     <div class="lab-tgs">${opps.map(chip).join('')}</div>
     ${!T.length?'<div class="empty-state"><b>Scegli almeno un bersaglio</b>Tocca uno o più mazzi qui sopra: il laboratorio cerca le carte che aiutano contro di loro.</div>':`
@@ -106,23 +125,25 @@ const SUB_LAB={Basic:'Base','Stage 1':'Fase 1','Stage 2':'Fase 2',MEGA:'Mega',Te
 const TY_IT={Grass:'Erba',Fire:'Fuoco',Water:'Acqua',Lightning:'Lampo',Psychic:'Psico',Fighting:'Lotta',Darkness:'Oscurità',Metal:'Metallo',Dragon:'Drago',Colorless:'Incolore'};
 async function ideasData(){ if(IDEAS) return IDEAS; const r=await fetch('data/ideas.json?v='+Math.floor(Date.now()/36e5)); if(!r.ok) throw new Error('ideas'); IDEAS=await r.json(); return IDEAS; }
 const useOf = n => (IDEAS.usage||{})[n] || 0;
+const useTxt = u => S() ? `<span class="${u<.01?'up':''}">${u<.01?'★ quasi nessuno la gioca: effetto sorpresa':u>=.3?'molto giocata':u>=.05?'giocata abbastanza':'poco giocata'}</span>` : `<span class="${u<.01?'up':''}">${u<.01?'★ sorpresa · ':''}in ${pct(u,u<.01?1:0)} delle liste</span>`;
 const uniq = list => { const m=new Map(); list.forEach(c=>{ if(!m.has(c.name)) m.set(c.name,c); }); return [...m.values()]; };
 const dmg = a => { const m=String(a[2]||'').match(/\d+/); return m ? +m[0] : 0; };
 function cardRow(c, why, extra){ const u=useOf(c.name), mine=DL.copies?DL.copies(c):0;
   return `<div class="tc-r"><span class="tc-th">${DL.thumb?DL.thumb(c):''}</span><div class="tc-b"><b>${esc(c.name)}</b><small class="src">${why}</small>
-    <div class="tc-per"><span class="${u<.01?'up':''}">${u<.01?'★ sorpresa · ':''}in ${pct(u,u<.01?1:0)} delle liste</span>${extra||''}</div></div>
+    <div class="tc-per">${useTxt(u)}${extra||''}</div></div>
     <div class="tc-a">${mine?`<small>nel tuo mazzo: ${mine}</small>`:`<button type="button" class="btn small" data-addc="${esc(c.name)}" data-n="1">Aggiungi</button>`}</div></div>`; }
 // the meta's weak spots: the types the main Pokémon of the most played decks are weak to, and attackers of those types
+let WEAK=null, ENG=null;
 function ideasWeak(){
   const by=new Map(); IDEAS.decks.forEach(d=>{ const ts=new Set(); d.main.forEach(m=>(m.w||[]).forEach(w=>ts.add(String(w).split(' ')[0])));
     ts.forEach(t=>{ if(!by.has(t)) by.set(t,{t, share:0, decks:[]}); const x=by.get(t); x.share+=d.share; x.decks.push(d); }); });
-  const types=[...by.values()].filter(x=>TY_IT[x.t]).sort((a,b)=>b.share-a.share).slice(0,3);
+  const types=[...by.values()].filter(x=>TY_IT[x.t]).sort((a,b)=>b.share-a.share).slice(0,3); WEAK=types;
   if(!types.length) return '<p class="src">I mazzi più giocati non hanno debolezze in comune.</p>';
   return types.map(x=>{ const att=uniq(DL.CARDS.filter(c=>c.sup==='P' && c.types.includes(x.t) && c.attacks.some(a=>dmg(a)>=60)))
       .map(c=>{ const best=c.attacks.reduce((m,a)=>{ const e=Math.max(1,(a[1]||[]).length), v=dmg(a)/e; return v>m.v?{v,a}:m; },{v:0}); return {c, eff:best.v, a:best.a, score:best.v + c.hp/60 - (c.sub.includes('Stage 2')?8:c.sub.includes('Stage 1')?3:0)}; })
-      .sort((a,b)=>b.score-a.score).slice(0,6);
-    return `<div class="id-ty"><div class="id-th"><span class="tdot ty-${x.t}"></span><b>${TY_IT[x.t]}</b><span class="src">colpisce in debolezza il <b>${pct(x.share,0)}</b> del meta: ${x.decks.map(d=>`${spr(d.name)}${esc(d.name)}`).join(' · ')}</span></div>
-      <div class="tc-list">${att.map(o=>cardRow(o.c, `${o.c.hp} PS · ${esc(o.a[0])}: ${esc(o.a[2])} con ${(o.a[1]||[]).length} energie${o.c.sub.includes('Basic')?' · Base':o.c.sub.includes('Stage 2')?' · Fase 2':' · Fase 1'}`)).join('')}</div></div>`; }).join('');
+      .sort((a,b)=>b.score-a.score).slice(0,S()?3:6); x.att=att;
+    return `<div class="id-ty"><div class="id-th"><span class="tdot ty-${x.t}"></span><b>${TY_IT[x.t]}</b><span class="src">${S()?'fa danni doppi a':`colpisce in debolezza il <b>${pct(x.share,0)}</b> del meta:`} ${x.decks.map(d=>`${spr(d.name)}${esc(d.name)}`).join(' · ')}</span></div>
+      <div class="tc-list">${att.map(o=>cardRow(o.c, S()?`Attacco ${esc(o.a[0])}: ${esc(o.a[2])} danni`:`${o.c.hp} PS · ${esc(o.a[0])}: ${esc(o.a[2])} con ${(o.a[1]||[]).length} energie${o.c.sub.includes('Basic')?' · Base':o.c.sub.includes('Stage 2')?' · Fase 2':' · Fase 1'}`)).join('')}</div></div>`; }).join('');
 }
 // the engines of the meta: what the most played decks lean on, and the cards that punish it.
 // Counters come from the card sheets (data/tags.json, written by hand from the exact card text); for each one the lab
@@ -206,17 +227,17 @@ function ideasEngines(){
       const exp=per.filter(x=>x.hit.length).reduce((s,x)=>s+x.d.share,0);
       return {n, c, rs, per, exp}; }).filter(Boolean).filter(x=>x.exp>0).sort((a,b)=>b.exp-a.exp || useOf(b.n)-useOf(a.n));
     const meta=tops.filter(d=>cards.some(x=>x.per.some(p=>p.d===d && p.hit.length))).reduce((s,d)=>s+d.share,0);
-    return {key,label,cards,meta}; }).filter(x=>x.cards.length).sort((a,b)=>b.meta-a.meta);
+    return {key,label,cards,meta}; }).filter(x=>x.cards.length).sort((a,b)=>b.meta-a.meta); ENG=sections;
   if(!sections.length) return '<p class="src">Nessuna carta schedata colpisce i mazzi più giocati.</p>';
   const one=x=>{ const u=useOf(x.n), mine=DL.copies?DL.copies(x.c):0, hitD=x.per.filter(p=>p.hit.length), missD=x.per.filter(p=>!p.hit.length && p.miss.length);
     return `<div class="tc-r en-r"><span class="tc-th">${DL.thumb?DL.thumb(x.c):''}</span><div class="tc-b"><b>${esc(x.n)}</b>
       <small class="src">${x.rs.map(r=>`${esc(roleTxt(r))}${viaTxt(r)?` · ${esc(viaTxt(r))}`:''}`).join(x.rs.some(r=>r.alt)?' <b>oppure</b> ':' · ')}</small>
-      <div class="tc-per"><span class="${u<.01?'up':''}">${u<.01?'★ sorpresa · ':''}in ${pct(u,u<.01?1:0)} delle liste</span><span>colpisce il ${pct(x.exp,0)} del meta</span></div>
+      <div class="tc-per">${useTxt(u)}<span>${S()?`colpisce ${x.per.filter(p=>p.hit.length).length} dei 10 mazzi più giocati`:`colpisce il ${pct(x.exp,0)} del meta`}</span></div>
       <details class="en-d"><summary>Chi colpisce davvero</summary><ul>${hitD.map(p=>`<li class="hit">${spr(p.d.name)}<b>${esc(p.d.name)}</b><span>${p.hit.slice(0,4).map(h=>`${esc(h[0])} <em>${pct(h[1])}</em>`).join(', ')}${p.miss.length?` <i class="nm">· non colpisce: ${p.miss.slice(0,3).map(h=>esc(h[0])+(h[3]?` (${esc(h[3])})`:'')).join(', ')}</i>`:''}</span></li>`).join('')}
         ${missD.length?missD.map(p=>`<li class="miss">${spr(p.d.name)}<b>${esc(p.d.name)}</b><span>non colpisce: ${p.miss.slice(0,4).map(h=>`${esc(h[0])}${h[3]?` (${esc(h[3])})`:''} <em>${pct(h[1])}</em>`).join(', ')}</span></li>`).join(''):''}</ul></details></div>
       <div class="tc-a">${mine?`<small>nel tuo mazzo: ${mine}</small>`:`<button type="button" class="btn small" data-addc="${esc(x.n)}" data-n="1">Aggiungi</button>`}</div></div>`; };
-  return sections.map(s=>`<div class="id-ty"><div class="id-th"><b>${s.label}</b><span class="src">le carte schedate qui sotto colpiscono mazzi che valgono il <b>${pct(s.meta,0)}</b> del meta (contano le carte presenti in almeno metà delle loro liste)</span></div>
-    <div class="tc-list">${s.cards.slice(0,8).map(one).join('')}</div></div>`).join('');
+  return sections.map(s=>`<div class="id-ty"><div class="id-th"><b>${s.label}</b><span class="src">${S()?'carte che rallentano i mazzi che si appoggiano a questo':`le carte schedate qui sotto colpiscono mazzi che valgono il <b>${pct(s.meta,0)}</b> del meta (contano le carte presenti in almeno metà delle loro liste)`}</span></div>
+    <div class="tc-list">${s.cards.slice(0,S()?4:8).map(one).join('')}</div></div>`).join('');
 }
 
 // what goes with a Pokémon: the cards that come with it in the lists, and what its card text asks for
@@ -235,10 +256,20 @@ function ideasSyn(){
   if(c.sub.includes('Stage 2')){ const rc=uniq(DL.CARDS.filter(x=>/rare candy/i.test(x.name) || /(search your deck for.{0,40}evolution|evolve.{0,60}(during your first turn|the turn you play))/.test(x.ltext))).sort((a,b)=>useOf(b.name)-useOf(a.name)).slice(0,4); if(rc.length) needs.push(['È una Fase 2: per evolvere prima', rc]); }
   if(c.retreat>=3){ const sw=uniq(DL.CARDS.filter(x=>x.sup==='T' && /switch your active pokémon|switch it with your active|retreat cost.{0,30}(less|0)/.test(x.ltext))).sort((a,b)=>useOf(b.name)-useOf(a.name)).slice(0,4); if(sw.length) needs.push([`Ritirata ${c.retreat}: per cambiare il Pokémon attivo`, sw]); }
   const co=(IDEAS.co[c.name]||[]).map(([n,r])=>({c:DL.byName(n), r})).filter(x=>x.c);
-  const grp=(sup,label)=>{ const L=co.filter(x=>x.c.sup===sup); return L.length?`<h4 class="gsub">${label}</h4><div class="id-co">${L.map(x=>`<span class="id-ci${DL.copies&&DL.copies(x.c)?' have':''}" title="${esc(x.c.name)}">${DL.thumb?DL.thumb(x.c):''}<small>${esc(x.c.name)}</small><b class="num">${pct(x.r)}</b></span>`).join('')}</div>`:''; };
-  return pick + `<div class="id-mon">${DL.thumb?DL.thumb(c):''}<div><b>${esc(c.name)}</b><small class="src">${c.hp} PS · ${esc(c.sub.map(x=>SUB_LAB[x]||x).join(' · '))}${co.length?` · nei dati: in ${pct(useOf(c.name),1)} delle liste`:' · poco giocato: niente dati sulle liste'}</small></div></div>
-    ${co.length?`<div class="lab-h"><h3>Va spesso insieme a</h3><span class="src">percentuale delle liste con ${esc(c.name)} che giocano anche la carta</span></div>${grp('P','Pokémon')}${grp('T','Allenatori')}${grp('E','Energie')}`:''}
-    ${needs.length?`<div class="lab-h"><h3>Cosa chiede il suo testo</h3><span class="src">dedotto dagli attacchi, dallo stadio e dalla ritirata</span></div>${needs.map(([t,L])=>`<h4 class="gsub">${t}</h4><div class="tc-list">${L.map(x=>cardRow(x, x.sup==='P'?'Pokémon':'Allenatore')).join('')}</div>`).join('')}`:''}`;
+  const grp=(sup,label)=>{ const L=co.filter(x=>x.c.sup===sup); return L.length?`<h4 class="gsub">${label}</h4><div class="id-co">${L.map(x=>`<span class="id-ci${DL.copies&&DL.copies(x.c)?' have':''}" title="${esc(x.c.name)}">${DL.thumb?DL.thumb(x.c):''}<small>${esc(x.c.name)}</small><b class="num">${S()?(x.r>=.8?'quasi sempre':x.r>=.5?'spesso':'a volte'):pct(x.r)}</b></span>`).join('')}</div>`:''; };
+  return pick + `<div class="id-mon">${DL.thumb?DL.thumb(c):''}<div><b>${esc(c.name)}</b><small class="src">${c.hp} PS · ${esc(c.sub.map(x=>SUB_LAB[x]||x).join(' · '))}${co.length?(S()?'':` · nei dati: in ${pct(useOf(c.name),1)} delle liste`):' · poco giocato: niente dati sulle liste'}</small></div></div>
+    ${co.length?`<div class="lab-h"><h3>Va spesso insieme a</h3><span class="src">${S()?`quanto spesso compare nei mazzi con ${esc(c.name)}`:`percentuale delle liste con ${esc(c.name)} che giocano anche la carta`}</span></div>${grp('P','Pokémon')}${grp('T','Allenatori')}${grp('E','Energie')}`:''}
+    ${needs.length?`<div class="lab-h"><h3>Cosa chiede il suo testo</h3><span class="src">${S()?'le carte che lo aiutano a funzionare':'dedotto dagli attacchi, dallo stadio e dalla ritirata'}</span></div>${needs.map(([t,L])=>`<h4 class="gsub">${t}</h4><div class="tc-list">${L.map(x=>cardRow(x, x.sup==='P'?'Pokémon':'Allenatore')).join('')}</div>`).join('')}`:''}`;
+}
+function plainIdeas(){
+  let t='';
+  if(isub==='weak' && WEAK && WEAK.length){ const a=WEAK[0], b=WEAK[1], at=(a.att||[]).slice(0,2).map(o=>o.c.name);
+    t=`Molti dei mazzi più giocati soffrono i Pokémon di tipo <b>${TY_IT[a.t]}</b>${b?` e <b>${TY_IT[b.t]}</b>`:''}: subiscono danni doppi. ${at.length?`Se vuoi sorprenderli, prova un attaccante ${TY_IT[a.t]} come ${names(at)}.`:''}`; }
+  if(isub==='eng' && ENG && ENG.length){ const s=ENG[0], cs=s.cards.slice(0,2).map(x=>x.n);
+    t=`Molti dei mazzi più forti si appoggiano a <b>${s.label}</b>. Carte come ${names(cs)} li rallentano: tocca “Chi colpisce davvero” per vedere su quali mazzi funzionano.`; }
+  if(isub==='syn' && synMon){ const co=(IDEAS.co[synMon]||[]).filter(([n])=>{ const c=DL.byName(n); return c && c.sup!=='E'; }).slice(0,3).map(x=>x[0]);
+    t= co.length ? `Chi gioca <b>${esc(synMon)}</b> di solito mette nel mazzo anche ${names(co)}. Più sotto trovi cosa chiede il suo testo, per esempio quali carte caricano le sue energie.` : `<b>${esc(synMon)}</b> è poco giocato nei tornei: qui sotto trovi cosa chiede il suo testo, utile per costruirci un mazzo nuovo.`; }
+  return t ? `<div class="lab-plain"><span class="lp-k">In parole semplici</span><p>${t}</p></div>` : '';
 }
 function drawIdeas(){
   const box=$('#labBody'); if(!box) return;
@@ -247,7 +278,8 @@ function drawIdeas(){
   const intro={weak:'I tipi a cui sono deboli i Pokémon principali dei mazzi più giocati, e gli attaccanti di quel tipo più efficienti. ★ sorpresa: quasi nessuno li gioca.',
     eng:'Su cosa si reggono i mazzi più giocati, e le carte del formato che lo bloccano o lo puniscono.',
     syn:'Per un Pokémon: le carte che lo accompagnano più spesso nelle liste e quelle che il suo testo richiede. Utile per un mazzo nuovo.'}[isub];
-  box.innerHTML = sub + `<p class="src id-intro">${intro}</p>` + (isub==='weak'?ideasWeak():isub==='eng'?ideasEngines():ideasSyn())
+  const content = isub==='weak'?ideasWeak():isub==='eng'?ideasEngines():ideasSyn();
+  box.innerHTML = sub + plainIdeas() + (S()?'':`<p class="src id-intro">${intro}</p>`) + content
     + `<p class="src lab-foot">Dati su ${(IDEAS.lists||0).toLocaleString('it-IT')} liste dei tornei online di Limitless, letti insieme al testo delle carte del formato. “Aggiungi” mette una copia nel mazzo che stai costruendo.</p>`;
 }
 
@@ -278,4 +310,5 @@ b.innerHTML='<svg class="i"><use href="#i-lab"/></svg><span class="lbl">Laborato
 const st=document.getElementById('bStats'); st.parentNode.insertBefore(b, st.nextSibling);
 b.addEventListener('click', open);
 App.openLab = open;
+App.on(w=>{ if(w==='lang' && document.getElementById('labBody')){ document.querySelectorAll('#labLang [data-lang-set]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.langSet===App.lang())); draw(); } });
 })();
