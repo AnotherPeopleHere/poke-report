@@ -245,3 +245,65 @@ lab = {
 }
 json.dump(lab, open(os.path.join(os.path.dirname(OUT) or ".", "lab.json"), "w"), ensure_ascii=False, separators=(",", ":"))
 print("lab:", len(lab_decks), "decks,", len(lab["mu"]), "pairings")
+
+# ---------- anti-meta lab, phase 2 (Tech): does playing a card change how an archetype does against each opponent? ----------
+# For each archetype with enough lists and each card that only part of its lists play, the win-loss-tie of the matches
+# played WITH that card, per opponent (and against the whole field). The site compares it with the archetype's total
+# (base) to tell the cards that help against your weak spots. Written to tech.json, loaded only when the Tech tab opens.
+TECH_MIN_LISTS, TECH_OPP, TECH_MIN_WITH = 40, 18, 8
+tech_opps = lab_decks[:TECH_OPP]
+opp_idx = {d: i for i, d in enumerate(lab_decks)}
+def card_name(x):
+    c = resolve(x); return c["n"] if c else x.get("name", "")
+def list_cards(L):
+    out = {}
+    for sec in ("pokemon", "trainer", "energy"):
+        for x in L.get(sec, []):
+            n = card_name(x); out[n] = out.get(n, 0) + x["count"]
+    return out
+tech_arch = [d for d in lab_decks if len(lists[d]) >= TECH_MIN_LISTS]
+inc = {}
+for d in tech_arch:
+    cnt, cop = collections.Counter(), collections.Counter()
+    for l in lists[d]:
+        for n, q in list_cards(l["list"]).items(): cnt[n] += 1; cop[n] += q
+    N = len(lists[d])
+    inc[d] = {n: (cnt[n] / N, cop[n] / cnt[n]) for n in cnt if 0.03 <= cnt[n] / N <= 0.97 and cnt[n] >= TECH_MIN_WITH}
+base = collections.defaultdict(lambda: [0, 0, 0])                       # (deck, opp or "all") -> W L T, lists known
+withc = collections.defaultdict(lambda: [0, 0, 0])                      # (deck, card, opp or "all") -> W L T
+for t in T:
+    pdeck, plist = {}, {}
+    for s in t["standings"] or []:
+        dk = (s.get("deck") or {}).get("id")
+        if dk and dk != "other": pdeck[s["player"]] = dk
+        if dk in inc and s.get("decklist"): plist[s["player"]] = list_cards(s["decklist"])
+    for m in t["pairings"] or []:
+        a, b = m.get("player1"), m.get("player2")
+        if not a or not b or a not in pdeck or b not in pdeck: continue
+        w = m.get("winner")
+        if w == a: ra, rb = 0, 1
+        elif w == b: ra, rb = 1, 0
+        elif w in (0, "0", None, "tie"): ra, rb = 2, 2
+        else: continue
+        for me, op, r in ((a, b, ra), (b, a, rb)):
+            if me not in plist: continue
+            dm, do = pdeck[me], pdeck[op]
+            keys = ["all"] if dm != do else []
+            if do in tech_opps: keys.append(opp_idx[do])
+            for k in keys:
+                base[(dm, k)][r] += 1
+                for n in plist[me]:
+                    if n in inc[dm]: withc[(dm, n, k)][r] += 1
+tech = {"generated": out["generated"], "decks": {}}
+for d in tech_arch:
+    names = sorted(inc[d], key=lambda n: -inc[d][n][0])
+    cards = []
+    for n in names:
+        rows = [[k if k != "all" else -1] + withc[(d, n, k)] for k in ["all"] + [opp_idx[o] for o in tech_opps]
+                if sum(withc[(d, n, k)]) >= 5]
+        if rows: cards.append([n, round(inc[d][n][0], 3), round(inc[d][n][1], 1), rows])
+    tech["decks"][d] = {"lists": len(lists[d]),
+                        "base": [[k if k != "all" else -1] + base[(d, k)] for k in ["all"] + [opp_idx[o] for o in tech_opps] if sum(base[(d, k)])],
+                        "cards": cards}
+json.dump(tech, open(os.path.join(os.path.dirname(OUT) or ".", "tech.json"), "w"), ensure_ascii=False, separators=(",", ":"))
+print("tech:", len(tech_arch), "decks,", sum(len(v["cards"]) for v in tech["decks"].values()), "cards")
