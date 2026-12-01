@@ -3,6 +3,7 @@ name: Aggiorna dati (meta, consigli, carte)
 on:
   schedule:
     - cron: "20 4 * * *"      # every day, 05:20 / 06:20 in Italy
+    - cron: "40 19 * * *"     # and in the evening, 20:40 / 21:40 in Italy: weekend Regionals show up on Sunday night
   workflow_dispatch: {}
 
 permissions:
