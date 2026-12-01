@@ -47,6 +47,26 @@ function labPick(){ const cur=LAB.decks.find(d=>d.id===asId);
       <p class="adrop-none src" hidden>Nessun archetipo trovato.</p></div></div></div>`; }
 const freq = sh => sh>=.05 ? 'lo incontri spesso' : sh>=.02 ? 'lo incontri ogni tanto' : 'lo incontri di rado';
 const toExpert = '<p class="src lab-foot">Vuoi percentuali e numeri di partite? <button type="button" class="linkbtn" data-lang-set="expert">Passa a Esperto</button></p>';
+/* prize trade against your weak spots, both ways: your attackers against their main Pokémon, and theirs against yours */
+function myAttackers(){ const m=new Map(); DL.getDeck().cards.forEach(k=>{ const c=DL.BY_KEY.get(k); if(c && c.sup==='P' && (ATT[c.name]||[]).some(a=>a[2]>=60)) m.set(c.name,c); }); return [...m.values()]; }
+function tradeBox(weak){
+  if(!IDEAS){ ideasData().then(()=>{ if(tab==='weak') drawWeak(); }).catch(()=>{}); return '<p class="src">Calcolo lo scambio premi…</p>'; }
+  const mine=myAttackers(); if(!mine.length || !weak.length) return '';
+  const rows=weak.map(x=>{ const mains=((IDEAS.mains||{})[x.o.id]||[]).map(m=>DL.byName(m.name)).filter(c=>c && c.hp); if(!mains.length) return null;
+    // for each of their main Pokémon: your best answer, and how fast it knocks out that answer
+    const fights=mains.map(t=>{ let best=null; mine.forEach(a=>{ const h=hitVs(a,t); if(!h) return; const back=hitVs(t,a);
+        const val=(prizesOf(t)/h.hits)/(prizesOf(a)/(back?back.hits:4))*h.sc; if(!best || val>best.val) best={a,h,back,val}; });
+      return best && {t, ...best}; }).filter(Boolean);
+    return fights.length ? {x, fights} : null; }).filter(Boolean);
+  if(!rows.length) return '';
+  const verdict = f => { const me=prizesOf(f.t)/f.h.hits, them=prizesOf(f.a)/(f.back?f.back.hits:4); return me>them*1.15?['good','a tuo favore']:me<them/1.15?['bad','a suo favore']:['even','alla pari']; };
+  if(S()) return `<div class="lab-h"><h3>Come vincere lo scambio</h3><span class="src">contro i mazzi più difficili per te</span></div><div class="tw-list">${rows.map(({x,fights})=>{ const f=fights[0], [vc,vt]=verdict(f);
+      return `<div class="tw">${spr(x.o.name)}<p>Contro <b>${esc(x.o.name)}</b> usa <b>${esc(f.a.name)}</b>: manda KO ${esc(f.t.name)} in ${f.h.hits===1?'un colpo':f.h.hits+' colpi'}${f.back?`, e a lui ne servono ${f.back.hits===1?'uno':f.back.hits} per mandarlo KO`:''}. Scambio <span class="sw-t ${vc}">${vt}</span></p></div>`; }).join('')}</div>`;
+  return `<div class="lab-h"><h3>Scambio premi contro i tuoi punti deboli</h3><span class="src">il tuo attaccante migliore contro ogni loro Pokémon principale, e viceversa</span></div>
+    <div class="tw-list">${rows.map(({x,fights})=>`<div class="tw tw-e"><div class="tw-h">${spr(x.o.name)}<b>${esc(x.o.name)}</b></div>${fights.map(f=>{ const [vc,vt]=verdict(f);
+      return `<div class="kv tw-r"><b>${esc(f.a.name)} → ${esc(f.t.name)}</b><i class="${f.h.hits===1?'ko':''}">${f.h.hits===1?'KO in 1':f.h.hits+' colpi'}</i><em>${f.back?`lui: ${f.back.hits===1?'KO in 1':f.back.hits+' colpi'} (${esc(f.back.nm)})`:'non ti manda KO'}</em><u title="premi che prendi : premi che concedi">${prizesOf(f.t)}:${prizesOf(f.a)}</u><span class="sw-t ${vc}">${vt}</span></div>`; }).join('')}</div>`).join('')}</div>
+    <p class="src lab-foot">Colpi “da manuale”: un attacco pulito contro il Pokémon pieno di PS, con debolezza e resistenza, senza Oggetti, Stadi o riduzioni di danno. Lo scambio confronta i premi che prendi per colpo con quelli che concedi per colpo subito.</p>`;
+}
 function drawWeak(){
   const box=$('#labBody'); if(!box || !LAB) return;
   const R=rows(LAB, asId);
@@ -60,12 +80,13 @@ function drawWeak(){
     box.innerHTML = `<div class="lab-who">${spr(R.me.name)}<div><b>${esc(R.me.name)}</b><small class="src">il tuo ${App.gl('archetipo','archetipo')}</small></div>${pick}</div>${plainWeak(R, weak)}
       <div class="lab-h"><h3>Contro chi giocherai più spesso</h3></div>
       <div class="sw-list">${L.map(x=>{ const [c,t]= x.g<20?['few','Pochi dati']:x.adj<.47?['bad','Difficile']:x.adj>.53?['good','Favorevole']:['even','Alla pari'];
-        return `<div class="sw-r">${spr(x.o.name)}<div><b>${esc(x.o.name)}</b><small class="src">${freq(x.o.share)}</small></div><span class="sw-t ${c}">${t}</span></div>`; }).join('')}</div>${toExpert}`;
+        return `<div class="sw-r">${spr(x.o.name)}<div><b>${esc(x.o.name)}</b><small class="src">${freq(x.o.share)}</small></div><span class="sw-t ${c}">${t}</span></div>`; }).join('')}</div>${tradeBox(weak)}${toExpert}`;
     return; }
   box.innerHTML = `<div class="lab-who">${spr(R.me.name)}<div><b>${esc(R.me.name)}</b><small class="src">${pct(R.me.share,1)} dei giocatori · ${R.me.players.toLocaleString('it-IT')} liste</small></div>${pick}</div>
     ${plainWeak(R, weak)}
     <div class="lab-sum"><div><span>Contro il ${App.gl("meta","meta")}</span><b class="num ${fc}">${pct(R.field,1)}</b><small>vittorie attese, pesate su quanto è giocato ogni mazzo</small></div>
       <div><span>I tuoi punti deboli</span>${weak.length?`<div class="lab-weak">${weak.map(x=>`<span class="lw">${spr(x.o.name)}<b>${esc(x.o.name)}</b><em class="num">${pct(x.adj)}</em></span>`).join('')}</div>`:'<b class="good" style="font-size:16px">Nessun matchup davvero sfavorevole</b>'}</div></div>
+    ${tradeBox(weak)}
     <div class="lab-h"><h3>${App.gl('matchup','Matchup')} contro il meta</h3><div class="seg" id="labSort"><button type="button" data-s="risk" aria-pressed="${sortBy==='risk'}">Per impatto</button><button type="button" data-s="share" aria-pressed="${sortBy==='share'}">Più giocati</button></div></div>
     <div class="lab-rows">${list.map(x=>{ const [tc,tl]=tag(x), v=x.mirror?.5:x.adj, w=Math.min(50,Math.abs(v-.5)*200);
       return `<div class="lab-r ${tc}">${spr(x.o.name)}<div class="lr-n"><b>${esc(x.o.name)}</b><small class="src">lo incontri nel ${pct(x.o.share,1)}${x.g?` · ${x.r[0]}-${x.r[1]}-${x.r[2]} in ${x.g} partite`:' · nessuna partita'}</small></div>
@@ -129,13 +150,17 @@ const SUB_LAB={Basic:'Base','Stage 1':'Fase 1','Stage 2':'Fase 2',MEGA:'Mega',Te
 const TY_IT={Grass:'Erba',Fire:'Fuoco',Water:'Acqua',Lightning:'Lampo',Psychic:'Psico',Fighting:'Lotta',Darkness:'Oscurità',Metal:'Metallo',Dragon:'Drago',Colorless:'Incolore'};
 let ATT={};
 async function ideasData(){ if(IDEAS) return IDEAS; const v=Math.floor(Date.now()/36e5);
-  const [r,a]=await Promise.all([fetch('data/ideas.json?v='+v), fetch('data/attacks.json?v='+v).catch(()=>null)]); if(!r.ok) throw new Error('ideas');
-  IDEAS=await r.json(); try{ if(a && a.ok) ATT=(await a.json()).cards||{}; }catch(e){} return IDEAS; }
+  const [r,a,tg]=await Promise.all([fetch('data/ideas.json?v='+v), fetch('data/attacks.json?v='+v).catch(()=>null), TAGS?null:fetch('data/tags.json?v='+v).catch(()=>null)]); if(!r.ok) throw new Error('ideas');
+  try{ if(a && a.ok) ATT=(await a.json()).cards||{}; }catch(e){} try{ if(tg && tg.ok) TAGS=(await tg.json()).cards||{}; }catch(e){}
+  IDEAS=await r.json(); return IDEAS; }
 /* ---------- prize trade: how an attacker does against a Pokémon (attack sheets in data/attacks.json, written from the card text) ---------- */
 const prizesOf = c => c.sub.includes('MEGA') || /^Mega /.test(c.name) ? 3 : c.sub.includes('ex') ? 2 : 1;
 function hitVs(att, def){
   // the best attack of "att" against "def": damage after Weakness and Resistance, hits to Knock Out
   const L=ATT[att.name]||[]; let best=null;
+  // its own walls (card sheets): e.g. Crustle takes no damage from Pokémon ex
+  const attEx=att.sub.includes('ex')||att.sub.includes('MEGA');
+  if(TAGS && (TAGS[def.name]||[]).some(r=>r.k==='exWall' && r.who==='self' && attEx && (r.vs!=='Basic ex' || att.sub.includes('Basic')))) return null;
   L.forEach(([nm,cost,typ,hi,fl,ex])=>{ if(typ==null || fl.includes('s')) return;
     const isEx=def.sub.includes('ex')||def.sub.includes('MEGA'), isEvo=def.sub.includes('Stage 1')||def.sub.includes('Stage 2');
     if(ex.onlyEx && !isEx) return;

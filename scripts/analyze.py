@@ -398,6 +398,8 @@ for n, ls in mon_lists.items():
 ideas = {"generated": out["generated"], "lists": NL,
          "usage": {n: round(k / NL, 4) for n, k in use.items() if k / NL >= .001},
          "decks": [{"id": d, "name": deck_name[d], "share": round(players_by_deck[d] / max(1, total_players), 4), "deps": deps(d), "main": main_mons(d), "cards": deck_cards(d)} for d in idea_decks],
-         "co": co}
+         "co": co,
+         # main Pokémon of every archetype of the lab (the site works out the prize trade against your weak spots)
+         "mains": {d: main_mons(d) for d in lab_decks}}
 json.dump(ideas, open(os.path.join(os.path.dirname(OUT) or ".", "ideas.json"), "w"), ensure_ascii=False, separators=(",", ":"))
 print("ideas:", len(ideas["usage"]), "cards in use,", len(co), "Pokémon with partners")
