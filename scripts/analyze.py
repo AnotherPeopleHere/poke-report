@@ -360,12 +360,24 @@ def main_mons(d):
     return out
 # the cards a deck plays (in at least 20% of its lists): the site checks which ones a counter actually hits
 def deck_cards(d):
-    ls = [list_cards(l["list"]) for l in lists[d]]
+    # cards with the same name can be different cards (e.g. Alakazam with or without an Ability): keep the print most played
+    ls = [l["list"] for l in lists[d]]
     if not ls: return []
-    cnt, cop = collections.Counter(), collections.Counter()
-    for cs in ls:
-        for n, q in cs.items(): cnt[n] += 1; cop[n] += q
-    return [[n, round(cnt[n] / len(ls), 2), round(cop[n] / cnt[n], 1)] for n in sorted(cnt, key=lambda k: -cnt[k]) if cnt[n] / len(ls) >= .2]
+    cnt, cop, prints = collections.Counter(), collections.Counter(), collections.defaultdict(collections.Counter)
+    for L in ls:
+        seen = {}
+        for sec in ("pokemon", "trainer", "energy"):
+            for x in L.get(sec, []):
+                n = card_name(x); seen[n] = seen.get(n, 0) + x["count"]
+                c = resolve(x)
+                if c: prints[n][f'{c["p"][0][0]} {c["p"][0][1]}'] += x["count"]
+        for n, q in seen.items(): cnt[n] += 1; cop[n] += q
+    out = []
+    for n in sorted(cnt, key=lambda k: -cnt[k]):
+        if cnt[n] / len(ls) < .2: continue
+        pr = prints[n].most_common(1)[0][0] if prints[n] else ""
+        out.append([n, round(cnt[n] / len(ls), 2), round(cop[n] / cnt[n], 1), pr])
+    return out
 idea_decks = lab_decks[:14]
 co = {}
 mon_lists = collections.defaultdict(list)

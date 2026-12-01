@@ -150,12 +150,18 @@ function roleTxt(r){ const tgt=r.target==='all'?'di tutti i Pokémon avversari':
   case 'stage2Bounce': return 'Rimanda in mano 2 Energie di un Fase 2 attivo';
   case 'basicKO': return 'Mette KO un Pokémon Base attivo';
   } return r.k; }
+const HAND=/if this pok[eé]mon is in your hand/i, ONCE=/once during your turn/i, SELF_ACTIVE=/(if|as long as) this pok[eé]mon is in the active spot/i;
 // what a role hits in a deck's list: [card, share of lists playing it, copies]
 function hitsOf(r, d){ const out=[], miss=[];
-  d.cards.forEach(([n,inc,cop])=>{ const c=DL.byName(n); if(!c) return; let hit=false, rel=false;
+  d.cards.forEach(([n,inc,cop,pr])=>{ const c=(pr && DL.byPrint && DL.byPrint(pr)) || DL.byName(n); if(!c) return; let hit=false, rel=false, why='';
     switch(r.k){
     case 'abilityLock': if(c.sup==='P' && c.abilities.length){ rel=true; const s=r.sel||{};
-        hit=(!s.types || s.types.some(t=>c.types.includes(t))) && (!s.evolution || isEvo(c)) && (!s.rulebox || isRB(c)) && (s.future!==false || !c.sub.includes('Future')) && (!s.stage || s.stage.some(st=>c.sub.includes(st))); } break;
+        hit=(!s.types || s.types.some(t=>c.types.includes(t))) && (!s.evolution || isEvo(c)) && (!s.rulebox || isRB(c)) && (s.future!==false || !c.sub.includes('Future')) && (!s.stage || s.stage.some(st=>c.sub.includes(st)));
+        if(hit){ // an Ability is blocked only where the lock reaches: Pokémon in play (not in the hand), and the right spot
+          const live=c.abilities.filter(ab=>!HAND.test(ab[1]));
+          if(!live.length){ hit=false; why='si usa dalla mano'; }
+          else if(s.zone==='active' && live.every(ab=>ONCE.test(ab[1]) && !SELF_ACTIVE.test(ab[1]))){ hit=false; why='solo se è in attivo, di solito la usa dalla panchina'; }
+          else if(s.zone==='bench' && live.every(ab=>SELF_ACTIVE.test(ab[1]))){ hit=false; why='funziona solo in attivo'; } } } break;
     case 'toolLock': case 'toolRemoval': hit=c.trainerKind==='Tool'; break;
     case 'specialEnergyRemoval': case 'specialEnergySnipe': case 'specialEnergyWall': case 'specialEnergyPunish': hit=c.sup==='E' && !c.isBasicEnergy; break;
     case 'stadiumRemoval': hit=c.trainerKind==='Stadium'; break;
@@ -166,7 +172,7 @@ function hitsOf(r, d){ const out=[], miss=[];
     case 'evoBonus': hit=c.sup==='P' && (r.vs==='Stage 2' ? c.sub.includes('Stage 2') : isEvo(c)); break;
     case 'evoWall': case 'devolve': hit=c.sup==='P' && isEvo(c); break;
     case 'basicKO': hit=c.sup==='P' && c.sub.includes('Basic'); break; }
-    if(hit) out.push([n,inc,cop]); else if(rel) miss.push([n,inc,cop]); });
+    if(hit) out.push([n,inc,cop]); else if(rel) miss.push([n,inc,cop,why]); });
   return {hit:out, miss}; }
 const CATS=[
   ['abil','Abilità',['abilityLock']],
@@ -194,8 +200,8 @@ function ideasEngines(){
     return `<div class="tc-r en-r"><span class="tc-th">${DL.thumb?DL.thumb(x.c):''}</span><div class="tc-b"><b>${esc(x.n)}</b>
       <small class="src">${x.rs.map(r=>`${esc(roleTxt(r))}${viaTxt(r)?` · ${esc(viaTxt(r))}`:''}`).join(x.rs.some(r=>r.alt)?' <b>oppure</b> ':' · ')}</small>
       <div class="tc-per"><span class="${u<.01?'up':''}">${u<.01?'★ sorpresa · ':''}in ${pct(u,u<.01?1:0)} delle liste</span><span>colpisce il ${pct(x.exp,0)} del meta</span></div>
-      <details class="en-d"><summary>Chi colpisce davvero</summary><ul>${hitD.map(p=>`<li class="hit">${spr(p.d.name)}<b>${esc(p.d.name)}</b><span>${p.hit.slice(0,4).map(h=>`${esc(h[0])} <em>${pct(h[1])}</em>`).join(', ')}${p.miss.length?` <i class="nm">· non colpisce: ${p.miss.slice(0,3).map(h=>esc(h[0])).join(', ')}</i>`:''}</span></li>`).join('')}
-        ${missD.length?missD.map(p=>`<li class="miss">${spr(p.d.name)}<b>${esc(p.d.name)}</b><span>non colpisce: ${p.miss.slice(0,4).map(h=>`${esc(h[0])} <em>${pct(h[1])}</em>`).join(', ')}</span></li>`).join(''):''}</ul></details></div>
+      <details class="en-d"><summary>Chi colpisce davvero</summary><ul>${hitD.map(p=>`<li class="hit">${spr(p.d.name)}<b>${esc(p.d.name)}</b><span>${p.hit.slice(0,4).map(h=>`${esc(h[0])} <em>${pct(h[1])}</em>`).join(', ')}${p.miss.length?` <i class="nm">· non colpisce: ${p.miss.slice(0,3).map(h=>esc(h[0])+(h[3]?` (${esc(h[3])})`:'')).join(', ')}</i>`:''}</span></li>`).join('')}
+        ${missD.length?missD.map(p=>`<li class="miss">${spr(p.d.name)}<b>${esc(p.d.name)}</b><span>non colpisce: ${p.miss.slice(0,4).map(h=>`${esc(h[0])}${h[3]?` (${esc(h[3])})`:''} <em>${pct(h[1])}</em>`).join(', ')}</span></li>`).join(''):''}</ul></details></div>
       <div class="tc-a">${mine?`<small>nel tuo mazzo: ${mine}</small>`:`<button type="button" class="btn small" data-addc="${esc(x.n)}" data-n="1">Aggiungi</button>`}</div></div>`; };
   return sections.map(s=>`<div class="id-ty"><div class="id-th"><b>${s.label}</b><span class="src">le carte schedate qui sotto colpiscono mazzi che valgono il <b>${pct(s.meta,0)}</b> del meta (contano le carte presenti in almeno metà delle loro liste)</span></div>
     <div class="tc-list">${s.cards.slice(0,8).map(one).join('')}</div></div>`).join('');
