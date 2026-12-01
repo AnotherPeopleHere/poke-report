@@ -425,6 +425,11 @@ const W = {
   notes:{title:'Note', desc:'Un promemoria tutto tuo: liste da provare, matchup, cose da ricordare', go:null, render:()=>{ const t=App.prefs().notes||'';
     return `<textarea class="wnote" id="wNote" maxlength="${NOTE_MAX}" placeholder="Scrivi qui le tue note: le ritrovi su ogni dispositivo.">${esc(t)}</textarea><div class="wnote-c src"><span id="wNoteS"></span><span id="wNoteN">${t.length}/${NOTE_MAX}</span></div>`; }},
   cp:{title:'Championship Points', desc:'I tuoi punti Play! Pokémon del GCC e l’obiettivo', go:null, render:cpWidget},
+  start:{title:'Come iniziare', desc:'I primi passi per chi è nuovo del gioco competitivo', go:null, render:()=>`<ol class="wstart">
+    <li><b>Scegli un mazzo</b><span>In <a href="#consigli" class="link">Consigli</a> trovi i mazzi più adatti a te: “Apri la lista nel deck builder” lo copia tra i tuoi.</span></li>
+    <li><b>Controllalo</b><span>Nel <a href="#deck" class="link">deck builder</a> il “Controllo del mazzo” ti dice cosa manca, il Laboratorio del Prof. contro chi fatica.</span></li>
+    <li><b>Gioca e segna</b><span>In <a href="#tornei" class="link">Tornei</a> registra le partite, anche una sola: il sito ti mostra come vai e contro chi.</span></li>
+    <li><b>Parole nuove?</b><span>Tocca le parole sottolineate, oppure apri il <button type="button" class="linkbtn" data-glossary>Glossario</button>.</span></li></ol>`},
   quick:{title:'Accesso rapido', desc:'Scorciatoie alle sezioni del sito', go:null, render:()=>`<div class="qlinks">
     <a href="#deck"><svg class="i"><use href="#i-deck"/></svg>I miei mazzi</a><a href="#tornei"><svg class="i"><use href="#i-trophy"/></svg>Registra un torneo</a>
     <a href="#meta"><svg class="i"><use href="#i-chart"/></svg>Meta report</a><a href="#news"><svg class="i"><use href="#i-news"/></svg>Notizie</a></div>`},
@@ -459,6 +464,13 @@ const W = {
   metafy:{title:'Coach e link', desc:'I tuoi link Metafy salvati', go:'#metafy', render:()=>{ const L=App.prefs().links||[];
     return L.length ? L.slice(0,5).map(l=>`<a class="btn small" style="margin:0 6px 6px 0" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.name)} ↗</a>`).join('') : `<p class="src">Salva i tuoi coach nella pagina <a class="link" href="#metafy">Metafy</a>.</p>`; }}
 };
+// Home layouts proposed by the first-run question (the user can change everything with "Personalizza")
+const PRESETS = {
+  new:     ['start','quick','deck','reco','meta','news','notes'],
+  friends: ['quick','deck','perf','reco','meta','news','recent','notes'],
+  pro:     ['perf','cp','deck','meta','regionals','recent','reco','news','notes'],
+};
+App.homePreset = k => { const L=PRESETS[k]; if(!L) return; const p=App.prefs(); p.widgets=L.filter(id=>W[id]).map(id=>({id})); p.cpOffered=true; App.Store.savePrefs(); if(App.page==='home') renderHome(); };
 const DEFAULT = [{id:'quick'},{id:'cp'},{id:'notes'},{id:'deck'},{id:'perf'},{id:'reco'},{id:'meta'},{id:'news'},{id:'regionals'},{id:'recent'}];
 const layout = () => { const p=App.prefs(); if(!Array.isArray(p.widgets)) p.widgets = DEFAULT.map(x=>({...x}));
   if(!p.cpOffered){ p.cpOffered=true; if(!p.widgets.some(w=>w.id==='cp')) p.widgets.splice(1,0,{id:'cp'}); }   // new widget: shown once to existing users too
@@ -575,6 +587,7 @@ $('#bEditHome').addEventListener('click',()=>{ const on=document.body.classList.
 /* ---------- wiring ---------- */
 function renderAll(){ renderHome(); renderTornei(); renderMetafy(); }
 App.renderAll = renderAll;
+document.addEventListener('click',e=>{ if(e.target.closest('[data-glossary]') && App.glossary) App.glossary(); });
 App.on(w=>{ if(w==='lang') renderAll(); });
 renderMeta(); renderNews();
 // tournaments registered before lists were copied: attach the list of the saved deck they used

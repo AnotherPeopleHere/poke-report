@@ -1888,3 +1888,11 @@ html[data-lang="simple"] .tc-per span{font-family:var(--body);font-weight:600}
 .health li{display:grid;grid-template-columns:20px 1fr;gap:8px;align-items:start;line-height:1.45}
 .hd{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font:800 11px var(--body);background:var(--sunk);color:var(--muted)}
 .h-ok .hd{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)} .h-bad .hd{background:var(--bad-soft);color:var(--bad)} .h-warn .hd{background:color-mix(in srgb,#e08a2c 18%,transparent);color:#c46f12} .h-tip .hd{color:var(--accent)}
+
+/* first run */
+.wl-q{margin:6px 0 10px;font:700 17px var(--display)}
+.wl-list{display:flex;flex-direction:column;gap:8px}
+.wl-i{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;padding:14px 16px;border-radius:14px;border:1px solid var(--line);background:var(--panel);color:var(--fg);font:inherit;cursor:pointer;transition:border-color .15s,background .15s,transform .15s}
+.wl-i:hover,.wl-i:focus-visible{border-color:var(--accent);background:var(--accent-soft);outline:none} .wl-i:active{transform:scale(.98)}
+.wl-i b{font:700 16px var(--display)} .wl-i span{color:var(--muted);font-size:13px;line-height:1.4}
+.wstart{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:10px} .wstart li{padding-left:4px} .wstart b{display:block;font-weight:700} .wstart span{color:var(--muted);font-size:13px;line-height:1.45}
