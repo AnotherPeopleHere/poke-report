@@ -143,7 +143,7 @@ function drawRound(t){
       x.games.map((g,j)=>`<div class="lv-g"><span class="src">${x.bo==='bo3'?'Game '+(j+1):'Partita'}</span>
         <div class="seg">${[['F','Primo'],['S','Secondo']].map(([k,l])=>`<button type="button" data-f="${j}:${k}" aria-pressed="${g.first===k}">${l}</button>`).join('')}</div>
         <div class="lv-wlt">${['W','L','T'].map(k=>`<button type="button" class="${k}" data-g="${j}:${k}" aria-pressed="${g.res===k}">${GL[k]}</button>`).join('')}</div></div>`).join('')}
-    <input class="lv-note" id="lvNote" placeholder="Nota (facoltativa): es. ha giocato Iono a 2 premi" value="${esc(x.note||'')}" autocomplete="off">
+    <input class="lv-note" id="lvNote" placeholder="Nota (facoltativa): es. ha giocato Boss's Orders a 2 premi" value="${esc(x.note||'')}" autocomplete="off">
     ${quick?'<p class="hint lv-qh">Tocca il risultato per salvare il round.</p>':`<button type="button" class="btn primary lv-save" id="lvSave">${!isNew?'Salva modifiche':'Salva round '+n}</button>`}`;
   box.onclick=e=>{
     const o=e.target.closest('[data-o]'); if(o){ x.opp=o.dataset.o; drawRound(t); return; }

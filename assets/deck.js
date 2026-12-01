@@ -296,19 +296,21 @@ function health(cards){
   out.push(draw<6?['bad',`Solo <b>${draw} Aiuti per pescare o cercare carte</b>: rischi di restare senza mosse. Le liste giocano di solito 8–12 Aiuti.`]
     : supp>16?['warn',`<b>${supp} Aiuti</b>: tanti, puoi giocarne solo uno per turno. Valuta di sostituirne qualcuno con Strumenti.`]:['ok',`<b>${supp} Aiuti</b>: la pesca è a posto.`]);
   // search for Pokémon
-  out.push(search<3?['warn',`Solo <b>${search} carte per cercare Pokémon</b> (come Ultra Ball o Nest Ball): aggiungerne qualcuna rende il mazzo più costante.`]:['ok',`<b>${search} carte per cercare Pokémon</b>: bene.`]);
+  out.push(search<3?['warn',`Solo <b>${search} carte per cercare Pokémon</b> (come Ultra Ball o Buddy-Buddy Poffin): aggiungerne qualcuna rende il mazzo più costante.`]:['ok',`<b>${search} carte per cercare Pokémon</b>: bene.`]);
   // evolution lines: each Evolution has what it evolves from (or Rare Candy for Stage 2)
   const candy=names.has('Rare Candy');
-  cs.filter(c=>c.sup==='P' && c.from).map(c=>c.name).filter((v,i,a)=>a.indexOf(v)===i).forEach(nm=>{ const c=BY_NAME.get(nm.toLowerCase()); if(!c) return;
+  cs.filter(c=>c.sup==='P' && c.from).map(c=>c.name).filter((v,i,a)=>a.indexOf(v)===i).forEach(nm=>{ const c=cs.find(x=>x.name===nm)||BY_NAME.get(nm.toLowerCase()); if(!c) return;
+    // some Evolutions go into play straight from the hand (e.g. Talonflame ex's Excited Dive with a Colorless Mega in play)
+    if(/(if )?this pok[eé]mon is in your hand[^]{0,200}?(put|play) this pok[eé]mon onto your bench/.test(c.ltext)) return;
     if(!names.has(c.from)){ const pre=BY_NAME.get(c.from.toLowerCase()), base=pre&&pre.from;
       if(c.sub.includes('Stage 2') && candy && base && names.has(base)) return;
       out.push(['bad',`<b>${esc(nm)}</b> si evolve da <b>${esc(c.from)}</b>, che non è nel mazzo${c.sub.includes('Stage 2')&&!candy?' (e non c’è Rare Candy per saltarlo)':''}.`]); } });
   // energy: enough, and of the types the attacks need
   const provided=new Set(cs.filter(c=>c.sup==='E').map(c=>c.isBasicEnergy?c.name.replace(' Energy',''):'*'));
   const copiesOf=nm=>cs.filter(x=>x.name===nm).length;
-  const need=new Map(); cs.filter(c=>c.sup==='P' && (copiesOf(c.name)>=2 || c.sub.includes('ex') || c.sub.includes('MEGA'))).forEach(c=>c.attacks.forEach(a=>(a[1]||[]).forEach(t=>{ if(t!=='Colorless' && TYPE_W[t]) need.set(t,(need.get(t)||[]).concat(c.name)); })));
+  const need=new Map(); cs.filter(c=>c.sup==='P' && (copiesOf(c.name)>=3 || c.sub.includes('MEGA') || c.sub.includes('Stage 2'))).forEach(c=>c.attacks.forEach(a=>(a[1]||[]).forEach(t=>{ if(t!=='Colorless' && TYPE_W[t]) need.set(t,(need.get(t)||[]).concat(c.name)); })));
   const miss=[...need.keys()].filter(t=>!provided.has(t) && !provided.has('*'));
-  if(miss.length) out.push(['warn',`Nessuna Energia <b>${miss.map(t=>TYPE_W[t]).join(', ')}</b> per gli attacchi di ${App.names?App.names([...new Set(miss.flatMap(t=>need.get(t)))].slice(0,3)):''}. Se non hai altri modi per darle, aggiungine qualcuna.`]);
+  if(miss.length) out.push(['tip',`Nessuna Energia <b>${miss.map(t=>TYPE_W[t]).join(', ')}</b> per gli attacchi di ${App.names?App.names([...new Set(miss.flatMap(t=>need.get(t)))].slice(0,3)):''}. Se non hai altri modi per darle, aggiungine qualcuna.`]);
   out.push(energy>16?['warn',`<b>${energy} Energie</b>: tante. Di solito ne bastano 7–14: lo spazio in più serve per pescare.`]:energy<5&&need.size?['warn',`Solo <b>${energy} Energie</b>: ok se le cerchi o le acceleri con altre carte, altrimenti rischi di non attaccare.`]:['ok',`<b>${energy} Energie</b>.`]);
   // retreat
   if(heavy.length && !sw) out.push(['warn',`${App.names?App.names(heavy.slice(0,2)):esc(heavy[0])} ${heavy.length>1?'hanno':'ha'} una ritirata alta e nel mazzo non ci sono carte per cambiare il Pokémon attivo (come Switch).`]);
