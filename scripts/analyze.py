@@ -307,3 +307,77 @@ for d in tech_arch:
                         "cards": cards}
 json.dump(tech, open(os.path.join(os.path.dirname(OUT) or ".", "tech.json"), "w"), ensure_ascii=False, separators=(",", ":"))
 print("tech:", len(tech_arch), "decks,", sum(len(v["cards"]) for v in tech["decks"].values()), "cards")
+
+# ---------- anti-meta lab, phase 3 (Idee): weak spots and engines of the meta, and what goes with what ----------
+# ideas.json: how many lists play each card (usage), what the most played decks depend on (abilities, tools, special
+# energy, items, Rare Candy, Pokémon ex...) and the weakness of their main Pokémon, and for every Pokémon played in
+# enough lists the cards that come with it most often (co-occurrence). Loaded only when the Idee tab opens.
+all_lists = [l["list"] for d in lists for l in lists[d]]
+NL = max(1, len(all_lists))
+use = collections.Counter()
+parsed = []
+for L in all_lists:
+    cs = list_cards(L); parsed.append(cs)
+    for n in cs: use[n] += 1
+pool_by_name = {}
+for c in pool: pool_by_name.setdefault(c["n"], c)
+def kind(n):
+    c = pool_by_name.get(n); return c or {}
+def deps(d):
+    ls = [list_cards(l["list"]) for l in lists[d]]
+    if not ls: return None
+    acc = collections.Counter()
+    for cs in ls:
+        for n, q in cs.items():
+            c = kind(n); st = c.get("st", []); s = c.get("s")
+            if s == "P":
+                if c.get("ab"): acc["abil"] += q
+                if "ex" in st or "MEGA" in st or "Mega" in n.split(): acc["ex"] += q
+                if "Stage 2" in st: acc["stage2"] += q
+                if "Basic" in st: acc["basic"] += q
+            elif s == "T":
+                if "Pokémon Tool" in st: acc["tool"] += q
+                elif "Item" in st: acc["item"] += q
+                if n == "Rare Candy": acc["candy"] += q
+            elif s == "E":
+                if "Special" in st: acc["spe"] += q
+                else: acc["energy"] += q
+    return {k: round(v / len(ls), 1) for k, v in acc.items()}
+def main_mons(d):
+    out = []
+    ls = [list_cards(l["list"]) for l in lists[d]]
+    for ic in deck_icons.get(d, []):
+        parts = ic.lower().split("-"); mega = "mega" in parts; base = [p for p in parts if p not in ("mega", "ex")][:1]
+        if not base: continue
+        cnt = collections.Counter()
+        for cs in ls:
+            for n, q in cs.items():
+                w = re.sub(r"[^a-z0-9 ]", " ", n.lower()).split()
+                if base[0] in w and (("mega" in w) == mega) and kind(n).get("s") == "P": cnt[n] += q
+        if cnt:
+            n = max(cnt, key=lambda k: (("ex" in kind(k).get("st", [])), cnt[k]))
+            c = kind(n); out.append({"name": n, "w": c.get("w", []), "r": c.get("r", []), "t": c.get("t", [])})
+    return out
+idea_decks = lab_decks[:14]
+co = {}
+mon_lists = collections.defaultdict(list)
+for cs in parsed:
+    for n in cs:
+        if kind(n).get("s") == "P": mon_lists[n].append(cs)
+for n, ls in mon_lists.items():
+    if len(ls) < 15: continue
+    cnt = collections.Counter()
+    for cs in ls:
+        for m in cs:
+            if m != n: cnt[m] += 1
+    rows = []
+    for m, k in cnt.items():
+        rate = k / len(ls); base_rate = use[m] / NL
+        if rate >= .25: rows.append((rate * min(3, rate / max(base_rate, .01)), m, round(rate, 2)))
+    co[n] = [[m, r] for _, m, r in sorted(rows, reverse=True)[:16]]
+ideas = {"generated": out["generated"], "lists": NL,
+         "usage": {n: round(k / NL, 4) for n, k in use.items() if k / NL >= .001},
+         "decks": [{"id": d, "name": deck_name[d], "share": round(players_by_deck[d] / max(1, total_players), 4), "deps": deps(d), "main": main_mons(d)} for d in idea_decks],
+         "co": co}
+json.dump(ideas, open(os.path.join(os.path.dirname(OUT) or ".", "ideas.json"), "w"), ensure_ascii=False, separators=(",", ":"))
+print("ideas:", len(ideas["usage"]), "cards in use,", len(co), "Pokémon with partners")
