@@ -26,6 +26,7 @@ const TOURS = {
     ['#detail', 'Scheda della carta', 'Testo completo, debolezza e ritirata. Con le frecce scegli la versione della carta che preferisci.'],
     ['#bExport', 'Esporta', 'Copia la lista per TCG Live o scarica un’immagine del mazzo da condividere.'],
     ['#bStats', 'Statistiche', 'Rischio di mulligan, probabilità di pescare le carte chiave e una mano di prova.'],
+    ['#bLab', 'Laboratorio del Prof.', 'Studia il tuo mazzo: contro chi fatica, quali carte lo aiutano e idee per sorprendere il meta. Scegli tu se in linguaggio Semplice o Esperto.'],
   ],
   meta: [
     ['#metaKpis', 'Il meta in breve', 'L’archetipo più forte, quanti ce ne sono e i Regional analizzati, dai dati di Limitless.'],

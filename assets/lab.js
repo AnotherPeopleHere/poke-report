@@ -1,4 +1,4 @@
-/* ===== Anti-meta lab (deck builder): how the deck you are building does against the decks people play.
+/* ===== Laboratorio del Prof. (deck builder): how the deck you are building does against the decks people play.
    Data: data/lab.json, made every night from the online tournaments of Limitless (scripts/analyze.py):
    each archetype's share of the field and the win-loss-tie of every pairing. Loaded only when the lab is opened.
    Phase 1: "Punti deboli". "Tech" and "Idee" come next. */
@@ -289,7 +289,7 @@ function drawIdeas(){
 
 function open(){
   const d=$('#dlg2'), body=$('#dlg2Body');
-  body.innerHTML = `<div class="dlg-h"><div><h2>Laboratorio anti-meta</h2><p class="hint" style="margin:2px 0 0">Come va il mazzo che stai costruendo contro i mazzi più giocati.</p></div>
+  body.innerHTML = `<div class="dlg-h"><div><h2>Laboratorio del Prof.</h2><p class="hint" style="margin:2px 0 0">Studia il tuo mazzo, trova i punti deboli e come rinforzarlo.</p></div>
     <span class="seg lab-lang" id="labLang" title="Linguaggio">${[['simple','Semplice'],['expert','Esperto']].map(([k,l])=>`<button type="button" data-lang-set="${k}" aria-pressed="${App.lang()===k}">${l}</button>`).join('')}</span><button class="xclose" type="button" value="close" aria-label="Chiudi">✕</button></div>
     <div class="seg lab-tabs" role="tablist"><button type="button" data-tab="weak" aria-pressed="${tab==='weak'}">Punti deboli</button><button type="button" data-tab="tech" aria-pressed="${tab==='tech'}">Tech</button><button type="button" data-tab="ideas" aria-pressed="${tab==='ideas'}">Idee</button></div>
     <div id="labBody"><p class="src">Carico i dati del meta…</p></div>`;
@@ -315,7 +315,7 @@ function open(){
 }
 
 /* the button, next to Statistiche */
-const b=document.createElement('button'); b.className='tb'; b.id='bLab'; b.type='button'; b.title='Laboratorio anti-meta: come va il mazzo contro il meta';
+const b=document.createElement('button'); b.className='tb'; b.id='bLab'; b.type='button'; b.title='Laboratorio del Prof.: studia il tuo mazzo, trova i punti deboli e come rinforzarlo';
 b.innerHTML='<svg class="i"><use href="#i-lab"/></svg><span class="lbl">Laboratorio</span>';
 const st=document.getElementById('bStats'); st.parentNode.insertBefore(b, st.nextSibling);
 b.addEventListener('click', open);
