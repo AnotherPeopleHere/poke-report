@@ -229,3 +229,19 @@ json.dump(out, open(OUT, "w"), ensure_ascii=False)
 print(json.dumps(out["window"]), len(res), "archetypes")
 for x in res[:10]:
     print(f'{x["name"][:28]:28} share {x["share"]*100:5.1f}% games {x["games"]:5} wr {x["wr"]*100:5.1f} adj {x["wrAdj"]*100:5.1f} trend {x["trend"]} exotic {x["exotic"]} {x["style"]["styles"]} d{x["style"]["difficulty"]}')
+
+# ---------- anti-meta lab (deck builder): the full matchup table of the decks people play ----------
+# lab.json, next to the recommendations: every archetype with at least LAB_MIN players, its share of the field,
+# and win-loss-tie of every pairing between them (mirror included), so the site can tell your weak spots against the meta.
+LAB_MIN = 25
+lab_decks = [d for d, n in players_by_deck.most_common() if n >= LAB_MIN]
+lab_idx = {d: i for i, d in enumerate(lab_decks)}
+lab = {
+    "generated": out["generated"], "window": out["window"],
+    "decks": [{"id": d, "name": deck_name[d], "icons": deck_icons.get(d, []), "players": players_by_deck[d],
+               "share": round(players_by_deck[d] / max(1, total_players), 4)} for d in lab_decks],
+    # "i,j": [wins, losses, ties] of deck i against deck j
+    "mu": {f"{lab_idx[a]},{lab_idx[b]}": r for (a, b), r in mu.items() if a in lab_idx and b in lab_idx and sum(r)},
+}
+json.dump(lab, open(os.path.join(os.path.dirname(OUT) or ".", "lab.json"), "w"), ensure_ascii=False, separators=(",", ":"))
+print("lab:", len(lab_decks), "decks,", len(lab["mu"]), "pairings")
