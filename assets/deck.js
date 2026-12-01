@@ -789,11 +789,11 @@ App.on(w=>{ if(w==='data' && dview==='lib') renderLib(); if(w==='page' && App.pa
 
 /* tabs */
 const mq=window.matchMedia('(max-width:760px)');
-function showTab(t){ document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t)); ['pool','deck'].forEach(id=>$('#'+id).classList.toggle('on',id===t)); if(mq.matches) window.scrollTo({top:0}); }
-$('#tabs').addEventListener('click',e=>{ const b=e.target.closest('button'); if(b) showTab(b.dataset.t); });
+function showTab(t){ if(t!=='pool' && t!=='deck') return; document.querySelectorAll('#tabs button[data-t]').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t)); ['pool','deck'].forEach(id=>$('#'+id).classList.toggle('on',id===t)); if(mq.matches) window.scrollTo({top:0}); }
+$('#tabs').addEventListener('click',e=>{ const b=e.target.closest('button[data-t]'); if(b) showTab(b.dataset.t); });   // only Carte / Mazzo: the tools that sit in this bar on phones are not tabs
 // phone: the deck tools (undo, statistics, export) sit in the sticky bar next to Carte / Mazzo
 function placeTools(){ const g=$('#deckTools'); if(mq.matches){ if(g.parentNode.id!=='tabs') $('#tabs').append(g); } else if(g.parentNode.id==='tabs') $('#dvEdit .deckname').after(g); }
-function syncTabs(){ placeTools(); if(mq.matches) showTab(document.querySelector('#tabs [aria-selected="true"]')?.dataset.t||'pool'); else ['pool','deck'].forEach(id=>$('#'+id).classList.add('on')); }
+function syncTabs(){ placeTools(); if(mq.matches) showTab(document.querySelector('#tabs [data-t][aria-selected="true"]')?.dataset.t||'pool'); else ['pool','deck'].forEach(id=>$('#'+id).classList.add('on')); }
 mq.addEventListener?mq.addEventListener('change',syncTabs):mq.addListener(syncTabs); syncTabs();
 
 let toastT;
