@@ -284,7 +284,10 @@ function health(cards){
   const draw=cnt(c=>c.trainerKind==='Supporter' && /draw|search your deck/.test(c.ltext));
   const search=cnt(c=>c.sup==='T' && c.trainerKind!=='Supporter' && /search your deck for .{0,40}pok[eé]mon/.test(c.ltext));
   const energy=cnt(c=>c.sup==='E');
-  const sw=cnt(c=>c.sup==='T' && /switch your active pok[eé]mon|switch it with your active/.test(c.ltext));
+  // ways to change your Active Pokémon: any "switch your Active ... with 1 of your Benched" (also Team Rocket's Giovanni, Surfer…),
+  // Abilities/attacks that switch this Pokémon, and cards that lower or remove the Retreat Cost (Air Balloon, Rescue Board…)
+  const PIVOT=/(switch your active [^.]{0,40}pok[eé]mon with 1 of your benched|switch (it|this pok[eé]mon) with (your active|1 of your benched)|retreat cost[^.]{0,70}(less|is 0)|ha(s|ve) no retreat cost)/;
+  const sw=cnt(c=>PIVOT.test(c.ltext));
   const heavy=[...new Set(cs.filter(c=>c.sup==='P' && c.retreat>=3).map(c=>c.name))];
   // basics: enough to start (mulligan) and to set up
   out.push(basics<6?['bad',`Solo <b>${basics} Pokémon Base</b>: rischi spesso di non averne in mano a inizio partita (${App.gl?App.gl('mulligan','mulligan'):'mulligan'}). Di solito se ne giocano almeno 8.`]
