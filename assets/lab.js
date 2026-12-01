@@ -127,7 +127,25 @@ function drawTech(){
 /* ---------- Idee: what the meta is weak to, what it depends on, and what goes with a Pokémon ---------- */
 const SUB_LAB={Basic:'Base','Stage 1':'Fase 1','Stage 2':'Fase 2',MEGA:'Mega',Tera:'Teracristal',Ancient:'Antico',Future:'Futuro'};
 const TY_IT={Grass:'Erba',Fire:'Fuoco',Water:'Acqua',Lightning:'Lampo',Psychic:'Psico',Fighting:'Lotta',Darkness:'Oscurità',Metal:'Metallo',Dragon:'Drago',Colorless:'Incolore'};
-async function ideasData(){ if(IDEAS) return IDEAS; const r=await fetch('data/ideas.json?v='+Math.floor(Date.now()/36e5)); if(!r.ok) throw new Error('ideas'); IDEAS=await r.json(); return IDEAS; }
+let ATT={};
+async function ideasData(){ if(IDEAS) return IDEAS; const v=Math.floor(Date.now()/36e5);
+  const [r,a]=await Promise.all([fetch('data/ideas.json?v='+v), fetch('data/attacks.json?v='+v).catch(()=>null)]); if(!r.ok) throw new Error('ideas');
+  IDEAS=await r.json(); try{ if(a && a.ok) ATT=(await a.json()).cards||{}; }catch(e){} return IDEAS; }
+/* ---------- prize trade: how an attacker does against a Pokémon (attack sheets in data/attacks.json, written from the card text) ---------- */
+const prizesOf = c => c.sub.includes('MEGA') || /^Mega /.test(c.name) ? 3 : c.sub.includes('ex') ? 2 : 1;
+function hitVs(att, def){
+  // the best attack of "att" against "def": damage after Weakness and Resistance, hits to Knock Out
+  const L=ATT[att.name]||[]; let best=null;
+  L.forEach(([nm,cost,typ,hi,fl,ex])=>{ if(typ==null || fl.includes('s')) return;
+    const isEx=def.sub.includes('ex')||def.sub.includes('MEGA'), isEvo=def.sub.includes('Stage 1')||def.sub.includes('Stage 2');
+    if(ex.onlyEx && !isEx) return;
+    let d=typ + (isEx&&ex.ex||0) + (isEvo&&ex.evo||0) + (def.sub.includes('Stage 2')&&ex.st2||0) + (def.sub.includes('Basic')&&ex.basic||0);
+    if(!fl.includes('w') && (def.weak||[]).some(w=>att.types.some(t=>String(w).startsWith(t)))) d*=2;
+    if(!fl.includes('r')) (def.res||[]).forEach(r=>{ if(att.types.some(t=>String(r).startsWith(t))) d-=+(String(r).match(/\d+/)||[0])[0]; });
+    if(d<=0) return; const hits=Math.ceil(def.hp/d);
+    const pen=(fl.includes('q')?.6:1)*(fl.includes('n')?.85:1)*(fl.includes('d')?.9:1)*(fl.includes('c')?.9:1)*(fl.includes('e')?.7:fl.includes('v')?.9:1);
+    const sc=pen/hits; if(!best || sc>best.sc) best={nm, cost:cost.length, d:Math.round(d), hits, fl, sc}; });
+  return best; }
 const useOf = n => (IDEAS.usage||{})[n] || 0;
 const useTxt = u => S() ? `<span class="${u<.01?'up':''}">${u<.01?'★ quasi nessuno la gioca: effetto sorpresa':u>=.3?'molto giocata':u>=.05?'giocata abbastanza':'poco giocata'}</span>` : `<span class="${u<.01?'up':''}">${u<.01?'★ sorpresa · ':''}in ${pct(u,u<.01?1:0)} delle liste</span>`;
 const uniq = list => { const m=new Map(); list.forEach(c=>{ if(!m.has(c.name)) m.set(c.name,c); }); return [...m.values()]; };
@@ -143,11 +161,21 @@ function ideasWeak(){
     ts.forEach(t=>{ if(!by.has(t)) by.set(t,{t, share:0, decks:[]}); const x=by.get(t); x.share+=d.share; x.decks.push(d); }); });
   const types=[...by.values()].filter(x=>TY_IT[x.t]).sort((a,b)=>b.share-a.share).slice(0,3); WEAK=types;
   if(!types.length) return '<p class="src">I mazzi più giocati non hanno debolezze in comune.</p>';
-  return types.map(x=>{ const att=uniq(DL.CARDS.filter(c=>c.sup==='P' && c.types.includes(x.t) && c.attacks.some(a=>dmg(a)>=60)))
-      .map(c=>{ const best=c.attacks.reduce((m,a)=>{ const e=Math.max(1,(a[1]||[]).length), v=dmg(a)/e; return v>m.v?{v,a}:m; },{v:0}); return {c, eff:best.v, a:best.a, score:best.v + c.hp/60 - (c.sub.includes('Stage 2')?8:c.sub.includes('Stage 1')?3:0)}; })
-      .sort((a,b)=>b.score-a.score).slice(0,S()?3:6); x.att=att;
+  return types.map(x=>{
+    // the main Pokémon of those decks that are weak to this type (with their share of the meta)
+    const tg=[]; x.decks.forEach(d=>d.main.forEach(m=>{ if((m.w||[]).some(w=>String(w).startsWith(x.t))){ const c=DL.byName(m.name); if(c && c.hp && !tg.some(t=>t.c.name===c.name)) tg.push({c, share:d.share}); } }));
+    const att=uniq(DL.CARDS.filter(c=>c.sup==='P' && c.types.includes(x.t) && ATT[c.name])).map(c=>{
+        const vs=tg.map(t=>({t, h:hitVs(c,t.c)})).filter(v=>v.h); if(!vs.length) return null;
+        // prize trade: prizes you take per hit against the prizes you give when it is Knocked Out; then how fast it is ready
+        const give=prizesOf(c); let v=0; vs.forEach(({t,h})=>{ v+=t.share*prizesOf(t.c)*h.sc; });
+        const mc=Math.max(...vs.map(z=>z.h.cost)), ready=(c.sub.includes('Stage 2')?.7:c.sub.includes('Stage 1')?.85:1)*(1.2-.08*mc)*(.85+Math.min(c.hp,330)/1100);   // fewer Energy and more HP: ready sooner, lasts longer
+        return {c, vs, give, score:v/give*ready}; }).filter(Boolean).sort((a,b)=>b.score-a.score).slice(0,S()?3:6); x.att=att;
     return `<div class="id-ty"><div class="id-th"><span class="tdot ty-${x.t}"></span><b>${TY_IT[x.t]}</b><span class="src">${S()?'fa danni doppi a':`colpisce in debolezza il <b>${pct(x.share,0)}</b> del meta:`} ${x.decks.map(d=>`${spr(d.name)}${esc(d.name)}`).join(' · ')}</span></div>
-      <div class="tc-list">${att.map(o=>cardRow(o.c, S()?`Attacco ${esc(o.a[0])}: ${esc(o.a[2])} danni`:`${o.c.hp} PS · ${esc(o.a[0])}: ${esc(o.a[2])} con ${(o.a[1]||[]).length} energie${o.c.sub.includes('Basic')?' · Base':o.c.sub.includes('Stage 2')?' · Fase 2':' · Fase 1'}`)).join('')}</div></div>`; }).join('');
+      <div class="tc-list">${att.map(o=>{ const one=o.vs.filter(v=>v.h.hits===1).map(v=>v.t.c.name), st=o.c.sub.includes('Basic')?'Base':o.c.sub.includes('Stage 2')?'Fase 2':'Fase 1';
+        const why = S() ? `${one.length?`Manda KO in un colpo ${esc(one.slice(0,2).join(' e '))}`:`Mette KO ${esc(o.vs[0].t.c.name)} in ${o.vs[0].h.hits} colpi`}. Se va KO concedi ${o.give} ${o.give>1?'premi':'premio'}.`
+          : `${o.c.hp} PS · ${st} · se va KO concede ${o.give} ${o.give>1?'premi':'premio'}`;
+        const chips = S() ? '' : o.vs.map(({t,h})=>`<span class="${h.hits===1?'up':''}" title="${esc(h.nm)}: ${h.d} danni (debolezza inclusa) contro ${t.c.hp} PS${h.fl.includes('c')?' · media con le monete':''}${h.fl.includes('v')?' · dipende dalla partita':''}${h.fl.includes('q')?' · serve una condizione':''}">${esc(t.c.name)}: ${h.hits===1?'KO in 1':h.hits+' colpi'} <em>${esc(h.nm)} ${h.d}${h.fl.includes('v')||h.fl.includes('c')?'~':''}</em> · ${prizesOf(t.c)}:${o.give}</span>`).join('');
+        return cardRow(o.c, why, chips); }).join('')}</div></div>`; }).join('');
 }
 // the engines of the meta: what the most played decks lean on, and the cards that punish it.
 // Counters come from the card sheets (data/tags.json, written by hand from the exact card text); for each one the lab
@@ -268,7 +296,7 @@ function ideasSyn(){
 function plainIdeas(){
   let t='';
   if(isub==='weak' && WEAK && WEAK.length){ const a=WEAK[0], b=WEAK[1], at=(a.att||[]).slice(0,2).map(o=>o.c.name);
-    t=`Molti dei mazzi più giocati soffrono i Pokémon di tipo <b>${TY_IT[a.t]}</b>${b?` e <b>${TY_IT[b.t]}</b>`:''}: subiscono danni doppi. ${at.length?`Se vuoi sorprenderli, prova un attaccante ${TY_IT[a.t]} come ${names(at)}.`:''}`; }
+    t=`Molti dei mazzi più giocati soffrono i Pokémon di tipo <b>${TY_IT[a.t]}</b>${b?` e <b>${TY_IT[b.t]}</b>`:''}: subiscono danni doppi. ${at.length?`Se vuoi sorprenderli, prova un attaccante ${TY_IT[a.t]} come ${names(at)}: sono quelli che fanno lo scambio di ${App.gl('premi','premi')} migliore.`:''}`; }
   if(isub==='eng' && ENG && ENG.length){ const s=ENG[0], cs=s.cards.slice(0,2).map(x=>x.n);
     t=`Molti dei mazzi più forti si appoggiano a <b>${s.label}</b>. Carte come ${names(cs)} li rallentano: tocca “Chi colpisce davvero” per vedere su quali mazzi funzionano.`; }
   if(isub==='syn' && synMon){ const co=(IDEAS.co[synMon]||[]).filter(([n])=>{ const c=DL.byName(n); return c && c.sup!=='E'; }).slice(0,3).map(x=>x[0]);
@@ -279,7 +307,7 @@ function drawIdeas(){
   const box=$('#labBody'); if(!box) return;
   if(!IDEAS){ box.innerHTML='<p class="src">Carico i dati del meta…</p>'; ideasData().then(drawIdeas).catch(()=>{ box.innerHTML='<div class="empty-state"><b>Dati non disponibili</b>Riprova tra poco.</div>'; }); return; }
   const sub=`<div class="seg id-sub">${[['weak','Debolezze del meta'],['eng','Motori da colpire'],['syn','Sinergie']].map(([k,l])=>`<button type="button" data-isub="${k}" aria-pressed="${isub===k}">${l}</button>`).join('')}</div>`;
-  const intro={weak:'I tipi a cui sono deboli i Pokémon principali dei mazzi più giocati, e gli attaccanti di quel tipo più efficienti. ★ sorpresa: quasi nessuno li gioca.',
+  const intro={weak:'I tipi a cui sono deboli i Pokémon principali dei mazzi più giocati, e gli attaccanti di quel tipo che fanno lo scambio di premi migliore: quanti colpi servono per il KO (debolezza inclusa), quanti premi prendi e quanti ne concedi. ★ sorpresa: quasi nessuno li gioca. ~ = danno medio (monete o dipende dalla partita).',
     eng:'Su cosa si reggono i mazzi più giocati, e le carte del formato che lo bloccano o lo puniscono.',
     syn:'Per un Pokémon: le carte che lo accompagnano più spesso nelle liste e quelle che il suo testo richiede. Utile per un mazzo nuovo.'}[isub];
   const content = isub==='weak'?ideasWeak():isub==='eng'?ideasEngines():ideasSyn();

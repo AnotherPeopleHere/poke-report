@@ -48,6 +48,9 @@ jobs:
           pip install --quiet pillow
           python scripts/build_hashes.py data/cards.json data/hashes.json
 
+      - name: Attack sheets (real damage of every attack, read from the card text)
+        run: python scripts/build_attacks.py data/cards.json data/attacks.json
+
       - name: Sprites of new Pokémon (same style and size as the others)
         run: python scripts/build_sprites.py
 
