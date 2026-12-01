@@ -39,13 +39,18 @@ function plainWeak(R, weak){
     ${weak.length?' Nella scheda <b>Tech</b> trovi le carte che aiutano contro i mazzi difficili.':''}</p></div>`;
 }
 const S = () => App.lang()==='simple';
+// "Valuta come": the same archetype picker as the Meta page (sprites, share, search)
+function labPick(){ const cur=LAB.decks.find(d=>d.id===asId);
+  return `<div class="lab-as"><span>Valuta come</span><div class="adrop lab-drop"><button type="button" class="adrop-btn" aria-haspopup="listbox" aria-expanded="false">${cur?spr(cur.name):''}<span class="nm">${cur?esc(cur.name):'Scegli l’archetipo'}</span>${cur?`<span class="sh">${pct(cur.share,1)}</span>`:''}</button>
+    <div class="adrop-menu" hidden><input type="search" class="adrop-q" placeholder="Cerca un archetipo…" aria-label="Cerca un archetipo">
+      <ul role="listbox">${LAB.decks.map(d=>`<li role="option" tabindex="-1" data-as="${esc(d.id)}" data-q="${esc(d.name.toLowerCase())}" aria-selected="${d.id===asId}">${spr(d.name)}<span class="nm">${esc(d.name)}</span><span class="sh">${pct(d.share,1)}</span></li>`).join('')}</ul>
+      <p class="adrop-none src" hidden>Nessun archetipo trovato.</p></div></div></div>`; }
 const freq = sh => sh>=.05 ? 'lo incontri spesso' : sh>=.02 ? 'lo incontri ogni tanto' : 'lo incontri di rado';
 const toExpert = '<p class="src lab-foot">Vuoi percentuali e numeri di partite? <button type="button" class="linkbtn" data-lang-set="expert">Passa a Esperto</button></p>';
 function drawWeak(){
   const box=$('#labBody'); if(!box || !LAB) return;
   const R=rows(LAB, asId);
-  const opts=LAB.decks.map(d=>`<option value="${esc(d.id)}" ${d.id===asId?'selected':''}>${esc(d.name)} · ${pct(d.share,1)}</option>`).join('');
-  const pick=`<label class="lab-as"><span>Valuta come</span><select id="labAs"><option value="">— scegli l’archetipo —</option>${opts}</select></label>`;
+  const pick=labPick();
   if(!R){ box.innerHTML=`<div class="lab-who">${pick}</div><div class="empty-state"><b>Archetipo non riconosciuto</b>Il tuo mazzo non somiglia a nessun archetipo giocato abbastanza nei tornei online. Scegli qui sopra quello più vicino per vedere i suoi matchup.</div>`; return; }
   const weak=R.list.filter(x=>!x.mirror && x.g>=20 && x.adj<.47).sort((a,b)=>b.risk-a.risk).slice(0,3);
   const list=R.list.filter(x=>x.o.share>=.004 || x.g>=20).sort(sortBy==='risk' ? (a,b)=>b.risk-a.risk : (a,b)=>b.o.share-a.o.share);
@@ -76,8 +81,7 @@ function drawTech(){
   const box=$('#labBody'); if(!box || !LAB) return;
   if(!TECH){ box.innerHTML='<p class="src">Carico le statistiche delle carte…</p>'; techData().then(drawTech).catch(()=>{ box.innerHTML='<div class="empty-state"><b>Dati non disponibili</b>Non riesco a caricare le statistiche delle carte: riprova tra poco.</div>'; }); return; }
   const R=rows(LAB, asId), D=TECH.decks[asId];
-  const opts=LAB.decks.map(d=>`<option value="${esc(d.id)}" ${d.id===asId?'selected':''}>${esc(d.name)} · ${pct(d.share,1)}</option>`).join('');
-  const pick=`<label class="lab-as"><span>Valuta come</span><select id="labAs"><option value="">— scegli l’archetipo —</option>${opts}</select></label>`;
+  const pick=labPick();
   if(!R || !D){ box.innerHTML=`<div class="lab-who">${R?spr(R.me.name)+`<div><b>${esc(R.me.name)}</b></div>`:''}${pick}</div><div class="empty-state"><b>${R?'Troppe poche liste':'Archetipo non riconosciuto'}</b>${R?'Per suggerire dei tech servono almeno 40 liste di questo archetipo nei tornei online.':'Scegli qui sopra l’archetipo più vicino al tuo mazzo.'}</div>`; return; }
   const base=new Map(D.base.map(r=>[r[0], r.slice(1)]));
   const opps=[...base.keys()].filter(k=>k>=0 && LAB.decks[k].id!==asId);
@@ -291,6 +295,9 @@ function open(){
     <div id="labBody"><p class="src">Carico i dati del meta…</p></div>`;
   d.classList.add('sheet','labdlg'); if(!d.open) d.showModal(); d.addEventListener('close',()=>d.classList.remove('labdlg'),{once:true});
   data().then(L=>{ asId=guess(L); targets=null; draw(); }).catch(()=>{ $('#labBody').innerHTML='<div class="empty-state"><b>Dati non disponibili</b>Non riesco a caricare i dati del meta: controlla la connessione e riprova.</div>'; });
+  body.oninput=e=>{ if(!e.target.classList.contains('adrop-q')) return; const q=e.target.value.trim().toLowerCase(), m=e.target.closest('.adrop-menu'); let n=0;
+    m.querySelectorAll('li').forEach(li=>{ const ok=!q||li.dataset.q.includes(q); li.hidden=!ok; if(ok) n++; }); m.querySelector('.adrop-none').hidden=!!n; };
+  body.onkeydown=e=>{ if(e.target.classList.contains('adrop-q') && e.key==='Enter'){ const li=e.target.closest('.adrop-menu').querySelector('li:not([hidden])'); if(li){ e.preventDefault(); li.click(); } } };
   body.onchange=e=>{ if(e.target.id==='labAs'){ asId=e.target.value; targets=null; draw(); } if(e.target.id==='synIn'){ const c=DL.byName(e.target.value); if(c && c.sup==='P'){ synMon=c.name; drawIdeas(); } } };
   body.onclick=e=>{ const s=e.target.closest('[data-s]'); if(s){ sortBy=s.dataset.s; draw(); return; }
     const tb=e.target.closest('[data-tab]'); if(tb){ tab=tb.dataset.tab; body.querySelectorAll('[data-tab]').forEach(x=>x.setAttribute('aria-pressed',x===tb)); draw(); return; }
@@ -298,6 +305,9 @@ function open(){
     const ad=e.target.closest('[data-addc]'); if(ad && tab==='ideas'){ const c=DL.byName(ad.dataset.addc); if(c){ const n0=DL.getDeck().cards.length; DL.addCard(c,1); if(DL.getDeck().cards.length===n0) ad.outerHTML=`<small class="tc-no">${n0>=60?'Il mazzo ha già 60 carte':'Limite di copie raggiunto'}</small>`; else drawIdeas(); } return; }
     if(ad){ const c=DL.byName(ad.dataset.addc); if(c){ const n0=DL.getDeck().cards.length; DL.addCard(c, +ad.dataset.n||1);
       if(DL.getDeck().cards.length===n0){ const why = n0>=60 ? 'Il mazzo ha già 60 carte: togline una prima (vedi sotto “Da valutare se togliere”)' : 'Non si può aggiungere: limite di copie o di ACE SPEC'; ad.outerHTML=`<small class="tc-no">${why}</small>`; } else drawTech(); } return; }
+    const db=e.target.closest('.lab-drop .adrop-btn'); if(db){ const m=db.parentNode.querySelector('.adrop-menu'), o=m.hidden; m.hidden=!o; db.parentNode.classList.toggle('open',o); db.setAttribute('aria-expanded',o); if(o){ const q=m.querySelector('.adrop-q'); q.value=''; m.querySelectorAll('li').forEach(li=>li.hidden=false); q.focus(); const cur=m.querySelector('[aria-selected="true"]'); if(cur) cur.scrollIntoView({block:'nearest'}); } return; }
+    const pk=e.target.closest('[data-as]'); if(pk){ asId=pk.dataset.as; targets=null; draw(); return; }
+    if(!e.target.closest('.lab-drop')){ const m=body.querySelector('.lab-drop .adrop-menu'); if(m && !m.hidden){ m.hidden=true; m.parentNode.classList.remove('open'); } }
     const lg=e.target.closest('[data-lang-set]'); if(lg){ App.setLang(lg.dataset.langSet); body.querySelectorAll('#labLang [data-lang-set]').forEach(x=>x.setAttribute('aria-pressed',x===lg)); return; }
     const is=e.target.closest('[data-isub]'); if(is){ isub=is.dataset.isub; drawIdeas(); return; }
     const sm=e.target.closest('[data-syn]'); if(sm){ synMon=sm.dataset.syn; isub='syn'; drawIdeas(); return; }
