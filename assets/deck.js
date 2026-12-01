@@ -388,7 +388,7 @@ function renderStats(){
   const prized=(k)=>N>=6&&k? choose(N-k,6-k)/choose(N,6) : 0; // all copies prized
   const mullClass = mull<=.15?'good':mull<=.25?'warnc':'badc';
   $('#stats').innerHTML = `
-    <div class="kpi"><div><span>Rischio mulligan</span><b class="${mullClass}">${pct(mull)}</b><span>${basics} Pokémon Base</span></div><div><span>Aiuti nel mazzo</span><b>${supp}</b><span>Strumenti ${items} · Ogg. ${tools} · Stadi ${stad}</span></div></div>
+    <div class="kpi"><div><span>Rischio ${App.gl?App.gl('mulligan','mulligan'):'mulligan'}</span><b class="${mullClass}">${pct(mull)}</b><span>${basics} Pokémon Base</span></div><div><span>Aiuti nel mazzo</span><b>${supp}</b><span>Strumenti ${items} · Ogg. ${tools} · Stadi ${stad}</span></div></div>
     <div><h3>Composizione <span class="num">${N}/60</span></h3>
       <div class="split">${p?`<span style="width:${w(p)};background:var(--t-Fire)"></span>`:''}${t?`<span style="width:${w(t)};background:var(--tr-Item)"></span>`:''}${e?`<span style="width:${w(e)};background:var(--t-Lightning)"></span>`:''}</div>
       <div class="legend"><span><i style="background:var(--t-Fire)"></i>Pokémon <b class="num">${p}</b></span><span><i style="background:var(--tr-Item)"></i>Allenatori <b class="num">${t}</b></span><span><i style="background:var(--t-Lightning)"></i>Energie <b class="num">${e}</b></span></div>

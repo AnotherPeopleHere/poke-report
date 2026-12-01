@@ -29,6 +29,15 @@ const tag = x => x.mirror ? ['mir','Mirror'] : x.g<20 ? ['few','Pochi dati'] : x
 const spr = n => `<span class="sprs">${DL.archSprites ? DL.archSprites(n) : ''}</span>`;
 
 function draw(){ if(tab==='tech') return drawTech(); if(tab==='ideas') return drawIdeas(); drawWeak(); }
+// "in parole semplici": the conclusion first (shown with the Semplice language; Esperto goes straight to the numbers)
+const names = L => L.map(x=>`<b>${esc(x)}</b>`).join(L.length>2?', ':' e ').replace(/, ([^,]*)$/,' e $1');
+function plainWeak(R, weak){
+  const good=R.list.filter(x=>!x.mirror && x.g>=20 && x.adj>.55).sort((a,b)=>b.o.share*b.adj-a.o.share*a.adj).slice(0,2);
+  const n=Math.round(R.field*100);
+  return `<div class="lab-plain"><span class="lp-k">In parole semplici</span><p>Contro i mazzi che incontrerai più spesso, ${esc(R.me.name)} vince circa <b>${n} partite su 100</b>${n>=52?': è una buona scelta per il meta di adesso':n<48?': in questo momento fatica':': è nella media'}.
+    ${weak.length?`Le partite più difficili sono contro ${names(weak.map(x=>x.o.name))}.`:'Non ha avversari davvero difficili.'}${good.length?` Va forte contro ${names(good.map(x=>x.o.name))}.`:''}
+    ${weak.length?' Nella scheda <b>Tech</b> trovi le carte che aiutano contro i mazzi difficili.':''}</p></div>`;
+}
 function drawWeak(){
   const box=$('#labBody'); if(!box || !LAB) return;
   const R=rows(LAB, asId);
@@ -40,9 +49,10 @@ function drawWeak(){
   const fc = R.field>=.52 ? 'good' : R.field<.48 ? 'bad' : '';
   const W=LAB.window||{};
   box.innerHTML = `<div class="lab-who">${spr(R.me.name)}<div><b>${esc(R.me.name)}</b><small class="src">${pct(R.me.share,1)} dei giocatori · ${R.me.players.toLocaleString('it-IT')} liste</small></div>${pick}</div>
-    <div class="lab-sum"><div><span>Contro il meta</span><b class="num ${fc}">${pct(R.field,1)}</b><small>vittorie attese, pesate su quanto è giocato ogni mazzo</small></div>
+    ${plainWeak(R, weak)}
+    <div class="lab-sum"><div><span>Contro il ${App.gl("meta","meta")}</span><b class="num ${fc}">${pct(R.field,1)}</b><small>vittorie attese, pesate su quanto è giocato ogni mazzo</small></div>
       <div><span>I tuoi punti deboli</span>${weak.length?`<div class="lab-weak">${weak.map(x=>`<span class="lw">${spr(x.o.name)}<b>${esc(x.o.name)}</b><em class="num">${pct(x.adj)}</em></span>`).join('')}</div>`:'<b class="good" style="font-size:16px">Nessun matchup davvero sfavorevole</b>'}</div></div>
-    <div class="lab-h"><h3>Matchup contro il meta</h3><div class="seg" id="labSort"><button type="button" data-s="risk" aria-pressed="${sortBy==='risk'}">Per impatto</button><button type="button" data-s="share" aria-pressed="${sortBy==='share'}">Più giocati</button></div></div>
+    <div class="lab-h"><h3>${App.gl('matchup','Matchup')} contro il meta</h3><div class="seg" id="labSort"><button type="button" data-s="risk" aria-pressed="${sortBy==='risk'}">Per impatto</button><button type="button" data-s="share" aria-pressed="${sortBy==='share'}">Più giocati</button></div></div>
     <div class="lab-rows">${list.map(x=>{ const [tc,tl]=tag(x), v=x.mirror?.5:x.adj, w=Math.min(50,Math.abs(v-.5)*200);
       return `<div class="lab-r ${tc}">${spr(x.o.name)}<div class="lr-n"><b>${esc(x.o.name)}</b><small class="src">lo incontri nel ${pct(x.o.share,1)}${x.g?` · ${x.r[0]}-${x.r[1]}-${x.r[2]} in ${x.g} partite`:' · nessuna partita'}</small></div>
         <div class="lr-bar" title="${tl}"><i class="${v>=.5?'up':'dn'}" style="width:${w}%"></i></div><b class="lr-w num">${x.mirror?'—':x.g?pct(v):'—'}</b><span class="lr-t">${tl}</span></div>`; }).join('')}</div>
@@ -77,10 +87,11 @@ function drawTech(){
   const chip=k=>{ const o=LAB.decks[k]; return `<button type="button" class="lab-tg" data-tg="${k}" aria-pressed="${T.includes(k)}">${spr(o.name)}${esc(o.name)}</button>`; };
   const card=(x, out)=>{ const c=DL.byName(x.n), q=Math.max(1,Math.round(x.cop));
     return `<div class="tc-r${out?' out':''}"><span class="tc-th">${c&&DL.thumb?DL.thumb(c):''}</span><div class="tc-b"><b>${esc(x.n)}</b>
-      <small class="src">in ${pct(x.inc)} delle liste ${esc(R.me.name)} · di solito ${String(x.cop).replace('.',',')} ${x.cop>=1.5?'copie':'copia'}${x.all!=null?` · sul meta complessivo ${sgn(x.all)}`:''}</small>
+      <small class="src">${App.gl('tech','tech')} in ${pct(x.inc)} delle liste ${esc(R.me.name)} · di solito ${String(x.cop).replace('.',',')} ${x.cop>=1.5?'copie':'copia'}${x.all!=null?` · sul meta complessivo ${sgn(x.all)}`:''}</small>
       <div class="tc-per">${x.per.map(p=>`<span class="${p.lift>=0?'up':'dn'}" title="Con la carta ${pct(p.with)} su ${p.gw} partite · senza ${pct(p.without)} su ${p.go}">${spr(LAB.decks[p.k].name)}${sgn(p.lift)} <em>${p.gw}/${p.go}</em></span>`).join('')}</div></div>
       <div class="tc-a"><b class="num ${x.lift>=0?'good':'bad'}">${sgn(x.lift)}</b>${out?`<small>nel tuo mazzo: ${x.have}</small>`:x.have?`<small>nel tuo mazzo: ${x.have}</small>`:c?`<button type="button" class="btn small primary" data-addc="${esc(x.n)}" data-n="${q}">Aggiungi${q>1?' ×'+q:''}</button>`:''}</div></div>`; };
   box.innerHTML = `<div class="lab-who">${spr(R.me.name)}<div><b>${esc(R.me.name)}</b><small class="src">${D.lists.toLocaleString('it-IT')} liste analizzate</small></div>${pick}</div>
+    ${T.length && good.length ? `<div class="lab-plain"><span class="lp-k">In parole semplici</span><p>Contro ${names(T.map(k=>LAB.decks[k].name))}, le liste ${esc(R.me.name)} che giocano <b>${esc(good[0].n)}</b> vincono più spesso di quelle che non la giocano (${sgn(good[0].lift)}).${good[0].have?' Ce l’hai già nel mazzo.':` Prova ad aggiungerne ${Math.max(1,Math.round(good[0].cop))}.`}${bad.length?` Se ti serve spazio, valuta di togliere <b>${esc(bad[0].n)}</b>.`:''}</p></div>`:''}
     <div class="lab-h"><h3>Bersagli</h3><span class="src">i tuoi punti deboli sono già selezionati · tocca per cambiare</span></div>
     <div class="lab-tgs">${opps.map(chip).join('')}</div>
     ${!T.length?'<div class="empty-state"><b>Scegli almeno un bersaglio</b>Tocca uno o più mazzi qui sopra: il laboratorio cerca le carte che aiutano contro di loro.</div>':`
@@ -91,6 +102,7 @@ function drawTech(){
 }
 
 /* ---------- Idee: what the meta is weak to, what it depends on, and what goes with a Pokémon ---------- */
+const SUB_LAB={Basic:'Base','Stage 1':'Fase 1','Stage 2':'Fase 2',MEGA:'Mega',Tera:'Teracristal',Ancient:'Antico',Future:'Futuro'};
 const TY_IT={Grass:'Erba',Fire:'Fuoco',Water:'Acqua',Lightning:'Lampo',Psychic:'Psico',Fighting:'Lotta',Darkness:'Oscurità',Metal:'Metallo',Dragon:'Drago',Colorless:'Incolore'};
 async function ideasData(){ if(IDEAS) return IDEAS; const r=await fetch('data/ideas.json?v='+Math.floor(Date.now()/36e5)); if(!r.ok) throw new Error('ideas'); IDEAS=await r.json(); return IDEAS; }
 const useOf = n => (IDEAS.usage||{})[n] || 0;
@@ -224,7 +236,7 @@ function ideasSyn(){
   if(c.retreat>=3){ const sw=uniq(DL.CARDS.filter(x=>x.sup==='T' && /switch your active pokémon|switch it with your active|retreat cost.{0,30}(less|0)/.test(x.ltext))).sort((a,b)=>useOf(b.name)-useOf(a.name)).slice(0,4); if(sw.length) needs.push([`Ritirata ${c.retreat}: per cambiare il Pokémon attivo`, sw]); }
   const co=(IDEAS.co[c.name]||[]).map(([n,r])=>({c:DL.byName(n), r})).filter(x=>x.c);
   const grp=(sup,label)=>{ const L=co.filter(x=>x.c.sup===sup); return L.length?`<h4 class="gsub">${label}</h4><div class="id-co">${L.map(x=>`<span class="id-ci${DL.copies&&DL.copies(x.c)?' have':''}" title="${esc(x.c.name)}">${DL.thumb?DL.thumb(x.c):''}<small>${esc(x.c.name)}</small><b class="num">${pct(x.r)}</b></span>`).join('')}</div>`:''; };
-  return pick + `<div class="id-mon">${DL.thumb?DL.thumb(c):''}<div><b>${esc(c.name)}</b><small class="src">${c.hp} PS · ${esc(c.sub.join(' · '))}${co.length?` · nei dati: in ${pct(useOf(c.name),1)} delle liste`:' · poco giocato: niente dati sulle liste'}</small></div></div>
+  return pick + `<div class="id-mon">${DL.thumb?DL.thumb(c):''}<div><b>${esc(c.name)}</b><small class="src">${c.hp} PS · ${esc(c.sub.map(x=>SUB_LAB[x]||x).join(' · '))}${co.length?` · nei dati: in ${pct(useOf(c.name),1)} delle liste`:' · poco giocato: niente dati sulle liste'}</small></div></div>
     ${co.length?`<div class="lab-h"><h3>Va spesso insieme a</h3><span class="src">percentuale delle liste con ${esc(c.name)} che giocano anche la carta</span></div>${grp('P','Pokémon')}${grp('T','Allenatori')}${grp('E','Energie')}`:''}
     ${needs.length?`<div class="lab-h"><h3>Cosa chiede il suo testo</h3><span class="src">dedotto dagli attacchi, dallo stadio e dalla ritirata</span></div>${needs.map(([t,L])=>`<h4 class="gsub">${t}</h4><div class="tc-list">${L.map(x=>cardRow(x, x.sup==='P'?'Pokémon':'Allenatore')).join('')}</div>`).join('')}`:''}`;
 }
@@ -241,7 +253,8 @@ function drawIdeas(){
 
 function open(){
   const d=$('#dlg2'), body=$('#dlg2Body');
-  body.innerHTML = `<div class="dlg-h"><div><h2>Laboratorio anti-meta</h2><p class="hint" style="margin:2px 0 0">Come va il mazzo che stai costruendo contro i mazzi più giocati.</p></div><button class="xclose" type="button" value="close" aria-label="Chiudi">✕</button></div>
+  body.innerHTML = `<div class="dlg-h"><div><h2>Laboratorio anti-meta</h2><p class="hint" style="margin:2px 0 0">Come va il mazzo che stai costruendo contro i mazzi più giocati.</p></div>
+    <span class="seg lab-lang" id="labLang" title="Linguaggio">${[['simple','Semplice'],['expert','Esperto']].map(([k,l])=>`<button type="button" data-lang-set="${k}" aria-pressed="${App.lang()===k}">${l}</button>`).join('')}</span><button class="xclose" type="button" value="close" aria-label="Chiudi">✕</button></div>
     <div class="seg lab-tabs" role="tablist"><button type="button" data-tab="weak" aria-pressed="${tab==='weak'}">Punti deboli</button><button type="button" data-tab="tech" aria-pressed="${tab==='tech'}">Tech</button><button type="button" data-tab="ideas" aria-pressed="${tab==='ideas'}">Idee</button></div>
     <div id="labBody"><p class="src">Carico i dati del meta…</p></div>`;
   d.classList.add('sheet','labdlg'); if(!d.open) d.showModal(); d.addEventListener('close',()=>d.classList.remove('labdlg'),{once:true});
@@ -253,6 +266,7 @@ function open(){
     const ad=e.target.closest('[data-addc]'); if(ad && tab==='ideas'){ const c=DL.byName(ad.dataset.addc); if(c){ const n0=DL.getDeck().cards.length; DL.addCard(c,1); if(DL.getDeck().cards.length===n0) ad.outerHTML=`<small class="tc-no">${n0>=60?'Il mazzo ha già 60 carte':'Limite di copie raggiunto'}</small>`; else drawIdeas(); } return; }
     if(ad){ const c=DL.byName(ad.dataset.addc); if(c){ const n0=DL.getDeck().cards.length; DL.addCard(c, +ad.dataset.n||1);
       if(DL.getDeck().cards.length===n0){ const why = n0>=60 ? 'Il mazzo ha già 60 carte: togline una prima (vedi sotto “Da valutare se togliere”)' : 'Non si può aggiungere: limite di copie o di ACE SPEC'; ad.outerHTML=`<small class="tc-no">${why}</small>`; } else drawTech(); } return; }
+    const lg=e.target.closest('[data-lang-set]'); if(lg){ App.setLang(lg.dataset.langSet); body.querySelectorAll('#labLang [data-lang-set]').forEach(x=>x.setAttribute('aria-pressed',x===lg)); return; }
     const is=e.target.closest('[data-isub]'); if(is){ isub=is.dataset.isub; drawIdeas(); return; }
     const sm=e.target.closest('[data-syn]'); if(sm){ synMon=sm.dataset.syn; isub='syn'; drawIdeas(); return; }
     const go=e.target.closest('[data-goweak]'); if(go){ tab='weak'; body.querySelectorAll('[data-tab]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.tab==='weak')); draw(); } };

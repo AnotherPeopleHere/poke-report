@@ -138,6 +138,7 @@ function drawRound(t){
     <div class="lv-oppw"><span class="lv-ospr">${os}</span><input class="lv-opp" id="lvOpp" list="lvOpps" placeholder="${x.bye?'Nessun avversario (BYE)':'Archetipo avversario'}" value="${esc(x.opp||'')}" ${x.bye?'disabled':''} autocomplete="off"></div>
     ${x.bye?'':`<div class="lv-chips">${oppChips().map(o=>`<button type="button" data-o="${esc(o)}" aria-pressed="${App.archKey(o)===App.archKey(x.opp||'')}"><span class="sprs">${DL.archSprites?DL.archSprites(o):''}</span>${esc(o)}</button>`).join('')}</div>`}
     <div class="seg lv-mode">${[['bo1','Bo1'],['bo3','Bo3'],['id','ID'],['bye','BYE']].map(([k,l])=>`<button type="button" data-m="${k}" aria-pressed="${mode===k}">${l}</button>`).join('')}</div>
+    <p class="hint lv-gl only-simple">Cosa vogliono dire ${App.gl('bo1')}, ${App.gl('bo3')}, ${App.gl('id')} e ${App.gl('bye')}?</p>
     ${x.bye||x.id ? `<p class="hint">${x.bye?'Turno senza avversario: vale come vittoria.':'Pareggio concordato: vale come pareggio.'}</p>` :
       x.games.map((g,j)=>`<div class="lv-g"><span class="src">${x.bo==='bo3'?'Game '+(j+1):'Partita'}</span>
         <div class="seg">${[['F','Primo'],['S','Secondo']].map(([k,l])=>`<button type="button" data-f="${j}:${k}" aria-pressed="${g.first===k}">${l}</button>`).join('')}</div>
@@ -172,7 +173,7 @@ function endForm(t, drop){
     <div class="form">
       <label>Posizione finale<input id="lvPlace" type="number" min="1" placeholder="es. 5"></label>
       <label>Giocatori<input id="lvPlayers" type="number" min="2" placeholder="es. 64"></label>
-      <label class="full"${drop?' hidden':''}>Top cut<span class="seg" id="lvCut">${[['none','Non c’era'],['missed','C’era, non passato'],['made','Passato']].map(([k,l])=>`<button type="button" data-cut="${k}" aria-pressed="${k==='none'}">${l}</button>`).join('')}</span></label>
+      <label class="full"${drop?' hidden':''}>${App.gl('topcut','Top cut')}<span class="seg" id="lvCut">${[['none','Non c’era'],['missed','C’era, non passato'],['made','Passato']].map(([k,l])=>`<button type="button" data-cut="${k}" aria-pressed="${k==='none'}">${l}</button>`).join('')}</span></label>
       <div class="full cut-more" id="lvCutMore" hidden>
         <label>Taglio<select id="lvCutSize"><option value="">—</option>${[4,8,16,32,64].map(n=>`<option value="${n}">Top ${n}</option>`).join('')}</select></label>
         <label>Primo round del top cut<select id="lvCutFrom"><option value="">—</option>${t.rounds.map((x,i)=>`<option value="${i+1}">R${i+1}${x.opp?' · vs '+esc(x.opp):''}</option>`).join('')}</select></label></div>

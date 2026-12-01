@@ -1833,3 +1833,20 @@ dialog.labdlg{width:min(760px,96vw)}
 @media (max-width:760px){ .en-d li{grid-template-columns:40px minmax(0,1fr)} .en-d li span{grid-column:2} }
 .en-d li i.nm{font-style:normal;color:var(--bad);opacity:.85}
 .en-r{align-items:start} .en-r .tc-a{padding-top:4px}
+
+/* ---------- language level and glossary ---------- */
+.gl{border-bottom:1.5px dotted var(--accent);cursor:help;text-decoration:none}
+html[data-lang="expert"] .gl{border-bottom-color:transparent}
+html[data-lang="expert"] .only-simple,html[data-lang="expert"] .lab-plain{display:none}
+.gl-tip{position:fixed;z-index:9999;background:var(--panel);color:var(--fg);border:1px solid var(--accent);border-radius:12px;padding:10px 12px;box-shadow:0 12px 30px rgba(0,0,0,.35);display:flex;flex-direction:column;gap:4px;font-size:13px;line-height:1.4;opacity:0;transform:translateY(4px);transition:opacity .15s,transform .15s}
+.gl-tip.on{opacity:1;transform:none} .gl-tip[hidden]{display:none}
+.gl-tip b{font:700 14px var(--display)} .gl-tip .gl-all{align-self:flex-start;border:0;background:none;color:var(--accent);font:600 12px var(--body);padding:2px 0;cursor:pointer}
+.gl-list{display:grid;grid-template-columns:1fr;gap:4px 0;margin:6px 0 0} .gl-list dt{font:700 14.5px var(--display);margin-top:8px} .gl-list dd{margin:0;color:var(--muted);font-size:13.5px;line-height:1.45}
+.lab-plain{border:1px solid var(--accent);background:var(--accent-soft);border-radius:14px;padding:10px 14px;margin-bottom:12px}
+.lab-plain .lp-k{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:700;margin-bottom:2px}
+.lab-plain p{margin:0;font-size:14px;line-height:1.5}
+.lab-lang{margin-left:auto;margin-right:8px;flex:none} .lab-lang button{padding:4px 10px;font-size:12px}
+.lv-gl{margin:-4px 0 0;font-size:12px}
+@media (max-width:760px){ .labdlg .dlg-h{flex-wrap:wrap} .lab-lang{order:3;margin:6px 0 0} }
+@media (max-width:760px){ .labdlg .dlg-h > div:first-child{flex:1 1 0;min-width:0} .labdlg .dlg-h .lab-lang{flex-basis:auto;margin-left:auto} }
+@media (max-width:760px){ .labdlg .dlg-h .lab-lang{order:3;flex-basis:100%;margin:10px 0 0} .labdlg .dlg-h .lab-lang button{flex:1} }
