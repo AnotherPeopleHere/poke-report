@@ -1,5 +1,13 @@
 [
  {
+  "date": "2026-11-28",
+  "cat": "Competitivo",
+  "title": "Regional Stoccarda: vince Slowking",
+  "summary": "Leander Andreichuk vince il Regional di Stoccarda (2.698 giocatori) con Slowking; secondo l'italiano Ye Wang Chen con Dragapult. Dragapult piazza quattro mazzi in top 8, con Alberto Conti quarto.",
+  "source": "Limitless",
+  "url": "https://limitlesstcg.com/tournaments/586"
+ },
+ {
   "date": "2026-11",
   "cat": "Espansioni",
   "title": "Aura Seeker: svelate tutte le 36 rare segrete",
@@ -62,6 +70,14 @@
   "summary": "Calvin Connor vince lo Special Event di Buenos Aires (553 giocatori) con Dragapult. In top 8 tre Dragapult, Festival Lead al secondo posto, poi Crustle, Alakazam Dudunsparce, Basic Box e Rocket's Mewtwo.",
   "source": "Limitless",
   "url": "https://limitlesstcg.com/tournaments/585"
+ },
+ {
+  "date": "2026-11",
+  "cat": "Espansioni",
+  "title": "Serie Pokémon ex★: tre set da 66 carte",
+  "summary": "Magma Heartbeat, Lightning Impact e Aurora Ripples, i tre set giapponesi che aprono la serie Pokémon ex★ il 21 maggio 2027, avranno 66 carte ciascuno nel set base, rare segrete escluse.",
+  "source": "PokéBeach",
+  "url": "https://www.pokebeach.com/2026/11/pokemon-ex%E2%98%85-series-set-sizes-revealed-a-return-to-huge-sets"
  },
  {
   "date": "2026-11",
@@ -142,21 +158,5 @@
   "summary": "Aarni Karjala vince il Regional di Danzica (1.739 giocatori) con Slowking. Dragapult resta l'archetipo più presente in top 8, con quattro piazzamenti.",
   "source": "Limitless",
   "url": "https://limitlesstcg.com/tournaments/584"
- },
- {
-  "date": "2026-10-24",
-  "cat": "Competitivo",
-  "title": "Regional Puebla: dominio di Dragapult",
-  "summary": "Andrew Hedrick, campione del mondo 2026, vince Puebla (2.234 giocatori) con Dragapult. Sei mazzi su otto in top 8 sono varianti di Dragapult.",
-  "source": "Limitless",
-  "url": "https://limitlesstcg.com/tournaments/583"
- },
- {
-  "date": "2026-09-16",
-  "cat": "Espansioni",
-  "title": "30° Anniversario del GCC Pokémon",
-  "summary": "L'espansione per i 30 anni del gioco propone 30 carte rare di Pikachu, ognuna di un artista diverso, e carte rare di Mewtwo e Mew firmate da YOSHIROTTEN.",
-  "source": "GCC Pokémon (sito ufficiale)",
-  "url": "https://tcg.pokemon.com/it-it/expansions/30th-celebration/"
  }
 ]
