@@ -120,20 +120,22 @@ function drawTech(){
     return {n, inc, cop, per, lift: sw? s/sw : null, all, have: mine.get(n)||0}; }).filter(x=>x.lift!=null);
   const good=evals.filter(x=>x.lift>.01).sort((a,b)=>b.lift-a.lift).slice(0,10);
   const bad=evals.filter(x=>x.have && x.lift<-.01).sort((a,b)=>a.lift-b.lift).slice(0,5);
+  // your feedback: liked cards first, hidden ones last (and never in the plain-language summary)
+  const fk=x=>(fbAll()['tech:'+asId+':'+x.n]||0); good.sort((a,b)=>fk(b)-fk(a)); const g0=good.find(x=>fk(x)!==-1);
   const chip=k=>{ const o=LAB.decks[k]; return `<button type="button" class="lab-tg" data-tg="${k}" aria-pressed="${T.includes(k)}">${spr(o.name)}${esc(o.name)}</button>`; };
   const card=(x, out)=>{ const c=DL.byName(x.n), q=Math.max(1,Math.round(x.cop));
-    return `<div class="tc-r${out?' out':''}"><span class="tc-th">${c&&DL.thumb?DL.thumb(c):''}</span><div class="tc-b"><b>${esc(x.n)}</b>
+    return `<div class="tc-r${out?' out':''}" data-fbk="tech:${esc(asId)}:${esc(x.n)}"><span class="tc-th">${c&&DL.thumb?DL.thumb(c):''}</span><div class="tc-b"><b>${esc(x.n)}</b>
       <small class="src">${App.gl('tech','tech')} in ${pct(x.inc)} delle liste ${esc(R.me.name)} · di solito ${String(x.cop).replace('.',',')} ${x.cop>=1.5?'copie':'copia'}${x.all!=null?` · sul meta complessivo ${sgn(x.all)}`:''}</small>
       <div class="tc-per">${x.per.map(p=>`<span class="${p.lift>=0?'up':'dn'}" title="Con la carta ${pct(p.with)} su ${p.gw} partite · senza ${pct(p.without)} su ${p.go}">${spr(LAB.decks[p.k].name)}${sgn(p.lift)} <em>${p.gw}/${p.go}</em></span>`).join('')}</div></div>
       <div class="tc-a"><b class="num ${x.lift>=0?'good':'bad'}">${sgn(x.lift)}</b>${out?`<small>nel tuo mazzo: ${x.have}</small>`:x.have?`<small>nel tuo mazzo: ${x.have}</small>`:c?`<button type="button" class="btn small primary" data-addc="${esc(x.n)}" data-n="${q}">Aggiungi${q>1?' ×'+q:''}</button>`:''}</div></div>`; };
-  const plainT = T.length && good.length ? `<div class="lab-plain"><span class="lp-k">In parole semplici</span><p>Contro ${names(T.map(k=>LAB.decks[k].name))}, le liste ${esc(R.me.name)} che giocano <b>${esc(good[0].n)}</b> vincono più spesso di quelle che non la giocano${S()?'':` (${sgn(good[0].lift)})`}.${good[0].have?' Ce l’hai già nel mazzo.':` Prova ad aggiungerne ${Math.max(1,Math.round(good[0].cop))}.`}${bad.length?` Se ti serve spazio, valuta di togliere <b>${esc(bad[0].n)}</b>.`:''}</p></div>`:'';
+  const plainT = T.length && g0 ? `<div class="lab-plain"><span class="lp-k">In parole semplici</span><p>Contro ${names(T.map(k=>LAB.decks[k].name))}, le liste ${esc(R.me.name)} che giocano <b>${esc(g0.n)}</b> vincono più spesso di quelle che non la giocano${S()?'':` (${sgn(g0.lift)})`}.${g0.have?' Ce l’hai già nel mazzo.':` Prova ad aggiungerne ${Math.max(1,Math.round(g0.cop))}.`}${bad.length?` Se ti serve spazio, valuta di togliere <b>${esc(bad[0].n)}</b>.`:''}</p></div>`:'';
   if(S()){ const easy=(x,out)=>{ const c=DL.byName(x.n), q=Math.max(1,Math.round(x.cop)), vs=x.per.filter(p=>out?p.lift<-.02:p.lift>.02).map(p=>LAB.decks[p.k].name);
-      return `<div class="tc-r"><span class="tc-th">${c&&DL.thumb?DL.thumb(c):''}</span><div class="tc-b"><b>${esc(x.n)}</b><small class="src">${vs.length?`${out?'Va peggio':'Aiuta'} contro ${esc(vs.join(', '))}`:out?'Va un po’ peggio contro questi mazzi':'Aiuta un po’ contro questi mazzi'} · di solito ${q} ${q>1?'copie':'copia'}</small></div>
+      return `<div class="tc-r" data-fbk="tech:${esc(asId)}:${esc(x.n)}"><span class="tc-th">${c&&DL.thumb?DL.thumb(c):''}</span><div class="tc-b"><b>${esc(x.n)}</b><small class="src">${vs.length?`${out?'Va peggio':'Aiuta'} contro ${esc(vs.join(', '))}`:out?'Va un po’ peggio contro questi mazzi':'Aiuta un po’ contro questi mazzi'} · di solito ${q} ${q>1?'copie':'copia'}</small></div>
         <div class="tc-a">${x.have?`<small>nel tuo mazzo: ${x.have}</small>`:out?'':c?`<button type="button" class="btn small primary" data-addc="${esc(x.n)}" data-n="${q}">Aggiungi${q>1?' ×'+q:''}</button>`:''}</div></div>`; };
     box.innerHTML = `<div class="lab-who">${spr(R.me.name)}<div><b>${esc(R.me.name)}</b><small class="src">il tuo ${App.gl('archetipo','archetipo')}</small></div>${pick}</div>${plainT}
       <div class="lab-h"><h3>Contro chi vuoi prepararti</h3><span class="src">già scelti i mazzi più difficili per te · tocca per cambiare</span></div>
       <div class="lab-tgs">${opps.map(chip).join('')}</div>
-      ${!T.length?'<div class="empty-state"><b>Scegli almeno un mazzo</b>Tocca uno o più mazzi qui sopra.</div>':`<div class="lab-h"><h3>Carte da provare</h3></div><div class="tc-list">${good.length?good.slice(0,5).map(x=>easy(x,false)).join(''):'<p class="src">Nessuna carta fa una differenza chiara contro questi mazzi.</p>'}</div>
+      ${!T.length?'<div class="empty-state"><b>Scegli almeno un mazzo</b>Tocca uno o più mazzi qui sopra.</div>':`<div class="lab-h"><h3>Carte da provare</h3></div><div class="tc-list">${good.length?[...good.filter(x=>fk(x)!==-1).slice(0,5),...good.filter(x=>fk(x)===-1)].map(x=>easy(x,false)).join(''):'<p class="src">Nessuna carta fa una differenza chiara contro questi mazzi.</p>'}</div>
       ${bad.length?`<div class="lab-h"><h3>Da togliere, se ti serve spazio</h3></div><div class="tc-list">${bad.slice(0,3).map(x=>easy(x,true)).join('')}</div>`:''}`}${toExpert}`;
     return; }
   box.innerHTML = `<div class="lab-who">${spr(R.me.name)}<div><b>${esc(R.me.name)}</b><small class="src">${D.lists.toLocaleString('it-IT')} liste analizzate</small></div>${pick}</div>
@@ -193,7 +195,7 @@ const useTxt = u => S() ? `<span class="${u<.01?'up':''}">${u<.01?'★ quasi nes
 const uniq = list => { const m=new Map(); list.forEach(c=>{ if(!m.has(c.name)) m.set(c.name,c); }); return [...m.values()]; };
 const dmg = a => { const m=String(a[2]||'').match(/\d+/); return m ? +m[0] : 0; };
 function cardRow(c, why, extra){ const u=useOf(c.name), mine=DL.copies?DL.copies(c):0;
-  return `<div class="tc-r"><span class="tc-th">${DL.thumb?DL.thumb(c):''}</span><div class="tc-b"><b>${esc(c.name)}</b><small class="src">${why}</small>
+  return `<div class="tc-r" data-fbk="idea:${esc(c.name)}"><span class="tc-th">${DL.thumb?DL.thumb(c):''}</span><div class="tc-b"><b>${esc(c.name)}</b><small class="src">${why}</small>
     <div class="tc-per">${useTxt(u)}${extra||''}</div></div>
     <div class="tc-a">${mine?`<small>nel tuo mazzo: ${mine}</small>`:`<button type="button" class="btn small" data-addc="${esc(c.name)}" data-n="1">Aggiungi</button>`}</div></div>`; }
 // the meta's weak spots: the types the main Pokémon of the most played decks are weak to, and attackers of those types
@@ -304,7 +306,7 @@ function ideasEngines(){
     return {key,label,cards,meta}; }).filter(x=>x.cards.length).sort((a,b)=>b.meta-a.meta); ENG=sections;
   if(!sections.length) return '<p class="src">Nessuna carta schedata colpisce i mazzi più giocati.</p>';
   const one=x=>{ const u=useOf(x.n), mine=DL.copies?DL.copies(x.c):0, hitD=x.per.filter(p=>p.hit.length), missD=x.per.filter(p=>!p.hit.length && p.miss.length);
-    return `<div class="tc-r en-r"><span class="tc-th">${DL.thumb?DL.thumb(x.c):''}</span><div class="tc-b"><b>${esc(x.n)}</b>
+    return `<div class="tc-r en-r" data-fbk="idea:${esc(x.n)}"><span class="tc-th">${DL.thumb?DL.thumb(x.c):''}</span><div class="tc-b"><b>${esc(x.n)}</b>
       <small class="src">${x.rs.map(r=>`${esc(roleTxt(r))}${viaTxt(r)?` · ${esc(viaTxt(r))}`:''}`).join(x.rs.some(r=>r.alt)?' <b>oppure</b> ':' · ')}</small>
       <div class="tc-per">${useTxt(u)}<span>${S()?`colpisce ${x.per.filter(p=>p.hit.length).length} dei 10 mazzi più giocati`:`colpisce il ${pct(x.exp,0)} del meta`}</span></div>
       <details class="en-d"><summary>Chi colpisce davvero</summary><ul>${hitD.map(p=>`<li class="hit">${spr(p.d.name)}<b>${esc(p.d.name)}</b><span>${p.hit.slice(0,4).map(h=>`${esc(h[0])} <em>${pct(h[1])}</em>`).join(', ')}${p.miss.length?` <i class="nm">· non colpisce: ${p.miss.slice(0,3).map(h=>esc(h[0])+(h[3]?` (${esc(h[3])})`:'')).join(', ')}</i>`:''}</span></li>`).join('')}
@@ -357,12 +359,27 @@ function drawIdeas(){
     + `<p class="src lab-foot">Dati su ${(IDEAS.lists||0).toLocaleString('it-IT')} liste dei tornei online di Limitless, letti insieme al testo delle carte del formato. “Aggiungi” mette una copia nel mazzo che stai costruendo.</p>`;
 }
 
+/* ---------- your feedback on the suggestions: "Funziona" goes first with a tick, "Non pertinente" is tucked away (and can be restored).
+   Saved in your preferences (all your devices), per archetype for Tech, per card for Idee. ---------- */
+const fbAll = () => App.prefs().labFb || (App.prefs().labFb={});
+function applyFb(box){
+  const F=fbAll(); const rows=[...box.querySelectorAll('.tc-r[data-fbk]')];
+  rows.forEach(r=>{ const v=F[r.dataset.fbk]||0, a=r.querySelector('.tc-a'); r.classList.toggle('fb-ok',v===1); r.classList.toggle('fb-no',v===-1);
+    if(a && !a.querySelector('.fb')) a.insertAdjacentHTML('beforeend',`<span class="fb"><button type="button" data-fb="1" aria-pressed="${v===1}" title="Funziona per me: mostralo per primo">✓ Funziona</button><button type="button" data-fb="-1" aria-pressed="${v===-1}" title="Non pertinente: nascondilo">✕</button></span>`);
+    if(v===1 && !r.querySelector('.fb-tag')) r.querySelector('.tc-b b').insertAdjacentHTML('afterend','<span class="fb-tag">✓ funziona per te</span>'); });
+  // per list: liked first, hidden in a closed box at the end
+  new Set(rows.map(r=>r.parentNode)).forEach(list=>{ [...list.querySelectorAll(':scope > .tc-r.fb-ok')].reverse().forEach(r=>list.prepend(r));
+    const no=[...list.querySelectorAll(':scope > .tc-r.fb-no')]; if(!no.length) return;
+    const d=document.createElement('details'); d.className='fb-hid'; d.innerHTML=`<summary>Nascosti da te (${no.length})</summary>`; no.forEach(r=>d.appendChild(r)); list.appendChild(d); });
+}
 function open(){
   const d=$('#dlg2'), body=$('#dlg2Body');
   body.innerHTML = `<div class="dlg-h"><div><h2>Laboratorio del Prof.</h2><p class="hint" style="margin:2px 0 0">Studia il tuo mazzo, trova i punti deboli e come rinforzarlo.</p></div>
     <span class="seg lab-lang" id="labLang" title="Linguaggio">${[['simple','Semplice'],['expert','Esperto']].map(([k,l])=>`<button type="button" data-lang-set="${k}" aria-pressed="${App.lang()===k}">${l}</button>`).join('')}</span><button class="xclose" type="button" value="close" aria-label="Chiudi">✕</button></div>
     <div class="seg lab-tabs" role="tablist"><button type="button" data-tab="weak" aria-pressed="${tab==='weak'}">Punti deboli</button><button type="button" data-tab="tech" aria-pressed="${tab==='tech'}">Tech</button><button type="button" data-tab="ideas" aria-pressed="${tab==='ideas'}">Idee</button></div>
     <div id="labBody"><p class="src">Carico i dati del meta…</p></div>`;
+  if(!open.mo){ open.mo=new MutationObserver(()=>{ const b=document.getElementById('labBody'); if(!b) return; open.mo.disconnect(); applyFb(b); open.mo.observe(b,{childList:true}); }); }
+  setTimeout(()=>{ const b=document.getElementById('labBody'); if(b){ open.mo.disconnect(); open.mo.observe(b,{childList:true}); } },0);
   d.classList.add('sheet','labdlg'); if(!d.open) d.showModal(); d.addEventListener('close',()=>d.classList.remove('labdlg'),{once:true});
   data().then(L=>{ asId=guess(L); targets=null; draw(); }).catch(()=>{ $('#labBody').innerHTML='<div class="empty-state"><b>Dati non disponibili</b>Non riesco a caricare i dati del meta: controlla la connessione e riprova.</div>'; });
   body.oninput=e=>{ if(!e.target.classList.contains('adrop-q')) return; const q=e.target.value.trim().toLowerCase(), m=e.target.closest('.adrop-menu'); let n=0;
@@ -378,6 +395,8 @@ function open(){
     const db=e.target.closest('.lab-drop .adrop-btn'); if(db){ const m=db.parentNode.querySelector('.adrop-menu'), o=m.hidden; m.hidden=!o; db.parentNode.classList.toggle('open',o); db.setAttribute('aria-expanded',o); if(o){ const q=m.querySelector('.adrop-q'); q.value=''; m.querySelectorAll('li').forEach(li=>li.hidden=false); q.focus(); const cur=m.querySelector('[aria-selected="true"]'); if(cur) cur.scrollIntoView({block:'nearest'}); } return; }
     const pk=e.target.closest('[data-as]'); if(pk){ asId=pk.dataset.as; targets=null; draw(); return; }
     if(!e.target.closest('.lab-drop')){ const m=body.querySelector('.lab-drop .adrop-menu'); if(m && !m.hidden){ m.hidden=true; m.parentNode.classList.remove('open'); } }
+    const fb=e.target.closest('[data-fb]'); if(fb){ const r=fb.closest('[data-fbk]'), k=r&&r.dataset.fbk; if(!k) return; const F=fbAll(), v=+fb.dataset.fb;
+      if(F[k]===v) delete F[k]; else F[k]=v; App.Store.savePrefs(); App.toast(F[k]===1?'Segnato come utile: lo vedrai per primo':F[k]===-1?'Nascosto: lo ritrovi in fondo, in “Nascosti da te”':'Segnalazione tolta'); draw(); return; }
     const lg=e.target.closest('[data-lang-set]'); if(lg){ App.setLang(lg.dataset.langSet); body.querySelectorAll('#labLang [data-lang-set]').forEach(x=>x.setAttribute('aria-pressed',x===lg)); return; }
     const is=e.target.closest('[data-isub]'); if(is){ isub=is.dataset.isub; drawIdeas(); return; }
     const sm=e.target.closest('[data-syn]'); if(sm){ synMon=sm.dataset.syn; isub='syn'; drawIdeas(); return; }
