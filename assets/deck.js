@@ -626,18 +626,63 @@ function pickSprites(d){
     $('#sprAuto').addEventListener('click',()=>save(null)); $('#sprOk').addEventListener('click',()=>save(sel)); });
 }
 const fmtDay = ms => ms ? new Date(ms).toLocaleDateString('it-IT',{day:'numeric',month:'short'}) : '';
+/* ---------- folders (yours, saved in the preferences) and search by deck name or by card ---------- */
+let libQ='', libF='';   // search text; folder shown ('' all, '_none' decks without a folder, or a folder id)
+const folders = () => App.prefs().folders || [];
+const folderOf = d => { const f=(App.prefs().deckFolder||{})[d.id]; return folders().some(x=>x.id===f) ? f : ''; };
+const fHue = id => { let h=0; for(const ch of String(id)) h=(h*31+ch.charCodeAt(0))%360; return h; };
+function setFolder(d, f){ const pr=App.prefs(), m=pr.deckFolder||(pr.deckFolder={}); if(f) m[d.id]=f; else delete m[d.id]; App.Store.savePrefs(); renderLib(); }
+// cards of the deck whose name (english or italian) contains the search
+function cardHits(d, q){ const m=new Map(); d.cards.forEach(k=>{ const c=BY_KEY.get(k); if(c && c.lsearch && c.lsearch.includes(q)) m.set(c.name,(m.get(c.name)||0)+1); }); return [...m]; }
+function drawFolders(all){
+  const F=folders(), cnt=id=>all.filter(d=>id==='_none'?!folderOf(d):folderOf(d)===id).length;
+  if(libF && libF!=='_none' && !F.some(f=>f.id===libF)) libF='';
+  const chip=(id,label,n,dot)=>`<button type="button" class="lf${libF===id?' on':''}" data-f="${esc(id)}" role="tab" aria-selected="${libF===id}">${dot?`<i style="background:hsl(${fHue(id)} 65% 55%)"></i>`:''}${label}<span class="num">${n}</span></button>`;
+  $('#libFolders').innerHTML = chip('','Tutti',all.length) + F.map(f=>chip(f.id, esc(f.name), cnt(f.id), true)).join('')
+    + (F.length?chip('_none','Senza cartella',cnt('_none')):'')
+    + (libF && libF!=='_none' ? '<button type="button" class="lf lf-ed" data-fedit title="Rinomina o elimina la cartella" aria-label="Rinomina o elimina la cartella">✎</button>' : '')
+    + '<button type="button" class="lf lf-add" data-fnew><svg class="i"><use href="#i-plus"/></svg>Cartella</button>';
+}
+function folderDlg(f, after){
+  openDlg(`<h2>${f?'Cartella':'Nuova cartella'}</h2><p class="hint">${f?'Cambia il nome oppure elimina la cartella: i mazzi restano, senza cartella.':'Per esempio “Da testare”, “Per la Cup”, “Archivio”.'}</p>
+    <div class="form"><label class="full">Nome<input id="fName" maxlength="30" value="${f?esc(f.name):''}" placeholder="Nome della cartella"></label></div>
+    <div class="row">${f?'<button type="button" class="btn" id="fDel">Elimina cartella</button>':''}<span></span><button type="button" class="btn" value="close">Annulla</button><button type="button" class="btn primary" id="fOk">${f?'Salva':'Crea'}</button></div>`,
+  ()=>{ const inp=$('#fName'); setTimeout(()=>inp.focus(),60);
+    const ok=()=>{ const n=inp.value.trim(); if(!n){ inp.focus(); return; } const pr=App.prefs(); pr.folders=pr.folders||[];
+      if(f) f.name=n; else { f={id:App.uid(), name:n}; pr.folders.push(f); } App.Store.savePrefs(); dlg.close(); if(after) after(f); renderLib(); };
+    $('#fOk').addEventListener('click',ok); inp.addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); ok(); } });
+    const del=$('#fDel'); if(del) del.addEventListener('click',()=>{ if(!del.dataset.c){ del.dataset.c=1; del.textContent='Confermi?'; del.classList.add('danger'); return; }
+      const pr=App.prefs(); pr.folders=(pr.folders||[]).filter(x=>x.id!==f.id); Object.keys(pr.deckFolder||{}).forEach(k=>{ if(pr.deckFolder[k]===f.id) delete pr.deckFolder[k]; });
+      App.Store.savePrefs(); libF=''; dlg.close(); renderLib(); toast('Cartella eliminata: i mazzi sono rimasti'); }); });
+}
+function moveDlg(d){ const F=folders(), cur=folderOf(d);
+  openDlg(`<h2>Sposta “${esc(d.name)}”</h2><p class="hint">Scegli la cartella del mazzo.</p>
+    <div class="fmove">${F.map(f=>`<button type="button" data-mv="${esc(f.id)}" aria-pressed="${cur===f.id}"><i style="background:hsl(${fHue(f.id)} 65% 55%)"></i>${esc(f.name)}</button>`).join('')}
+      <button type="button" data-mv="" aria-pressed="${!cur}"><i class="none"></i>Nessuna cartella</button><button type="button" data-mvnew><svg class="i"><use href="#i-plus"/></svg>Nuova cartella…</button></div>`,
+  ()=>{ $('#dlgBody .fmove').addEventListener('click',e=>{ const b=e.target.closest('[data-mv],[data-mvnew]'); if(!b) return;
+    if(b.hasAttribute('data-mvnew')){ dlg.close(); setTimeout(()=>folderDlg(null, f=>setFolder(d,f.id)),250); return; }
+    dlg.close(); setFolder(d, b.dataset.mv); const f=F.find(x=>x.id===b.dataset.mv); toast(f?`${d.name} → ${f.name}`:`${d.name}: nessuna cartella`); }); });
+}
 function renderLib(){
   // one favourite deck (saved in the preferences): shown first, with a filled star
-  const fav=App.prefs().favDeck||'';
-  const list=savedDecks().slice().sort((a,b)=>(b.id===fav)-(a.id===fav) || (b.updated||0)-(a.updated||0));
-  $('#libGrid').innerHTML = list.length ? list.map(d=>{ const s=deckSummary(d), ok=!s.issues.length;
-    return `<article class="libcard${d.id===fav?' fav':''}" data-id="${esc(d.id)}">
+  const fav=App.prefs().favDeck||'', all=savedDecks();
+  drawFolders(all);
+  const q=fold(libQ);
+  let list=all.filter(d=>!libF || (libF==='_none' ? !folderOf(d) : folderOf(d)===libF)).map(d=>({d, hits:q.length>=2 ? cardHits(d,q) : []}))
+    .filter(x=>q.length<2 || fold(x.d.name).includes(q) || x.hits.length);
+  list=list.sort((a,b)=>(b.d.id===fav)-(a.d.id===fav) || (b.d.updated||0)-(a.d.updated||0));
+  const hitsOf=new Map(list.map(x=>[x.d.id,x.hits])); list=list.map(x=>x.d);
+  const fname=id=>(folders().find(f=>f.id===id)||{}).name;
+  if(!list.length && all.length){ $('#libGrid').innerHTML=`<div class="empty-state lib-empty"><b>Nessun mazzo trovato</b>${q.length>=2?`Nessun mazzo${libF?' in questa cartella':''} contiene “${esc(libQ)}”, né nel nome né tra le carte.`:'Questa cartella è vuota: sposta qui un mazzo con il pulsante della cartella sulla sua scheda.'}</div>`; return; }
+  $('#libGrid').innerHTML = list.length ? list.map(d=>{ const s=deckSummary(d), ok=!s.issues.length, fo=folderOf(d), hits=hitsOf.get(d.id)||[];
+    return `<article class="libcard${d.id===fav?' fav':''}" data-id="${esc(d.id)}" draggable="true">
       <div class="lc-top"><button type="button" class="lc-spr" data-lib="sprite" title="Scegli gli sprite del mazzo" aria-label="Scegli gli sprite di ${esc(d.name)}">${deckSprites(d).map(spriteImg).join('')||'<span class="lc-spr-add">+</span>'}</button><h3>${esc(d.name||'Senza nome')}</h3><button type="button" class="lc-star" data-lib="fav" aria-pressed="${d.id===fav}" title="${d.id===fav?'Togli dai preferiti':'Imposta come mazzo preferito'}" aria-label="${d.id===fav?'Togli':'Imposta'} ${esc(d.name)} ${d.id===fav?'dai preferiti':'come preferito'}"><svg class="i"><use href="#i-star"/></svg></button></div>
-      <div class="lc-sub"><span class="status ${ok?'ok':'bad'}">${ok?'Legale':s.issues.length+(s.issues.length===1?' problema':' problemi')}</span><span>${s.n}/60 carte${d.updated?' · modificato il '+fmtDay(d.updated):''}</span></div>
+      <div class="lc-sub"><span class="status ${ok?'ok':'bad'}">${ok?'Legale':s.issues.length+(s.issues.length===1?' problema':' problemi')}</span><span>${s.n}/60 carte${d.updated?' · modificato il '+fmtDay(d.updated):''}</span>${fo && libF!==fo?`<span class="lc-fold"><i style="background:hsl(${fHue(fo)} 65% 55%)"></i>${esc(fname(fo))}</span>`:''}</div>
+      ${hits.length?`<div class="lc-hit">Contiene: ${hits.slice(0,3).map(([n,q])=>`<b>${q}× ${esc(n)}</b>`).join(', ')}${hits.length>3?` e altre ${hits.length-3}`:''}</div>`:''}
       <div class="split" title="Pokémon ${s.p} · Allenatori ${s.t} · Energie ${s.e}">${s.p?`<span style="width:${s.p/Math.max(1,s.n)*100}%;background:var(--t-Fire)"></span>`:''}${s.t?`<span style="width:${s.t/Math.max(1,s.n)*100}%;background:var(--tr-Item)"></span>`:''}${s.e?`<span style="width:${s.e/Math.max(1,s.n)*100}%;background:var(--t-Lightning)"></span>`:''}</div>
       <div class="lc-counts"><span><i style="background:var(--t-Fire)"></i>Pokémon <b>${s.p}</b></span><span><i style="background:var(--tr-Item)"></i>Allenatori <b>${s.t}</b></span><span><i style="background:var(--t-Lightning)"></i>Energie <b>${s.e}</b></span></div>
       <div class="lc-acts"><button class="btn small primary" type="button" data-lib="edit">Modifica</button><button class="btn small" type="button" data-lib="stats"><svg class="i"><use href="#i-chart"/></svg>Statistiche</button>
-        <span class="lc-more"><button class="btn small icon" type="button" data-lib="export" title="Esporta lista" aria-label="Esporta la lista di ${esc(d.name)}"><svg class="i"><use href="#i-out"/></svg></button><button class="btn small icon" type="button" data-lib="dup" title="Duplica" aria-label="Duplica ${esc(d.name)}">⧉</button><button class="btn small icon" type="button" data-lib="del" title="Elimina" aria-label="Elimina ${esc(d.name)}">✕</button></span></div>
+        <span class="lc-more"><button class="btn small icon" type="button" data-lib="folder" title="Sposta in una cartella" aria-label="Sposta ${esc(d.name)} in una cartella"><svg class="i"><use href="#i-folder"/></svg></button><button class="btn small icon" type="button" data-lib="export" title="Esporta lista" aria-label="Esporta la lista di ${esc(d.name)}"><svg class="i"><use href="#i-out"/></svg></button><button class="btn small icon" type="button" data-lib="dup" title="Duplica" aria-label="Duplica ${esc(d.name)}">⧉</button><button class="btn small icon" type="button" data-lib="del" title="Elimina" aria-label="Elimina ${esc(d.name)}">✕</button></span></div>
     </article>`; }).join('')
     : `<div class="empty-state lib-empty"><b>Nessun mazzo ancora</b>Crea il tuo primo mazzo, importa una lista da TCG Live oppure parti dal mazzo di esempio.<br><br><button class="btn primary" type="button" id="libNew2">Crea il primo mazzo</button></div>`;
 }
@@ -647,6 +692,7 @@ $('#libGrid').addEventListener('click',async e=>{
   const d=savedDecks().find(x=>x.id===card.dataset.id); if(!d) return;
   const act=b?b.dataset.lib:'edit';
   if(act==='sprite'){ pickSprites(d); return; }
+  if(act==='folder'){ moveDlg(d); return; }
   if(act==='fav'){ const pr=App.prefs(), on=pr.favDeck!==d.id; pr.favDeck = on ? d.id : ''; App.Store.savePrefs(); renderLib(); App.emit('decks'); toast(on?`${d.name}: mazzo preferito`:'Nessun mazzo preferito'); return; }
   if(act==='edit'||act==='stats'){ openDeck(d, act); return; }
   if(act==='export'){ openDeck(d,'lib'); $('#bExport').click(); return; }
@@ -656,6 +702,18 @@ $('#libGrid').addEventListener('click',async e=>{
     card.classList.add('leaving'); setTimeout(async ()=>{ App.data.decks=App.data.decks.filter(x=>x.id!==d.id); if(deck.id===d.id) deck.id=null; renderLib(); App.emit('decks'); await App.Store.del('decks',d.id); toast('Mazzo eliminato'); },220);
   }
 });
+$('#libQ').addEventListener('input',e=>{ libQ=e.target.value; renderLib(); });
+$('#libFolders').addEventListener('click',e=>{
+  if(e.target.closest('[data-fnew]')){ folderDlg(null, f=>{ libF=f.id; }); return; }
+  if(e.target.closest('[data-fedit]')){ const f=folders().find(x=>x.id===libF); if(f) folderDlg(f); return; }
+  const b=e.target.closest('[data-f]'); if(b){ libF=b.dataset.f; renderLib(); } });
+// computer: drag a deck onto a folder to move it there
+$('#libGrid').addEventListener('dragstart',e=>{ const c=e.target.closest('.libcard'); if(!c) return; e.dataTransfer.setData('text/x-deck',c.dataset.id); e.dataTransfer.effectAllowed='move'; document.body.classList.add('lib-dragging'); });
+$('#libGrid').addEventListener('dragend',()=>{ document.body.classList.remove('lib-dragging'); document.querySelectorAll('.lf.drop').forEach(x=>x.classList.remove('drop')); });
+$('#libFolders').addEventListener('dragover',e=>{ const b=e.target.closest('[data-f]'); if(!b || !e.dataTransfer.types.includes('text/x-deck')) return; e.preventDefault(); document.querySelectorAll('.lf.drop').forEach(x=>x!==b&&x.classList.remove('drop')); b.classList.add('drop'); });
+$('#libFolders').addEventListener('dragleave',e=>{ const b=e.target.closest('[data-f]'); if(b && !b.contains(e.relatedTarget)) b.classList.remove('drop'); });
+$('#libFolders').addEventListener('drop',e=>{ const b=e.target.closest('[data-f]'), id=e.dataTransfer.getData('text/x-deck'); if(!b || !id) return; e.preventDefault(); b.classList.remove('drop');
+  const d=savedDecks().find(x=>x.id===id), f=b.dataset.f==='_none'?'':b.dataset.f; if(d){ setFolder(d,f); const fo=folders().find(x=>x.id===f); toast(fo?`${d.name} → ${fo.name}`:`${d.name}: nessuna cartella`); } });
 $('#libNew').addEventListener('click',()=>{ openDeck({id:App.uid(), name:'Nuovo mazzo', cards:[]}, 'edit', true); setTimeout(()=>$('#deckName').select(),50); });
 $('#libSample').addEventListener('click',()=>{ const s=sampleDeck(); openDeck({id:App.uid(), name:s.name, cards:s.cards}, 'edit', true); });
 $('#libImport').addEventListener('click',()=>$('#bImport').click());

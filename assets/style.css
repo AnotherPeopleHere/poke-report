@@ -1717,3 +1717,28 @@ dialog.livedlg .lv-foot{gap:6px} dialog.livedlg .lv-foot .btn{padding-left:12px;
 /* tournament summary picture */
 .sh-prev{display:grid;place-items:center;min-height:200px;background:var(--sunk);border-radius:14px;padding:8px;margin:4px 0 12px}
 .sh-prev img{width:100%;max-width:420px;height:auto;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+
+/* ---------- decks: folders and search ---------- */
+.libbar{display:flex;flex-direction:column;gap:10px;margin:-2px 0 14px}
+.libbar .sbox{max-width:560px}
+.libfolders{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.lf{display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border-radius:99px;border:1px solid var(--line);background:var(--panel);color:var(--fg);font:600 13px var(--body);cursor:pointer;white-space:nowrap;transition:background .15s,border-color .15s,transform .15s}
+.lf i{width:9px;height:9px;border-radius:50%;flex:none}
+.lf .num{font-size:11.5px;color:var(--muted);background:var(--sunk);border-radius:99px;padding:0 7px}
+.lf.on{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)} .lf.on .num{background:rgba(0,0,0,.15);color:inherit}
+.lf-add{border-style:dashed;color:var(--muted)} .lf-add .i{width:14px;height:14px}
+.lf-ed{padding:6px 10px}
+.lf.drop{transform:scale(1.06);border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+body.lib-dragging .lf[data-f]{border-style:dashed}
+.lc-fold{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;background:var(--sunk);border-radius:99px;padding:1px 8px}
+.lc-fold i{width:7px;height:7px;border-radius:50%}
+.lc-hit{font-size:12.5px;color:var(--muted);background:var(--accent-soft);border-radius:8px;padding:5px 9px} .lc-hit b{color:var(--fg);font-weight:600}
+.fmove{display:flex;flex-direction:column;gap:6px;margin:4px 0 4px}
+.fmove button{display:flex;align-items:center;gap:10px;padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--fg);font:600 14.5px var(--body);text-align:left;cursor:pointer}
+.fmove button i{width:11px;height:11px;border-radius:50%} .fmove button i.none{border:2px solid var(--muted);box-sizing:border-box}
+.fmove button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.fmove button[data-mvnew]{border-style:dashed;color:var(--muted)} .fmove .i{width:16px;height:16px}
+@media (max-width:760px){
+  .libfolders{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px 2px}
+  .libfolders::-webkit-scrollbar{display:none}
+}
