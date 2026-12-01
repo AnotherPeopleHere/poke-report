@@ -1936,3 +1936,16 @@ html[data-lang="simple"] .tc-per span{font-family:var(--body);font-weight:600}
 .gl-tm{color:var(--accent);font-weight:700}
 .fb-grp{display:inline-block;margin-left:8px;font-size:11px;font-weight:600;color:var(--fg);background:var(--accent-soft);border-radius:99px;padding:1px 8px;vertical-align:middle}
 .tc-b .fb-grp{align-self:flex-start;margin-left:0}
+
+/* ---------- one way to show what is selected, in the theme's colour, everywhere ---------- */
+/* single choice (segmented buttons, filter chips, view toggles): filled */
+.seg button[aria-pressed="true"],.seg button[aria-selected="true"]{background:var(--accent);color:var(--accent-fg);box-shadow:none}
+.seg button[aria-pressed="true"] small,.seg button[aria-pressed="true"] .i{color:inherit}
+.chip-btn[aria-pressed="true"]{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.tb[aria-pressed="true"]{background:var(--accent);color:var(--accent-fg)}
+/* type icons: a ring in the theme's colour */
+.tbtn[aria-pressed="true"]{border-color:var(--accent)}
+.tbtn:has(.tico)[aria-pressed="true"]{box-shadow:0 0 0 2px var(--panel),0 0 0 4px var(--accent)}
+/* multiple choice (opponents, targets, sprites, folders to move to): outlined, soft fill — already like this, kept */
+.seg button{transition:background .15s,color .15s}
+@media (max-width:760px){ nav.tabs #deckTools .tb.primary{background:none;color:var(--fg);box-shadow:none} }
