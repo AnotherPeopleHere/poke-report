@@ -1875,3 +1875,16 @@ html[data-lang="simple"] .tc-per span{font-family:var(--body);font-weight:600}
 /* plain-language boxes on the pages */
 .pl-box{margin:0 0 2px}
 #metaPlain:empty,#tPlain:empty{display:none!important}
+
+/* deck check */
+.health{border-bottom:1px solid var(--line);padding:8px 12px;font-size:13px}
+.health[hidden]{display:none}
+.health summary{display:flex;align-items:center;gap:10px;cursor:pointer;list-style:none} .health summary::-webkit-details-marker{display:none}
+.health summary::after{content:'›';margin-left:auto;color:var(--muted);font-size:18px;transition:transform .2s} .health[open] summary::after{transform:rotate(90deg)}
+.health summary b{font:700 14px var(--display)}
+.hc{font-size:11.5px;font-weight:700;border-radius:99px;padding:2px 9px;background:var(--sunk);color:var(--muted)}
+.hc.bad{background:var(--bad-soft);color:var(--bad)} .hc.warn{background:color-mix(in srgb,#e08a2c 18%,transparent);color:#c46f12} .hc.ok{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
+.health ul{list-style:none;margin:8px 0 2px;padding:0;display:flex;flex-direction:column;gap:6px}
+.health li{display:grid;grid-template-columns:20px 1fr;gap:8px;align-items:start;line-height:1.45}
+.hd{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font:800 11px var(--body);background:var(--sunk);color:var(--muted)}
+.h-ok .hd{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)} .h-bad .hd{background:var(--bad-soft);color:var(--bad)} .h-warn .hd{background:color-mix(in srgb,#e08a2c 18%,transparent);color:#c46f12} .h-tip .hd{color:var(--accent)}

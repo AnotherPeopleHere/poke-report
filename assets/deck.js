@@ -273,13 +273,62 @@ function imagePanel(el, cards, title, sub){
 }
 
 /* render deck */
+/* ---------- deck check: practical advice beyond legality, in plain words (thresholds from typical tournament lists) ---------- */
+const TYPE_W={Grass:'Erba',Fire:'Fuoco',Water:'Acqua',Lightning:'Lampo',Psychic:'Psico',Fighting:'Lotta',Darkness:'Oscurità',Metal:'Metallo',Dragon:'Drago'};
+function health(cards){
+  const cs=cards.map(k=>BY_KEY.get(k)).filter(Boolean), n=cs.length, out=[];
+  if(n<20) return out;
+  const cnt=f=>cs.filter(f).length, names=new Set(cs.map(c=>c.name));
+  const basics=cnt(c=>c.sup==='P' && c.sub.includes('Basic'));
+  const supp=cnt(c=>c.trainerKind==='Supporter');
+  const draw=cnt(c=>c.trainerKind==='Supporter' && /draw|search your deck/.test(c.ltext));
+  const search=cnt(c=>c.sup==='T' && c.trainerKind!=='Supporter' && /search your deck for .{0,40}pok[eé]mon/.test(c.ltext));
+  const energy=cnt(c=>c.sup==='E');
+  const sw=cnt(c=>c.sup==='T' && /switch your active pok[eé]mon|switch it with your active/.test(c.ltext));
+  const heavy=[...new Set(cs.filter(c=>c.sup==='P' && c.retreat>=3).map(c=>c.name))];
+  // basics: enough to start (mulligan) and to set up
+  out.push(basics<6?['bad',`Solo <b>${basics} Pokémon Base</b>: rischi spesso di non averne in mano a inizio partita (${App.gl?App.gl('mulligan','mulligan'):'mulligan'}). Di solito se ne giocano almeno 8.`]
+    : basics<8?['warn',`<b>${basics} Pokémon Base</b>: va bene, ma con 8 o più parti più tranquillo.`]:['ok',`<b>${basics} Pokémon Base</b>: abbastanza per iniziare bene.`]);
+  // Supporters that draw or search
+  out.push(draw<6?['bad',`Solo <b>${draw} Aiuti per pescare o cercare carte</b>: rischi di restare senza mosse. Le liste giocano di solito 8–12 Aiuti.`]
+    : supp>16?['warn',`<b>${supp} Aiuti</b>: tanti, puoi giocarne solo uno per turno. Valuta di sostituirne qualcuno con Strumenti.`]:['ok',`<b>${supp} Aiuti</b>: la pesca è a posto.`]);
+  // search for Pokémon
+  out.push(search<3?['warn',`Solo <b>${search} carte per cercare Pokémon</b> (come Ultra Ball o Nest Ball): aggiungerne qualcuna rende il mazzo più costante.`]:['ok',`<b>${search} carte per cercare Pokémon</b>: bene.`]);
+  // evolution lines: each Evolution has what it evolves from (or Rare Candy for Stage 2)
+  const candy=names.has('Rare Candy');
+  cs.filter(c=>c.sup==='P' && c.from).map(c=>c.name).filter((v,i,a)=>a.indexOf(v)===i).forEach(nm=>{ const c=BY_NAME.get(nm.toLowerCase()); if(!c) return;
+    if(!names.has(c.from)){ const pre=BY_NAME.get(c.from.toLowerCase()), base=pre&&pre.from;
+      if(c.sub.includes('Stage 2') && candy && base && names.has(base)) return;
+      out.push(['bad',`<b>${esc(nm)}</b> si evolve da <b>${esc(c.from)}</b>, che non è nel mazzo${c.sub.includes('Stage 2')&&!candy?' (e non c’è Rare Candy per saltarlo)':''}.`]); } });
+  // energy: enough, and of the types the attacks need
+  const provided=new Set(cs.filter(c=>c.sup==='E').map(c=>c.isBasicEnergy?c.name.replace(' Energy',''):'*'));
+  const copiesOf=nm=>cs.filter(x=>x.name===nm).length;
+  const need=new Map(); cs.filter(c=>c.sup==='P' && (copiesOf(c.name)>=2 || c.sub.includes('ex') || c.sub.includes('MEGA'))).forEach(c=>c.attacks.forEach(a=>(a[1]||[]).forEach(t=>{ if(t!=='Colorless' && TYPE_W[t]) need.set(t,(need.get(t)||[]).concat(c.name)); })));
+  const miss=[...need.keys()].filter(t=>!provided.has(t) && !provided.has('*'));
+  if(miss.length) out.push(['warn',`Nessuna Energia <b>${miss.map(t=>TYPE_W[t]).join(', ')}</b> per gli attacchi di ${App.names?App.names([...new Set(miss.flatMap(t=>need.get(t)))].slice(0,3)):''}. Se non hai altri modi per darle, aggiungine qualcuna.`]);
+  out.push(energy>16?['warn',`<b>${energy} Energie</b>: tante. Di solito ne bastano 7–14: lo spazio in più serve per pescare.`]:energy<5&&need.size?['warn',`Solo <b>${energy} Energie</b>: ok se le cerchi o le acceleri con altre carte, altrimenti rischi di non attaccare.`]:['ok',`<b>${energy} Energie</b>.`]);
+  // retreat
+  if(heavy.length && !sw) out.push(['warn',`${App.names?App.names(heavy.slice(0,2)):esc(heavy[0])} ${heavy.length>1?'hanno':'ha'} una ritirata alta e nel mazzo non ci sono carte per cambiare il Pokémon attivo (come Switch).`]);
+  if(!cs.some(c=>c.isAce)) out.push(['tip',`Nessuna carta ${App.gl?App.gl('acespec','ACE SPEC'):'ACE SPEC'}: se ne può giocare una, di solito vale la pena.`]);
+  return out;
+}
+App.on(w=>{ if(w==='lang') drawHealth(); });
+function drawHealth(){
+  const box=$('#health'); if(!box) return; const H=health(deck.cards);
+  if(!H.length){ box.innerHTML=''; box.hidden=true; return; } box.hidden=false;
+  const bad=H.filter(x=>x[0]==='bad').length, warn=H.filter(x=>x[0]==='warn').length, simple=!App.lang||App.lang()==='simple';
+  const open=box.open || (simple && bad>0);
+  box.innerHTML=`<summary><b>Controllo del mazzo</b><span class="hc ${bad?'bad':warn?'warn':'ok'}">${bad?`${bad} da sistemare`:warn?`${warn} consigli`:'tutto a posto'}</span></summary>
+    <ul>${H.filter(x=>simple||x[0]!=='ok').map(([k,t])=>`<li class="h-${k}"><span class="hd">${k==='ok'?'✓':k==='tip'?'i':'!'}</span><span>${t}</span></li>`).join('')}</ul>`;
+  box.open=open;
+}
 function renderDeck(){
   const {issues,bad}=validate(), n=deck.cards.length;
   const st=$('#status'); st.className='status '+(issues.length?'bad':'ok');
   st.innerHTML = issues.length ? `<svg class="i"><use href="#i-warn"/></svg>${issues.length} ${issues.length===1?'problema':'problemi'}` : `<svg class="i"><use href="#i-ok"/></svg>Legale`;
   const il=$('#issues'); il.className='issues '+(issues.length?'bad':'ok');
   il.innerHTML = issues.length ? issues.map(i=>`<div><svg class="i"><use href="#i-warn"/></svg>${esc(i)}</div>`).join('') : `<div><svg class="i"><use href="#i-ok"/></svg>Mazzo legale per il formato Standard</div>`;
-  $('#tabCount').textContent=n;
+  $('#tabCount').textContent=n; drawHealth();
   document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===view));
   const cs=deck.cards.map(k=>BY_KEY.get(k)), p=cs.filter(c=>c.sup==='P').length, t=cs.filter(c=>c.sup==='T').length, e=n-p-t;
   const ok=n===60;
@@ -820,7 +869,7 @@ document.addEventListener('contextmenu',e=>{
   if(!c) return; e.preventDefault(); zoomCard(c);
 });
 $('#detail').addEventListener('click',e=>{ if(e.target.closest('.big .card')) zoomCard(selected); });
-window.DeckLab = { NAMES, zoomCard, byPrint:k=>PRINT_IDX.get(String(k).toUpperCase()), thumb:c=>scan(c,false,'sc-scan')||`<span class="mini ty-${c.color}"></span>`, addCard:(c,n)=>{ for(let i=0;i<(n||1);i++) addCard(c.key); }, copies:c=>count(c), archOf, archSprites, iconSprite:ic=>{ const c=iconCard(ic); return c?spriteImg(c):''; }, cardFace, getDeck:()=>deck, validate, BY_KEY, CARDS, kindGrid, imagePanel, artOf, parse:t=>parseList(t), byName:byAnyName,
+window.DeckLab = { NAMES, zoomCard, byPrint:k=>PRINT_IDX.get(String(k).toUpperCase()), thumb:c=>scan(c,false,'sc-scan')||`<span class="mini ty-${c.color}"></span>`, health:k=>health(k), addCard:(c,n)=>{ for(let i=0;i<(n||1);i++) addCard(c.key); }, copies:c=>count(c), archOf, archSprites, iconSprite:ic=>{ const c=iconCard(ic); return c?spriteImg(c):''; }, cardFace, getDeck:()=>deck, validate, BY_KEY, CARDS, kindGrid, imagePanel, artOf, parse:t=>parseList(t), byName:byAnyName,
   openDeck:x=>{ if(x){ openDeck(x,'edit'); pendingView='edit'; } },
   importList:(text,name)=>{ const {out,unknown}=parseList(text); if(!out.length){ toast('Non sono riuscito a leggere la lista'); return; }
     openDeck({id:App.uid(), name, cards:out}, 'edit', true); pendingView='edit';
