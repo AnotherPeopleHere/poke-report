@@ -1,0 +1,840 @@
+{
+"version": 1,
+"note": "Schede delle carte scritte a mano dal testo esatto (data/cards.json). Vedi assets/lab.js per l'uso.",
+"cards": {
+"Team Rocket's Watchtower": [
+{
+"k": "abilityLock",
+"sel": {
+"types": [
+"Colorless"
+]
+},
+"side": "both",
+"via": "stadium"
+}
+],
+"Legendary Pyroduct": [
+{
+"k": "abilityLock",
+"sel": {
+"evolution": true
+},
+"side": "both",
+"via": "stadium"
+}
+],
+"Iron Thorns ex": [
+{
+"k": "abilityLock",
+"sel": {
+"rulebox": true,
+"future": false
+},
+"side": "both",
+"via": "ability",
+"when": "active"
+}
+],
+"Flutter Mane": [
+{
+"k": "abilityLock",
+"sel": {
+"zone": "active"
+},
+"side": "opp",
+"via": "ability",
+"when": "active"
+}
+],
+"Gastrodon": [
+{
+"k": "abilityLock",
+"sel": {
+"stage": [
+"Stage 2"
+],
+"zone": "bench"
+},
+"side": "both",
+"via": "ability",
+"when": "bench"
+}
+],
+"Jamming Tower": [
+{
+"k": "toolLock",
+"side": "both",
+"via": "stadium"
+}
+],
+"Tool Scrapper": [
+{
+"k": "toolRemoval",
+"target": "any",
+"n": 2,
+"via": "item"
+}
+],
+"Blowtorch": [
+{
+"k": "toolRemoval",
+"target": "any",
+"n": 1,
+"via": "item",
+"cost": "scarta 1 Energia Fuoco base",
+"alt": true
+},
+{
+"k": "specialEnergyRemoval",
+"target": "any",
+"n": 1,
+"via": "item",
+"alt": true
+},
+{
+"k": "stadiumRemoval",
+"via": "item",
+"alt": true
+}
+],
+"Ruffian": [
+{
+"k": "toolRemoval",
+"target": "any",
+"n": 1,
+"via": "supporter"
+},
+{
+"k": "specialEnergyRemoval",
+"target": "any",
+"n": 1,
+"via": "supporter"
+}
+],
+"Megaton Blower": [
+{
+"k": "toolRemoval",
+"target": "all",
+"via": "item"
+},
+{
+"k": "specialEnergyRemoval",
+"target": "all",
+"via": "item"
+},
+{
+"k": "stadiumRemoval",
+"via": "item"
+}
+],
+"Dhelmise": [
+{
+"k": "toolRemoval",
+"target": "active",
+"via": "attack",
+"atk": "Annihilating Anchor",
+"cost": 3
+}
+],
+"Seaking": [
+{
+"k": "toolRemoval",
+"target": "active",
+"via": "attack",
+"atk": "Peck Off",
+"cost": 1
+}
+],
+"Minccino": [
+{
+"k": "toolRemoval",
+"target": "any",
+"n": 2,
+"via": "attack",
+"atk": "Cleaning Up",
+"cost": 2
+}
+],
+"Arven's Skwovet": [
+{
+"k": "toolRemoval",
+"target": "active",
+"via": "attack",
+"atk": "Gnaw Through",
+"cost": 1
+}
+],
+"Larvesta": [
+{
+"k": "toolRemoval",
+"target": "active",
+"via": "attack",
+"atk": "Peck Off",
+"cost": 1
+}
+],
+"Spearow": [
+{
+"k": "toolRemoval",
+"target": "active",
+"via": "attack",
+"atk": "Pluck",
+"cost": 1
+}
+],
+"Raticate": [
+{
+"k": "toolRemoval",
+"target": "active",
+"via": "attack",
+"atk": "Scrape Off",
+"cost": 1
+}
+],
+"Zamazenta": [
+{
+"k": "toolRemoval",
+"target": "active",
+"via": "attack",
+"atk": "Fend Off",
+"cost": 1
+}
+],
+"N's Joltik": [
+{
+"k": "toolRemoval",
+"target": "active",
+"via": "attack",
+"atk": "Zapping Short",
+"cost": 2
+}
+],
+"Mow Rotom": [
+{
+"k": "toolRemoval",
+"target": "active",
+"via": "attack",
+"atk": "Reaping Dash",
+"cost": 1
+},
+{
+"k": "specialEnergyRemoval",
+"target": "active",
+"via": "attack",
+"atk": "Reaping Dash",
+"cost": 1
+}
+],
+"Mega Dragalge ex": [
+{
+"k": "toolRemoval",
+"target": "all",
+"via": "attack",
+"atk": "Corrosive Liquid",
+"cost": 2
+},
+{
+"k": "specialEnergyRemoval",
+"target": "all",
+"via": "attack",
+"atk": "Corrosive Liquid",
+"cost": 2
+}
+],
+"Enhanced Hammer": [
+{
+"k": "specialEnergyRemoval",
+"target": "any",
+"n": 1,
+"via": "item"
+}
+],
+"Victini": [
+{
+"k": "specialEnergyRemoval",
+"target": "active",
+"n": 1,
+"via": "attack",
+"atk": "Singe Off",
+"cost": 1
+}
+],
+"Cobalion": [
+{
+"k": "specialEnergyRemoval",
+"target": "active",
+"n": 1,
+"via": "attack",
+"atk": "Righteous Edge",
+"cost": 1
+}
+],
+"Farfetch'd": [
+{
+"k": "specialEnergyRemoval",
+"target": "active",
+"n": 1,
+"via": "attack",
+"atk": "Mach Cut",
+"cost": 1
+}
+],
+"Ceruledge": [
+{
+"k": "specialEnergyRemoval",
+"target": "all",
+"via": "attack",
+"atk": "Cursed Edge",
+"cost": 1
+}
+],
+"Mandibuzz": [
+{
+"k": "specialEnergySnipe",
+"dmg": 70,
+"via": "attack",
+"atk": "Bone Sniper",
+"cost": 1
+}
+],
+"Carracosta": [
+{
+"k": "specialEnergyWall",
+"via": "ability"
+}
+],
+"Diancie": [
+{
+"k": "specialEnergyPunish",
+"per": 40,
+"via": "attack",
+"atk": "Diffuse Reflection",
+"cost": 1
+}
+],
+"Budew": [
+{
+"k": "itemLock",
+"when": "nextTurn",
+"via": "attack",
+"atk": "Itchy Pollen",
+"cost": 0
+}
+],
+"Frillish": [
+{
+"k": "itemLock",
+"when": "nextTurn",
+"via": "attack",
+"atk": "Oceanic Gloom",
+"cost": 1
+}
+],
+"Flaaffy": [
+{
+"k": "itemLock",
+"when": "nextTurn",
+"via": "attack",
+"atk": "Disconnect",
+"cost": 2
+}
+],
+"Galvantula ex": [
+{
+"k": "itemLock",
+"when": "nextTurn",
+"via": "attack",
+"atk": "Fulgurite",
+"cost": 3
+},
+{
+"k": "exBonus",
+"add": 110,
+"vs": "ex",
+"atk": "Charged Web",
+"base": 110,
+"cost": 2
+}
+],
+"Tyranitar": [
+{
+"k": "itemLock",
+"when": "active",
+"via": "ability"
+}
+],
+"Jellicent ex": [
+{
+"k": "itemLock",
+"when": "active",
+"via": "ability",
+"tools": true
+}
+],
+"Rotom": [
+{
+"k": "itemDiscard",
+"via": "attack",
+"atk": "Crushing Pulse",
+"cost": 1
+}
+],
+"Chien-Pao": [
+{
+"k": "exBonus",
+"add": 80,
+"vs": "ex",
+"atk": "Rising Blade",
+"base": 80,
+"cost": 3
+}
+],
+"Moltres": [
+{
+"k": "exBonus",
+"add": 90,
+"vs": "ex",
+"atk": "Fighting Wings",
+"base": 20,
+"cost": 1
+}
+],
+"Enamorus": [
+{
+"k": "exBonus",
+"add": 100,
+"vs": "ex",
+"atk": "Rising Heart",
+"base": 100,
+"cost": 4
+}
+],
+"Miraidon ex": [
+{
+"k": "exBonus",
+"add": 120,
+"vs": "ex",
+"atk": "Hadron Spark",
+"base": 120,
+"cost": 3
+}
+],
+"Marnie's Purrloin": [
+{
+"k": "exBonus",
+"add": 40,
+"vs": "ex",
+"atk": "Pointy Nails",
+"base": 20,
+"cost": 1
+}
+],
+"Marnie's Liepard": [
+{
+"k": "exBonus",
+"add": 70,
+"vs": "ex",
+"atk": "Pointy Claws",
+"base": 70,
+"cost": 2
+}
+],
+"Meowscarada": [
+{
+"k": "exBonus",
+"add": 90,
+"vs": "ex",
+"atk": "Rising Bloom",
+"base": 90,
+"cost": 2
+}
+],
+"Eternatus": [
+{
+"k": "exBonus",
+"add": 80,
+"vs": "ex",
+"atk": "Dyna-Blast",
+"base": 10,
+"cost": 1
+}
+],
+"Iron Hands": [
+{
+"k": "exBonus",
+"add": 80,
+"vs": "ex",
+"atk": "Superalloy Hands",
+"base": 80,
+"cost": 3
+}
+],
+"Golurk": [
+{
+"k": "exBonus",
+"add": 120,
+"vs": "ex",
+"atk": "Fighting Fist",
+"base": 120,
+"cost": 4
+}
+],
+"Pikachu": [
+{
+"k": "exBonus",
+"add": 80,
+"vs": "ex",
+"atk": "Fighting Lightning",
+"base": 20,
+"cost": 3
+}
+],
+"Swanna": [
+{
+"k": "exBonus",
+"add": 90,
+"vs": "ex",
+"atk": "Fighting Wings",
+"base": 20,
+"cost": 1
+}
+],
+"Hawlucha": [
+{
+"k": "exBonus",
+"add": 50,
+"vs": "ex",
+"atk": "Rising Tackle",
+"base": 10,
+"cost": 1
+}
+],
+"Bouffalant ex": [
+{
+"k": "exBonus",
+"add": 100,
+"vs": "ex",
+"atk": "Gold Breaker",
+"base": 100,
+"cost": 3
+}
+],
+"Sawk": [
+{
+"k": "exBonus",
+"add": 90,
+"vs": "ex",
+"atk": "Rising Chop",
+"base": 0,
+"cost": 1,
+"only": true
+}
+],
+"Black Belt's Training": [
+{
+"k": "exBonusAll",
+"add": 40,
+"via": "supporter"
+}
+],
+"Kieran": [
+{
+"k": "exBonusAll",
+"add": 30,
+"via": "supporter",
+"alt": true
+}
+],
+"Brave Bangle": [
+{
+"k": "exBonusAll",
+"add": 30,
+"via": "tool",
+"user": "norulebox"
+}
+],
+"Maximum Belt": [
+{
+"k": "exBonusAll",
+"add": 50,
+"via": "tool"
+}
+],
+"Dudunsparce ex": [
+{
+"k": "exCount",
+"per": 60,
+"atk": "Tenacious Tail",
+"cost": 1
+}
+],
+"Zoroark": [
+{
+"k": "exCount",
+"per": 60,
+"atk": "Illusory Hijacking",
+"cost": 2
+}
+],
+"Vaporeon ex": [
+{
+"k": "exSpread",
+"dmg": 60,
+"atk": "Severe Squall",
+"cost": 2
+}
+],
+"Mewtwo ex": [
+{
+"k": "exSpread",
+"dmg": 50,
+"atk": "Photon Bullets",
+"cost": 2
+}
+],
+"Flygon ex": [
+{
+"k": "exSpread",
+"dmg": 100,
+"atk": "Sonic Peridot",
+"cost": 3
+}
+],
+"Zeraora": [
+{
+"k": "exSnipe",
+"dmg": 210,
+"atk": "Thunder Raid",
+"cost": 3
+}
+],
+"Crustle": [
+{
+"k": "exWall",
+"who": "self",
+"via": "ability"
+}
+],
+"Sylveon": [
+{
+"k": "exWall",
+"who": "self",
+"via": "ability"
+}
+],
+"Farigiraf ex": [
+{
+"k": "exWall",
+"who": "self",
+"vs": "Basic ex",
+"via": "ability"
+}
+],
+"Shaymin": [
+{
+"k": "exWall",
+"who": "bench non-rulebox",
+"via": "ability",
+"bench": true
+}
+],
+"Neutralization Zone": [
+{
+"k": "exWall",
+"who": "non-rulebox",
+"via": "stadium"
+}
+],
+"Acerola's Mischief": [
+{
+"k": "exWall",
+"who": "one",
+"via": "supporter",
+"cond": "avversario a 2 premi o meno"
+}
+],
+"Shedinja": [
+{
+"k": "prizeDenial",
+"via": "ability"
+}
+],
+"Mega Gengar ex": [
+{
+"k": "prizeDenial",
+"partial": true,
+"via": "ability",
+"sel": {
+"types": [
+"Darkness"
+]
+}
+}
+],
+"Custom Vest": [
+{
+"k": "megaWall",
+"amount": 60,
+"via": "tool"
+}
+],
+"Tremendous Bomb": [
+{
+"k": "megaPunish",
+"via": "tool"
+}
+],
+"Gravity Mountain": [
+{
+"k": "stage2Hp",
+"amount": 30,
+"side": "both",
+"via": "stadium"
+}
+],
+"Hearthflame Mask Ogerpon ex": [
+{
+"k": "evoBonus",
+"add": 140,
+"vs": "evolution",
+"atk": "Dynamic Blaze",
+"base": 140,
+"cost": 3
+}
+],
+"Tauros": [
+{
+"k": "evoBonus",
+"add": 50,
+"vs": "evolution",
+"atk": "Clean Hit",
+"base": 50,
+"cost": 2
+}
+],
+"Haxorus": [
+{
+"k": "evoBonus",
+"add": 80,
+"vs": "evolution",
+"atk": "Cross-Cut",
+"base": 80,
+"cost": 2
+},
+{
+"k": "basicKO",
+"atk": "Axe Blast",
+"cost": 3
+}
+],
+"Vespiquen": [
+{
+"k": "evoBonus",
+"add": 80,
+"vs": "evolution",
+"atk": "Clean Hit",
+"base": 80,
+"cost": 3
+}
+],
+"Koraidon": [
+{
+"k": "evoBonus",
+"add": 30,
+"vs": "evolution",
+"atk": "Battle Claw",
+"base": 30,
+"cost": 1
+}
+],
+"Toxicroak": [
+{
+"k": "evoBonus",
+"add": 90,
+"vs": "evolution",
+"atk": "Clean Hit",
+"base": 90,
+"cost": 3
+}
+],
+"Regirock ex": [
+{
+"k": "evoBonus",
+"add": 140,
+"vs": "Stage 2",
+"atk": "Giant Rock",
+"base": 140,
+"cost": 4
+}
+],
+"Bronzong": [
+{
+"k": "evoWall",
+"amount": 100,
+"atk": "Metal Block",
+"cost": 3
+}
+],
+"Manectric": [
+{
+"k": "evoWall",
+"amount": "all",
+"atk": "Flashing Barrier",
+"cost": 2
+}
+],
+"Claydol": [
+{
+"k": "devolve",
+"target": "active",
+"via": "attack",
+"atk": "Devolution Ray",
+"cost": 1
+}
+],
+"Espathra": [
+{
+"k": "devolve",
+"target": "one",
+"via": "attack",
+"atk": "Mystical Eyes",
+"cost": 1
+}
+],
+"Espeon": [
+{
+"k": "devolve",
+"target": "all",
+"via": "attack",
+"atk": "Miraculous Shine",
+"cost": 2
+}
+],
+"Espeon ex": [
+{
+"k": "devolve",
+"target": "all",
+"via": "attack",
+"atk": "Amazez",
+"cost": 3,
+"shuffle": true
+}
+],
+"Archeops": [
+{
+"k": "devolve",
+"target": "one",
+"via": "ability",
+"when": "active"
+}
+],
+"Paldean Tauros": [
+{
+"k": "stage2Bounce",
+"atk": "Upthrusting Horns",
+"cost": 2
+}
+]
+}
+}

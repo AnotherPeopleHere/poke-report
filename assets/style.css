@@ -1822,3 +1822,14 @@ dialog.labdlg{width:min(760px,96vw)}
 .id-ci img,.id-ci .mini{width:62px;border-radius:4px} .id-ci small{font-size:11px;line-height:1.2;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical} .id-ci b{font-size:12px;color:var(--accent)}
 .id-ci.have{box-shadow:inset 0 0 0 2px var(--ok)}
 @media (max-width:760px){ .id-sub button{font-size:12.5px;padding:7px 4px} }
+
+/* lab: counters with "who they really hit" */
+.en-d{margin-top:4px} .en-d summary{cursor:pointer;font-size:12px;color:var(--accent);font-weight:600}
+.en-d ul{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:4px}
+.en-d li{display:grid;grid-template-columns:40px auto minmax(0,1fr);gap:6px;align-items:center;font-size:12px}
+.en-d li .sprs{width:40px;min-width:40px} .en-d li .sprs img{width:20px;height:20px}
+.en-d li b{font-weight:600;white-space:nowrap} .en-d li span{color:var(--muted)} .en-d li em{font-style:normal;font-weight:700;color:var(--fg)}
+.en-d li.hit b{color:var(--ok)} .en-d li.miss{opacity:.75} .en-d li.miss b{color:var(--bad)}
+@media (max-width:760px){ .en-d li{grid-template-columns:40px minmax(0,1fr)} .en-d li span{grid-column:2} }
+.en-d li i.nm{font-style:normal;color:var(--bad);opacity:.85}
+.en-r{align-items:start} .en-r .tc-a{padding-top:4px}

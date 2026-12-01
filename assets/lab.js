@@ -112,24 +112,95 @@ function ideasWeak(){
     return `<div class="id-ty"><div class="id-th"><span class="tdot ty-${x.t}"></span><b>${TY_IT[x.t]}</b><span class="src">colpisce in debolezza il <b>${pct(x.share,0)}</b> del meta: ${x.decks.map(d=>`${spr(d.name)}${esc(d.name)}`).join(' · ')}</span></div>
       <div class="tc-list">${att.map(o=>cardRow(o.c, `${o.c.hp} PS · ${esc(o.a[0])}: ${esc(o.a[2])} con ${(o.a[1]||[]).length} energie${o.c.sub.includes('Basic')?' · Base':o.c.sub.includes('Stage 2')?' · Fase 2':' · Fase 1'}`)).join('')}</div></div>`; }).join('');
 }
-// the engines of the meta: what the most played decks lean on, and the cards that punish it
-const DEPS=[
-  ['abil','Abilità',d=>d.abil>=10,/(have no abilities|can['’]t use abilities|abilities.{0,40}(have no effect|can['’]t be used))/,'Blocca le Abilità'],
-  ['tool','Oggetti Pokémon',d=>d.tool>=2,/(pokémon tools?.{0,60}(discard|have no effect)|discard.{0,40}pokémon tools?)/,'Toglie o annulla gli Oggetti'],
-  ['spe','Energie speciali',d=>d.spe>=3,/special energy.{0,80}(discard|have no effect|no effect)|discard.{0,40}special energy/,'Colpisce le Energie speciali'],
-  ['item','Strumenti',d=>d.item>=16,/can['’]t play any item/,'Blocca gli Strumenti'],
-  ['stage2','Evoluzioni Fase 2',d=>d.stage2>=3,/(evolved pokémon|evolution pokémon|stage 2 pokémon|devolve)/,'Punisce le evoluzioni'],
-  ['ex','Pokémon ex / Mega',d=>d.ex>=8,/(attacks from your opponent['’]s pokémon ex|opponent['’]s active pokémon is a pokémon ex|damage to pokémon ex|pokémon ex.{0,30}more damage)/,'Forte contro i Pokémon ex'],
+// the engines of the meta: what the most played decks lean on, and the cards that punish it.
+// Counters come from the card sheets (data/tags.json, written by hand from the exact card text); for each one the lab
+// checks, on the real lists of the top decks, which of their cards it actually hits — and, for ability locks, which it does not.
+let TAGS=null;
+const TY_P={Colorless:'Incolori',Grass:'Erba',Fire:'Fuoco',Water:'Acqua',Lightning:'Lampo',Psychic:'Psico',Fighting:'Lotta',Darkness:'Oscurità',Metal:'Metallo',Dragon:'Drago'};
+const isRB = c => c.sub.includes('ex') || c.sub.includes('MEGA') || /\bex$/.test(c.name);
+const isEvo = c => c.sub.includes('Stage 1') || c.sub.includes('Stage 2');
+const viaTxt = r => r.via==='stadium'?'Stadio':r.via==='item'?'Strumento':r.via==='supporter'?'Aiuto':r.via==='tool'?'Oggetto Pokémon':r.via==='ability'?(r.when==='active'?'Abilità, finché è in posizione attiva':r.when==='bench'?'Abilità, finché è in panchina':'Abilità'):r.atk?`attacco ${r.atk}${r.cost!=null?` (${r.cost} ${r.cost===1?'energia':'energie'})`:''}`:'';
+function selTxt(sel){ if(!sel) return 'Pokémon'; if(sel.types) return 'Pokémon '+sel.types.map(t=>TY_P[t]||t).join('/'); if(sel.evolution) return 'Pokémon Evoluzione';
+  if(sel.rulebox) return 'Pokémon con Regola (ex, Mega…)'+(sel.future===false?', tranne i Futuro':''); if(sel.stage) return `Pokémon ${sel.stage.join('/').replace('Stage 2','Fase 2')}${sel.zone==='bench'?' in panchina':''}`; if(sel.zone==='active') return 'Pokémon attivo avversario'; return 'Pokémon'; }
+function roleTxt(r){ const tgt=r.target==='all'?'di tutti i Pokémon avversari':r.target==='active'?'del Pokémon attivo avversario':`di un Pokémon avversario${r.n>1?` (fino a ${r.n})`:''}`;
+  switch(r.k){
+  case 'abilityLock': return `Toglie le Abilità ${r.sel&&r.sel.zone==='active'?'al Pokémon attivo avversario':'ai '+selTxt(r.sel)}${r.side==='both'?' (anche ai tuoi)':''}`;
+  case 'toolLock': return 'Annulla gli Oggetti Pokémon in gioco (anche i tuoi)';
+  case 'toolRemoval': return `Scarta gli Oggetti Pokémon ${tgt}`;
+  case 'specialEnergyRemoval': return `Scarta le Energie speciali ${tgt}`;
+  case 'specialEnergySnipe': return `${r.dmg} danni a un Pokémon con Energia speciale`;
+  case 'specialEnergyWall': return 'Nessun danno né effetto dai Pokémon con Energia speciale';
+  case 'specialEnergyPunish': return `${r.per} danni per ogni Energia speciale avversaria`;
+  case 'stadiumRemoval': return 'Scarta uno Stadio in gioco';
+  case 'itemLock': return r.when==='nextTurn'?'L’avversario non può giocare Strumenti nel turno successivo':`L’avversario non può giocare Strumenti${r.tools?' né Oggetti Pokémon':''}`;
+  case 'itemDiscard': return 'Scarta Strumenti e Oggetti dalla mano avversaria';
+  case 'exBonus': return r.only?`${r.add} danni, solo contro i Pokémon ex`:`${r.base}+${r.add} = ${r.base+r.add} danni contro un Pokémon ex`;
+  case 'exBonusAll': return `+${r.add} danni ai Pokémon ex attivi${r.via==='tool'?(r.user==='norulebox'?' (se chi lo porta non ha Regola)':''):' per il turno'}`;
+  case 'exCount': return `${r.per} danni per ogni Pokémon ex avversario in gioco`;
+  case 'exSpread': return `${r.dmg} danni a ogni Pokémon ex avversario`;
+  case 'exSnipe': return `${r.dmg} danni a un Pokémon ex in panchina`;
+  case 'exWall': return r.who==='self'?`Non subisce danni dai Pokémon ${r.vs==='Basic ex'?'ex Base':'ex'}`:r.who==='one'?`Un tuo Pokémon non subisce danni né effetti dai Pokémon ex per un turno${r.cond?` (${r.cond})`:''}`:'I Pokémon senza Regola non subiscono danni dai Pokémon ex'+(r.bench?' (in panchina)':'');
+  case 'prizeDenial': return r.partial?'I tuoi Pokémon Oscurità messi KO da un ex danno 1 premio in meno':'Se va KO per un Pokémon ex, l’avversario non prende premi';
+  case 'megaWall': return `${r.amount} danni in meno dai Mega ex`;
+  case 'megaPunish': return '12 segnalini danno al Mega ex che gli fa 240 danni o più';
+  case 'stage2Hp': return `I Pokémon Fase 2 hanno ${r.amount} PS in meno (anche i tuoi)`;
+  case 'evoBonus': return `${r.base}+${r.add} = ${r.base+r.add} danni contro un Pokémon ${r.vs==='Stage 2'?'Fase 2':'Evoluzione'}`;
+  case 'evoWall': return r.amount==='all'?'Nessun danno dai Pokémon Evoluzione nel turno dopo':`${r.amount} danni in meno dai Pokémon Evoluzione nel turno dopo`;
+  case 'devolve': return `Fa regredire ${r.target==='all'?'tutti i Pokémon evoluti avversari':r.target==='active'?'il Pokémon attivo evoluto':'un Pokémon evoluto avversario'}`;
+  case 'stage2Bounce': return 'Rimanda in mano 2 Energie di un Fase 2 attivo';
+  case 'basicKO': return 'Mette KO un Pokémon Base attivo';
+  } return r.k; }
+// what a role hits in a deck's list: [card, share of lists playing it, copies]
+function hitsOf(r, d){ const out=[], miss=[];
+  d.cards.forEach(([n,inc,cop])=>{ const c=DL.byName(n); if(!c) return; let hit=false, rel=false;
+    switch(r.k){
+    case 'abilityLock': if(c.sup==='P' && c.abilities.length){ rel=true; const s=r.sel||{};
+        hit=(!s.types || s.types.some(t=>c.types.includes(t))) && (!s.evolution || isEvo(c)) && (!s.rulebox || isRB(c)) && (s.future!==false || !c.sub.includes('Future')) && (!s.stage || s.stage.some(st=>c.sub.includes(st))); } break;
+    case 'toolLock': case 'toolRemoval': hit=c.trainerKind==='Tool'; break;
+    case 'specialEnergyRemoval': case 'specialEnergySnipe': case 'specialEnergyWall': case 'specialEnergyPunish': hit=c.sup==='E' && !c.isBasicEnergy; break;
+    case 'stadiumRemoval': hit=c.trainerKind==='Stadium'; break;
+    case 'itemLock': case 'itemDiscard': hit=c.trainerKind==='Item' || (r.tools && c.trainerKind==='Tool'); break;
+    case 'exBonus': case 'exBonusAll': case 'exCount': case 'exSpread': case 'exSnipe': case 'exWall': case 'prizeDenial': hit=c.sup==='P' && isRB(c) && (r.vs!=='Basic ex' || c.sub.includes('Basic')); break;
+    case 'megaWall': case 'megaPunish': hit=c.sup==='P' && c.sub.includes('MEGA'); break;
+    case 'stage2Hp': case 'stage2Bounce': hit=c.sup==='P' && c.sub.includes('Stage 2'); break;
+    case 'evoBonus': hit=c.sup==='P' && (r.vs==='Stage 2' ? c.sub.includes('Stage 2') : isEvo(c)); break;
+    case 'evoWall': case 'devolve': hit=c.sup==='P' && isEvo(c); break;
+    case 'basicKO': hit=c.sup==='P' && c.sub.includes('Basic'); break; }
+    if(hit) out.push([n,inc,cop]); else if(rel) miss.push([n,inc,cop]); });
+  return {hit:out, miss}; }
+const CATS=[
+  ['abil','Abilità',['abilityLock']],
+  ['tool','Oggetti Pokémon',['toolLock','toolRemoval']],
+  ['spe','Energie speciali',['specialEnergyRemoval','specialEnergySnipe','specialEnergyWall','specialEnergyPunish']],
+  ['item','Strumenti',['itemLock','itemDiscard']],
+  ['ex','Pokémon ex / Mega',['exBonus','exBonusAll','exCount','exSpread','exSnipe','exWall','prizeDenial','megaWall','megaPunish']],
+  ['evo','Evoluzioni',['stage2Hp','evoBonus','evoWall','devolve','stage2Bounce']],
 ];
 function ideasEngines(){
-  const tops=IDEAS.decks.slice(0,10);
-  const rows=DEPS.map(([k,label,test,re,role])=>{ const hit=tops.filter(d=>d.deps && test(d.deps)); const share=hit.reduce((s,d)=>s+d.share,0);
-    return {k,label,re,role,hit,share}; }).filter(x=>x.hit.length).sort((a,b)=>b.share-a.share);
-  if(!rows.length) return '<p class="src">Nessuna dipendenza comune tra i mazzi più giocati.</p>';
-  return rows.map(x=>{ const counters=uniq(DL.CARDS.filter(c=>x.re.test(c.ltext))).sort((a,b)=>useOf(b.name)-useOf(a.name)).slice(0,6);
-    return `<div class="id-ty"><div class="id-th"><b>${x.label}</b><span class="src">contano molto per il <b>${pct(x.share,0)}</b> del meta: ${x.hit.map(d=>`${spr(d.name)}${esc(d.name)}`).join(' · ')}</span></div>
-      ${counters.length?`<div class="tc-list">${counters.map(c=>cardRow(c, `${x.role}${c.sup==='P'?' · Pokémon':c.trainerKind?' · '+({Item:'Strumento',Tool:'Oggetto Pokémon',Supporter:'Aiuto',Stadium:'Stadio'})[c.trainerKind]:''}`)).join('')}</div>`:'<p class="src">Nessuna carta nel formato attuale lo punisce direttamente.</p>'}</div>`; }).join('');
+  if(!TAGS){ fetch('data/tags.json?v='+Math.floor(Date.now()/36e5)).then(r=>r.json()).then(t=>{ TAGS=t.cards||{}; drawIdeas(); }).catch(()=>{ TAGS={}; drawIdeas(); }); return '<p class="src">Carico le schede delle carte…</p>'; }
+  const tops=IDEAS.decks.slice(0,10), MIN=.5;
+  const sections=CATS.map(([key,label,kinds])=>{
+    const cards=Object.entries(TAGS).map(([n,roles])=>{ const rs=roles.filter(r=>kinds.includes(r.k)); if(!rs.length) return null; const c=DL.byName(n); if(!c) return null;
+      // decks this card hits for real (cards played in at least half of their lists)
+      const per=tops.map(d=>{ const h={hit:[],miss:[]}; rs.forEach(r=>{ const x=hitsOf(r,d); h.hit.push(...x.hit); h.miss.push(...x.miss); });
+        const strong=[...new Map(h.hit.filter(x=>x[1]>=MIN).map(x=>[x[0],x])).values()], miss=[...new Map(h.miss.filter(x=>x[1]>=MIN && !strong.some(y=>y[0]===x[0])).map(x=>[x[0],x])).values()];
+        return {d, hit:strong, miss}; });
+      const exp=per.filter(x=>x.hit.length).reduce((s,x)=>s+x.d.share,0);
+      return {n, c, rs, per, exp}; }).filter(Boolean).filter(x=>x.exp>0).sort((a,b)=>b.exp-a.exp || useOf(b.n)-useOf(a.n));
+    const meta=tops.filter(d=>cards.some(x=>x.per.some(p=>p.d===d && p.hit.length))).reduce((s,d)=>s+d.share,0);
+    return {key,label,cards,meta}; }).filter(x=>x.cards.length).sort((a,b)=>b.meta-a.meta);
+  if(!sections.length) return '<p class="src">Nessuna carta schedata colpisce i mazzi più giocati.</p>';
+  const one=x=>{ const u=useOf(x.n), mine=DL.copies?DL.copies(x.c):0, hitD=x.per.filter(p=>p.hit.length), missD=x.per.filter(p=>!p.hit.length && p.miss.length);
+    return `<div class="tc-r en-r"><span class="tc-th">${DL.thumb?DL.thumb(x.c):''}</span><div class="tc-b"><b>${esc(x.n)}</b>
+      <small class="src">${x.rs.map(r=>`${esc(roleTxt(r))}${viaTxt(r)?` · ${esc(viaTxt(r))}`:''}`).join(x.rs.some(r=>r.alt)?' <b>oppure</b> ':' · ')}</small>
+      <div class="tc-per"><span class="${u<.01?'up':''}">${u<.01?'★ sorpresa · ':''}in ${pct(u,u<.01?1:0)} delle liste</span><span>colpisce il ${pct(x.exp,0)} del meta</span></div>
+      <details class="en-d"><summary>Chi colpisce davvero</summary><ul>${hitD.map(p=>`<li class="hit">${spr(p.d.name)}<b>${esc(p.d.name)}</b><span>${p.hit.slice(0,4).map(h=>`${esc(h[0])} <em>${pct(h[1])}</em>`).join(', ')}${p.miss.length?` <i class="nm">· non colpisce: ${p.miss.slice(0,3).map(h=>esc(h[0])).join(', ')}</i>`:''}</span></li>`).join('')}
+        ${missD.length?missD.map(p=>`<li class="miss">${spr(p.d.name)}<b>${esc(p.d.name)}</b><span>non colpisce: ${p.miss.slice(0,4).map(h=>`${esc(h[0])} <em>${pct(h[1])}</em>`).join(', ')}</span></li>`).join(''):''}</ul></details></div>
+      <div class="tc-a">${mine?`<small>nel tuo mazzo: ${mine}</small>`:`<button type="button" class="btn small" data-addc="${esc(x.n)}" data-n="1">Aggiungi</button>`}</div></div>`; };
+  return sections.map(s=>`<div class="id-ty"><div class="id-th"><b>${s.label}</b><span class="src">le carte schedate qui sotto colpiscono mazzi che valgono il <b>${pct(s.meta,0)}</b> del meta (contano le carte presenti in almeno metà delle loro liste)</span></div>
+    <div class="tc-list">${s.cards.slice(0,8).map(one).join('')}</div></div>`).join('');
 }
+
 // what goes with a Pokémon: the cards that come with it in the lists, and what its card text asks for
 function mainMon(){ const m=new Map(); DL.getDeck().cards.forEach(k=>{ const c=DL.BY_KEY.get(k); if(c && c.sup==='P') m.set(c.name,(m.get(c.name)||0)+1+(c.sub.includes('ex')?2:0)+(c.sub.includes('Stage 2')?1:0)); });
   return [...m].sort((a,b)=>b[1]-a[1]).map(x=>x[0]); }

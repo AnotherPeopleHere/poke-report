@@ -358,6 +358,14 @@ def main_mons(d):
             n = max(cnt, key=lambda k: (("ex" in kind(k).get("st", [])), cnt[k]))
             c = kind(n); out.append({"name": n, "w": c.get("w", []), "r": c.get("r", []), "t": c.get("t", [])})
     return out
+# the cards a deck plays (in at least 20% of its lists): the site checks which ones a counter actually hits
+def deck_cards(d):
+    ls = [list_cards(l["list"]) for l in lists[d]]
+    if not ls: return []
+    cnt, cop = collections.Counter(), collections.Counter()
+    for cs in ls:
+        for n, q in cs.items(): cnt[n] += 1; cop[n] += q
+    return [[n, round(cnt[n] / len(ls), 2), round(cop[n] / cnt[n], 1)] for n in sorted(cnt, key=lambda k: -cnt[k]) if cnt[n] / len(ls) >= .2]
 idea_decks = lab_decks[:14]
 co = {}
 mon_lists = collections.defaultdict(list)
@@ -377,7 +385,7 @@ for n, ls in mon_lists.items():
     co[n] = [[m, r] for _, m, r in sorted(rows, reverse=True)[:16]]
 ideas = {"generated": out["generated"], "lists": NL,
          "usage": {n: round(k / NL, 4) for n, k in use.items() if k / NL >= .001},
-         "decks": [{"id": d, "name": deck_name[d], "share": round(players_by_deck[d] / max(1, total_players), 4), "deps": deps(d), "main": main_mons(d)} for d in idea_decks],
+         "decks": [{"id": d, "name": deck_name[d], "share": round(players_by_deck[d] / max(1, total_players), 4), "deps": deps(d), "main": main_mons(d), "cards": deck_cards(d)} for d in idea_decks],
          "co": co}
 json.dump(ideas, open(os.path.join(os.path.dirname(OUT) or ".", "ideas.json"), "w"), ensure_ascii=False, separators=(",", ":"))
 print("ideas:", len(ideas["usage"]), "cards in use,", len(co), "Pokémon with partners")
