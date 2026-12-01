@@ -23,7 +23,7 @@ async function load(){
   if(!cache) state('<p class="src">Carico il gruppo…</p>');
   try{ cache = await App.Store.group();
     // live tournaments of friends: shown on their own (rounds and record, no deck) and kept out of the statistics
-    cache.live = cache.tournaments.filter(t=>t.ongoing); cache.tournaments = cache.tournaments.filter(t=>!t.ongoing); render(); }
+    cache.live = cache.tournaments.filter(t=>t.ongoing); cache.tournaments = cache.tournaments.filter(t=>!t.ongoing); remember(cache.live); render(); }
   catch(e){ console.error(e); state('<div class="empty-state"><b>Non riesco a caricare il gruppo</b>Controlla la connessione e riprova.</div>'); }
   loading = false;
 }
@@ -71,6 +71,42 @@ const STAT_HEAD = '<th class="n">Round</th><th class="n">Record</th><th class="n
 const statCells = a => `<td class="n">${a.R}</td><td class="n">${a.W}-${a.L}-${a.T}</td>${cell(a.W,a.R,'Round vinti')}<td class="n">${a.gW+a.gL+a.gT?a.gW+'-'+a.gL+(a.gT?'-'+a.gT:''):'—'}</td>${cell(a.fW,a.fN,'Game vinti da primo')}${cell(a.sW,a.sN,'Game vinti da secondo')}${cell(a.b1W,a.b1N,'Round Bo1 vinti')}${cell(a.b3W,a.b3N,'Round Bo3 vinti')}`;
 function groupBy(rounds, fn){ const m=new Map(); rounds.forEach(r=>{ const k=fn(r); if(!k) return; if(!m.has(k)) m.set(k,[]); m.get(k).push(r); }); return [...m].map(([k,rs])=>({k, a:agg(rs)})).sort((x,y)=>y.a.R-x.a.R || (y.a.W/y.a.R)-(x.a.W/x.a.R)); }
 
+/* ---------- following friends live ---------- */
+const GL = {W:'V',L:'S',T:'P'};
+const tmLeft = tm => !tm ? null : Math.max(0, tm.run ? tm.end-Date.now() : tm.left);
+const tmFmt = ms => { const x=Math.ceil(ms/1000); return `${String(Math.floor(x/60)).padStart(2,'0')}:${String(x%60).padStart(2,'0')}`; };
+function liveCards(){
+  const L=(cache.live||[]); if(!L.length) return '';
+  return `<div class="panel"><h3><span class="live-badge">● In diretta</span> Segui gli amici <span class="meta">il mazzo si vede quando il torneo finisce</span></h3><div class="glive">${L.map(t=>{ const r=T.record(t), rs=t.rounds||[], left=tmLeft(t.timer);
+    return `<div class="gl-c"><div class="gl-h"><span class="arch">${av(t.user_id)}<span class="t"><b>${esc(nameOf(t.user_id))}</b><small class="src">${esc(t.name)}</small></span></span>
+        <div class="gl-r"><b class="num">${T.recStr(r)}</b><small class="src">Round ${rs.length+1}${left!=null && t.timer.run?` · <span class="num gl-tm" data-end="${t.timer.end}">⏱ ${tmFmt(left)}</span>`:''}</small></div></div>
+      ${rs.length?`<ol class="lp-rounds gl-rounds">${rs.map((x,i)=>{ const q=T.roundRes(x); return `<li><span class="lp-rn num">R${i+1}</span><span class="sprs">${x.opp&&DL.archSprites?DL.archSprites(x.opp):''}</span><span class="lp-o">${x.bye?'<span class="src">Nessun avversario</span>':x.opp?esc(x.opp):'<span class="src">Avversario non segnato</span>'}</span><span class="res-pill ${q||'T'}${x.id||x.bye?' id':''}">${x.bye?'BYE':x.id?'ID':q?GL[q]:'·'}</span></li>`; }).join('')}</ol>`:'<p class="src" style="margin:4px 0 0">Nessun round ancora: il torneo è appena iniziato.</p>'}</div>`; }).join('')}</div></div>`;
+}
+// live updates: Supabase Realtime on the tournaments the group can read (blocco_d.sql); without it, a refresh every 45 seconds
+let sub=null, rtOn=false, seenRounds=new Map(), reT=0;
+function remember(list){ (list||[]).forEach(t=>seenRounds.set(t.user_id+'/'+t.id, (t.rounds||[]).length)); }
+function refreshSoon(){ clearTimeout(reT); reT=setTimeout(()=>{ if(App.page==='gruppo' && !loading) load(); }, 600); }
+async function friendRound(row){
+  const t={...(row.data||{}), id:row.id, user_id:row.user_id}, k=t.user_id+'/'+t.id, n=(t.rounds||[]).length, before=seenRounds.get(k);
+  seenRounds.set(k,n); if(!t.ongoing || !n || (before!=null && n<=before)) return;
+  if(!cache){ try{ cache=await App.Store.group(); cache.live=cache.tournaments.filter(x=>x.ongoing); cache.tournaments=cache.tournaments.filter(x=>!x.ongoing); }catch(e){ return; } }
+  const x=t.rounds[n-1], q=T.roundRes(x), res=x.bye?'BYE':x.id?'ID':q==='W'?'vinto':q==='L'?'perso':q==='T'?'pareggiato':'';
+  const msg=`${nameOf(t.user_id)} · ${t.name}: round ${n} ${res}${x.opp&&!x.bye?' contro '+x.opp:''} (${T.recStr(T.record(t))})`;
+  App.toast('● '+msg);
+  // the app is open in the background: a notification too (if allowed)
+  if(document.hidden && 'Notification' in window && Notification.permission==='granted' && navigator.serviceWorker){ try{ const r=await navigator.serviceWorker.getRegistration(); if(r) r.showNotification('● '+nameOf(t.user_id)+' è in diretta', {body:msg, tag:'pr-friend-'+t.id, icon:'assets/icon-192.png', badge:'assets/favicon-64.png', data:{group:true}}); }catch(e){} }
+}
+function listen(){
+  if(sub || !App.sb || !App.Store.user || !(App.Store.profile||{}).group_code) return;
+  sub=App.sb.channel('group-tournaments').on('postgres_changes',{event:'*',schema:'public',table:'tournaments'},p=>{
+      const row=p.new && p.new.user_id ? p.new : null; if(row && row.user_id!==App.Store.user.id) friendRound(row);
+      refreshSoon(); })
+    .subscribe(st=>{ rtOn = st==='SUBSCRIBED'; });
+}
+App.on(w=>{ if(w==='data'||w==='group') listen(); });
+setInterval(()=>{ if(App.page==='gruppo' && !rtOn && !document.hidden && cache) load(); }, 45000);
+setInterval(()=>{ document.querySelectorAll('.gl-tm').forEach(e=>{ e.textContent='⏱ '+tmFmt(Math.max(0,+e.dataset.end-Date.now())); }); }, 1000);
+
 /* ---------- render ---------- */
 function options(list, sel, all){ return `<option value="">${all}</option>`+list.map(([v,l])=>`<option value="${esc(v)}" ${v===sel?'selected':''}>${esc(l)}</option>`).join(''); }
 function render(){
@@ -98,9 +134,7 @@ function render(){
       <span class="gcode" title="Codice del gruppo">${esc(code)} · ${members.length} ${members.length===1?'membro':'membri'}</span>
     </div>
     <nav class="gtabs" id="gTabs" role="tablist" aria-label="Sezioni del gruppo">${TABS.map(([k,l])=>`<button type="button" role="tab" data-gtab="${k}" aria-selected="${F.tab===k}">${l}</button>`).join('')}</nav>
-    ${sec('over', `${(cache.live||[]).length?`<div class="panel"><h3>Tornei in corso <span class="meta">il mazzo si vede quando il torneo finisce</span></h3><div class="glive">${cache.live.map(t=>{ const r=T.record(t);
-        return `<div class="glive-i"><span class="arch">${av(t.user_id)}<span class="t"><b>${esc(nameOf(t.user_id))}</b> · ${esc(t.name)}</span></span><span class="live-badge">● ${T.recStr(r)}</span>
-          <div class="lv-pills sm">${(t.rounds||[]).map(x=>{ const q=T.roundRes(x); return `<span class="res-pill ${q||'T'}${x.id||x.bye?' id':''}" title="${x.opp?esc(x.opp):''}">${x.bye?'BYE':x.id?'ID':q?({W:'V',L:'S',T:'P'})[q]:'·'}</span>`; }).join('')||'<span class="src">nessun round ancora</span>'}</div></div>`; }).join('')}</div></div>`:''}<div class="kpis">
+    ${sec('over', `${liveCards()}<div class="kpis">
       <div><span>Tornei</span><b>${realT(ts).length}</b><small>${liveN(ts)?`+ ${liveN(ts)} ${liveN(ts)===1?'sessione':'sessioni'} TCG Live · `:''}${a.R} round registrati</small></div>
       <div><span>Round vinti</span><b class="${rateCls(a.W,a.R)}">${rate(a.W,a.R)}</b><small>record ${a.W}-${a.L}-${a.T}</small></div>
       <div><span>Game vinti</span><b class="${rateCls(a.gW,a.gW+a.gL+a.gT)}">${rate(a.gW,a.gW+a.gL+a.gT)}</b><small>${a.gW}-${a.gL}${a.gT?'-'+a.gT:''} nei game</small></div>

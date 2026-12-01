@@ -33,5 +33,7 @@ self.addEventListener('notificationclick', e => {
     return;
   }
   n.close();
+  if(d.group){ e.waitUntil((async()=>{ const all=await self.clients.matchAll({type:'window', includeUncontrolled:true}); const c=all.find(w=>w.url.startsWith(self.registration.scope));
+    if(c){ await c.focus(); c.navigate && c.navigate(self.registration.scope+'#gruppo').catch(()=>{}); return; } await self.clients.openWindow(self.registration.scope+'#gruppo'); })()); return; }   // a friend's round
   e.waitUntil(openApp(d.id));
 });

@@ -362,11 +362,20 @@ function drawIdeas(){
 /* ---------- your feedback on the suggestions: "Funziona" goes first with a tick, "Non pertinente" is tucked away (and can be restored).
    Saved in your preferences (all your devices), per archetype for Tech, per card for Idee. ---------- */
 const fbAll = () => App.prefs().labFb || (App.prefs().labFb={});
+// the group's feedback (table lab_feedback, see supabase/blocco_d.sql): {key: {up, down}} from your friends
+let GFB={}, gfbAt=0;
+async function loadGroupFb(){ const S=App.Store; if(!App.sb || S.mode!=='cloud' || !S.user || Date.now()-gfbAt<60000) return; gfbAt=Date.now();
+  try{ const {data,error}=await App.sb.from('lab_feedback').select('user_id,key,value'); if(error) return; GFB={};
+    (data||[]).forEach(r=>{ if(r.user_id===S.user.id) return; const g=GFB[r.key]||(GFB[r.key]={up:0,down:0}); if(r.value>0) g.up++; else g.down++; });
+    const b=document.getElementById('labBody'); if(b){ b.querySelectorAll('.fb-grp').forEach(x=>x.remove()); applyFb(b); } }catch(e){} }
+function saveFb(k, v){ const S=App.Store; if(!App.sb || S.mode!=='cloud' || !S.user) return;
+  (v ? App.sb.from('lab_feedback').upsert({user_id:S.user.id, key:k, value:v, updated_at:new Date().toISOString()},{onConflict:'user_id,key'}) : App.sb.from('lab_feedback').delete().eq('user_id',S.user.id).eq('key',k)).then(()=>{},()=>{}); }
 function applyFb(box){
   const F=fbAll(); const rows=[...box.querySelectorAll('.tc-r[data-fbk]')];
   rows.forEach(r=>{ const v=F[r.dataset.fbk]||0, a=r.querySelector('.tc-a'); r.classList.toggle('fb-ok',v===1); r.classList.toggle('fb-no',v===-1);
     if(a && !a.querySelector('.fb')) a.insertAdjacentHTML('beforeend',`<span class="fb"><button type="button" data-fb="1" aria-pressed="${v===1}" title="Funziona per me: mostralo per primo">✓ Funziona</button><button type="button" data-fb="-1" aria-pressed="${v===-1}" title="Non pertinente: nascondilo">✕</button></span>`);
-    if(v===1 && !r.querySelector('.fb-tag')) r.querySelector('.tc-b b').insertAdjacentHTML('afterend','<span class="fb-tag">✓ funziona per te</span>'); });
+    if(v===1 && !r.querySelector('.fb-tag')) r.querySelector('.tc-b b').insertAdjacentHTML('afterend','<span class="fb-tag">✓ funziona per te</span>');
+    const g=GFB[r.dataset.fbk]; if(g && (g.up||g.down) && !r.querySelector('.fb-grp')) r.querySelector('.tc-b b').insertAdjacentHTML('afterend',`<span class="fb-grp" title="Segnalazioni degli amici del tuo gruppo">👥 ${g.up?`${g.up} ${g.up===1?'amico dice':'amici dicono'} che funziona`:''}${g.up&&g.down?' · ':''}${g.down?`${g.down} non pertinente`:''}</span>`); });
   // per list: liked first, hidden in a closed box at the end
   new Set(rows.map(r=>r.parentNode)).forEach(list=>{ [...list.querySelectorAll(':scope > .tc-r.fb-ok')].reverse().forEach(r=>list.prepend(r));
     const no=[...list.querySelectorAll(':scope > .tc-r.fb-no')]; if(!no.length) return;
@@ -380,6 +389,7 @@ function open(){
     <div id="labBody"><p class="src">Carico i dati del meta…</p></div>`;
   if(!open.mo){ open.mo=new MutationObserver(()=>{ const b=document.getElementById('labBody'); if(!b) return; open.mo.disconnect(); applyFb(b); open.mo.observe(b,{childList:true}); }); }
   setTimeout(()=>{ const b=document.getElementById('labBody'); if(b){ open.mo.disconnect(); open.mo.observe(b,{childList:true}); } },0);
+  loadGroupFb();
   d.classList.add('sheet','labdlg'); if(!d.open) d.showModal(); d.addEventListener('close',()=>d.classList.remove('labdlg'),{once:true});
   data().then(L=>{ asId=guess(L); targets=null; draw(); }).catch(()=>{ $('#labBody').innerHTML='<div class="empty-state"><b>Dati non disponibili</b>Non riesco a caricare i dati del meta: controlla la connessione e riprova.</div>'; });
   body.oninput=e=>{ if(!e.target.classList.contains('adrop-q')) return; const q=e.target.value.trim().toLowerCase(), m=e.target.closest('.adrop-menu'); let n=0;
@@ -396,7 +406,7 @@ function open(){
     const pk=e.target.closest('[data-as]'); if(pk){ asId=pk.dataset.as; targets=null; draw(); return; }
     if(!e.target.closest('.lab-drop')){ const m=body.querySelector('.lab-drop .adrop-menu'); if(m && !m.hidden){ m.hidden=true; m.parentNode.classList.remove('open'); } }
     const fb=e.target.closest('[data-fb]'); if(fb){ const r=fb.closest('[data-fbk]'), k=r&&r.dataset.fbk; if(!k) return; const F=fbAll(), v=+fb.dataset.fb;
-      if(F[k]===v) delete F[k]; else F[k]=v; App.Store.savePrefs(); App.toast(F[k]===1?'Segnato come utile: lo vedrai per primo':F[k]===-1?'Nascosto: lo ritrovi in fondo, in “Nascosti da te”':'Segnalazione tolta'); draw(); return; }
+      if(F[k]===v) delete F[k]; else F[k]=v; App.Store.savePrefs(); saveFb(k, F[k]||0); App.toast(F[k]===1?'Segnato come utile: lo vedrai per primo':F[k]===-1?'Nascosto: lo ritrovi in fondo, in “Nascosti da te”':'Segnalazione tolta'); draw(); return; }
     const lg=e.target.closest('[data-lang-set]'); if(lg){ App.setLang(lg.dataset.langSet); body.querySelectorAll('#labLang [data-lang-set]').forEach(x=>x.setAttribute('aria-pressed',x===lg)); return; }
     const is=e.target.closest('[data-isub]'); if(is){ isub=is.dataset.isub; drawIdeas(); return; }
     const sm=e.target.closest('[data-syn]'); if(sm){ synMon=sm.dataset.syn; isub='syn'; drawIdeas(); return; }
