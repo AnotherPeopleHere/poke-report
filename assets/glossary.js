@@ -33,6 +33,9 @@ const G = {
   energia:['Energia speciale','Energie con un effetto in più rispetto a quelle base. Alcune carte le scartano o le puniscono.'],
 };
 App.GLOSS = G;
+// "In parole semplici" box, shown only with the Semplice language
+App.plain = html => html && App.lang()==='simple' ? `<div class="lab-plain pl-box"><span class="lp-k">In parole semplici</span><p>${html}</p></div>` : '';
+App.names = L => L.map(x=>`<b>${esc(x)}</b>`).join(L.length>2?', ':' e ').replace(/, ([^,]*)$/,' e $1');
 // the level: 'simple' or 'expert'
 App.lang = () => { const p=App.prefs(); return p.lang || 'simple'; };
 App.setLang = v => { App.prefs().lang = v; App.Store.savePrefs(); document.documentElement.dataset.lang = v; App.emit('lang'); };

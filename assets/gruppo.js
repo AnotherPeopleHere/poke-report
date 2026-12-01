@@ -147,7 +147,8 @@ function overview(rs, ts){
   ].filter(Boolean);
   const rank = byP.slice().sort((x,y)=>wr(y.a)-wr(x.a) || y.a.R-x.a.R), me = App.Store.user && App.Store.user.id;
   const nTour = id => realT(ts).filter(t=>t.user_id===id).length;
-  return `<div class="panel"><h3>In evidenza <span class="meta">nei filtri scelti · tocca per i dettagli</span></h3><div class="hls">${H.join('')}</div></div>
+  const plain = App.plain ? App.plain(`${topP?`Il più in forma del gruppo è <b>${esc(nameOf(topP.k))}</b>. `:''}${most?`Il mazzo più giocato è <b>${esc(most.k)}</b>. `:''}${bad?`L’avversario che vi mette più in difficoltà è <b>${esc(bad.k)}</b>.`:''}${good?` Quello che battete più spesso è <b>${esc(good.k)}</b>.`:''}`) : '';
+  return plain + `<div class="panel"><h3>In evidenza <span class="meta">nei filtri scelti · tocca per i dettagli</span></h3><div class="hls">${H.join('')}</div></div>
     <div class="panel"><h3>Classifica del gruppo <span class="meta">round vinti, BYE e ID esclusi</span></h3><div class="grank">${rank.map((x,i)=>`<button type="button" class="grk${x.k===me?' me':''}" data-hl="players">
       <span class="grk-p num">${i+1}</span><span class="arch">${av(x.k)}<span class="t"><b>${esc(nameOf(x.k))}</b><small class="src">${nTour(x.k)} ${nTour(x.k)===1?'torneo':'tornei'} · ${x.a.W}-${x.a.L}-${x.a.T}</small></span></span>
       <b class="num ${wrCls(x.a)}">${wrPct(x.a)}%</b><span class="grk-bar"><i style="width:${wrPct(x.a)}%"></i></span></button>`).join('')}</div></div>`;
@@ -276,6 +277,7 @@ function drawSub(){ const box=document.getElementById('bmoreSub'); if(!box) retu
   box.innerHTML = `<div class="bsub-h">Sezioni del gruppo</div><div class="bsub">${Object.entries(TAB_L).map(([k,l])=>`<button type="button" data-gtab="${k}" aria-pressed="${F.tab===k}">${l}</button>`).join('')}</div>`;
   const lbl=document.querySelector('#bnMore .bn-sub'); if(lbl) lbl.textContent=TAB_L[F.tab]||''; }
 document.getElementById('bmoreSub')?.addEventListener('click',e=>{ const b=e.target.closest('[data-gtab]'); if(!b) return; showTab(b.dataset.gtab); App.bmoreOpen && App.bmoreOpen(false); window.scrollTo({top:0,behavior:'smooth'}); });
+App.on(w=>{ if(w==='lang' && cache && App.page==='gruppo') render(); });
 App.groupTab = k => { if(k) showTab(k); return F.tab; };   // used by the phone wheel menu
 function showTab(k){
   F.tab=k; drawSub();

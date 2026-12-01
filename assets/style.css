@@ -1871,3 +1871,7 @@ html[data-lang="simple"] .tc-per span{font-family:var(--body);font-weight:600}
 @media (max-width:760px){ .lab-as{width:100%} .lab-drop{flex:1;min-width:0;max-width:none} .lab-drop .adrop-menu{left:0;right:0;width:auto} }
 .lab-who > .lab-as{flex-direction:row;flex:none;align-items:center;margin-left:auto}
 @media (max-width:760px){ .lab-who > .lab-as{flex:1 1 100%;margin-left:0;min-width:0} }
+
+/* plain-language boxes on the pages */
+.pl-box{margin:0 0 2px}
+#metaPlain:empty,#tPlain:empty{display:none!important}

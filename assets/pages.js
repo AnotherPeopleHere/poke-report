@@ -32,6 +32,9 @@ let metaAll = false, regPick = 'all', trendPick = null;
 function renderMeta(){
   $('#metaDate').textContent = fmtDate(SNAP.metaDate||SNAP.date);
   const top = META[0], players = TOURS.reduce((a,t)=>a+t.players,0);
+  // in plain words: the strongest decks and the one growing online
+  { const R=(J('recoData').archetypes||[]).filter(a=>a.share7>=.02 && a.sharePrev!=null).sort((a,b)=>(b.share7-b.sharePrev)-(a.share7-a.sharePrev))[0];
+    $('#metaPlain').innerHTML = App.plain(`Il mazzo più forte del ${App.gl('meta','meta')} adesso è <b>${esc(top.name)}</b>: prende circa ${Math.round(top.share)} punti su 100 nei tornei più importanti. Seguono ${App.names(META.slice(1,3).map(m=>m.name))}.${R && R.share7>R.sharePrev ? ` Nei tornei online sta crescendo <b>${esc(R.name)}</b>.`:''} Ogni ${App.gl('archetipo','archetipo')} è una “famiglia” di mazzi con gli stessi Pokémon principali.`); }
   $('#metaKpis').innerHTML = `
     <div><span>Archetipo n° 1</span><b>${esc(top.name)}</b><small>${pct(top.share/100,1)} dei punti</small></div>
     <div><span>Archetipi con punti</span><b>${META.length}</b><small>nel formato attuale</small></div>
@@ -199,6 +202,10 @@ function renderTornei(){
     <div><span>Andando primo</span><b>${games(s.first)?pct(wr(s.first),0):'—'}</b><small>${games(s.first)?recStr(s.first)+' in '+games(s.first)+' game':'nessun dato'}</small></div>
     <div><span>Andando secondo</span><b>${games(s.second)?pct(wr(s.second),0):'—'}</b><small>${games(s.second)?recStr(s.second)+' in '+games(s.second)+' game':'nessun dato'}</small></div>
     <div><span>Miglior piazzamento</span><b>${s.best?esc(s.best.placement)+'°':'—'}</b><small>${s.best?esc(s.best.name):'registra la posizione finale'}</small></div>`;
+  // in plain words: how it is going, the best deck and the toughest opponent
+  { const real=list.filter(t=>!isLiveT(t)).length, n=games(s.tot);
+    const bd=s.byDeck.filter(d=>games(d)>=3 && d.name).sort((a,b)=>wr(b)-wr(a))[0], bo=s.byOpp.filter(o=>games(o)>=2 && o.name!=='Sconosciuto').sort((a,b)=>wr(a)-wr(b))[0];
+    $('#tPlain').innerHTML = n ? App.plain(`Hai registrato <b>${real} ${real===1?'torneo':'tornei'}</b>, con un ${App.gl('record','record')} di <b>${recStr(s.tot)}</b>: vinci circa <b>${Math.round(wr(s.tot)*10)} round su 10</b>.${bd?` Il mazzo con cui vai meglio è <b>${esc(bd.name)}</b>.`:''}${bo && wr(bo)<.5?` L’avversario che ti mette più in difficoltà è <b>${esc(bo.name)}</b> (vinto ${bo.W} su ${games(bo)}): nel Laboratorio del Prof. trovi idee per affrontarlo.`:''}`) : ''; }
   // phone: one summary card instead of seven tiles, compact rows instead of tables
   const real=list.filter(t=>!isLiveT(t)).length, lv=list.length-real, p0=games(s.tot)?wr(s.tot):null;
   $('#tSum').innerHTML = `<div class="ts-top"><div><span class="src">Record</span><b class="ts-rec num">${recStr(s.tot)}</b></div>
@@ -568,6 +575,7 @@ $('#bEditHome').addEventListener('click',()=>{ const on=document.body.classList.
 /* ---------- wiring ---------- */
 function renderAll(){ renderHome(); renderTornei(); renderMetafy(); }
 App.renderAll = renderAll;
+App.on(w=>{ if(w==='lang') renderAll(); });
 renderMeta(); renderNews();
 // tournaments registered before lists were copied: attach the list of the saved deck they used
 async function attachLists(){
