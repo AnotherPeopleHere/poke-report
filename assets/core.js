@@ -337,6 +337,7 @@ function settingsHtml(){
       <span class="seg" id="pfTheme">${[['light','i-sun','Chiaro'],['system','i-auto','Sistema'],['dark','i-moon','Scuro']].map(([k,ic,l])=>`<button type="button" data-theme-set="${k}" aria-pressed="${th===k}"><svg class="i"><use href="#${ic}"/></svg>${l}</button>`).join('')}</span></div>
     <label class="switch inline pf-sw" for="pfIntro"><input type="checkbox" id="pfIntro" role="switch"${intro?' checked':''}><span class="track" aria-hidden="true"></span><span><b>Animazione d'apertura</b><small class="hint">Il Pokédex che si apre all'avvio</small></span></label>
     ${'Notification' in window?`<label class="switch inline pf-sw" for="pfNotify"><input type="checkbox" id="pfNotify" role="switch"${ls.get('pr.liveNotify',false)===true&&Notification.permission==='granted'?' checked':''}><span class="track" aria-hidden="true"></span><span><b>Notifiche del torneo live</b><small class="hint">Il round in corso e il record nelle notifiche del telefono</small></span></label>`:''}
+    ${App.pushAvailable&&App.pushAvailable()?`<label class="switch inline pf-sw" for="pfPush"><input type="checkbox" id="pfPush" role="switch"${App.pushOn()&&Notification.permission==='granted'?' checked':''}><span class="track" aria-hidden="true"></span><span><b>Notifiche con l’app chiusa</b><small class="hint">I round degli amici in torneo e la fine del timer del tuo round</small></span></label>`:''}
     <label class="switch inline pf-sw" for="pfDot"><input type="checkbox" id="pfDot" role="switch"${ls.get('pr.noTourDot',false)!==true?' checked':''}><span class="track" aria-hidden="true"></span><span><b>Segnala le guide da vedere</b><small class="hint">Il puntino colorato sul “?” delle pagine</small></span></label>
     <div class="pf-row"><div><b>Quanto giochi</b><span class="hint">Adatta il linguaggio del sito (e le guide automatiche per chi inizia).</span></div>
       <span class="seg" id="pfLevel">${[['new','Inizio'],['friends','Con amici'],['pro','Tornei']].map(([k,l])=>`<button type="button" data-lv-set="${k}" aria-pressed="${(App.level?App.level():'')===k}">${l}</button>`).join('')}</span></div>
@@ -355,6 +356,7 @@ function bindSettings(){
     App.toast('Fatto: linguaggio aggiornato. La Home la cambi da “Personalizza”.'); });
   $('#pfGloss').addEventListener('click',()=>{ $('#dlg2').close(); setTimeout(()=>App.glossary&&App.glossary(),280); });
   if($('#pfNotify')) $('#pfNotify').addEventListener('change',async e=>{ const ok=App.enableLiveNotify ? await App.enableLiveNotify(e.target.checked) : false; if(e.target.checked && !ok) e.target.checked=false; });
+  if($('#pfPush')) $('#pfPush').addEventListener('change',async e=>{ const ok=await App.setPush(e.target.checked); if(e.target.checked && !ok) e.target.checked=false; });
   $('#pfDot').addEventListener('change',e=>{ ls.set('pr.noTourDot',!e.target.checked); App.emit('page'); });
   $('#pfTours').addEventListener('click',()=>{ try{ Object.keys(localStorage).filter(k=>k.startsWith('pr.tour.')).forEach(k=>localStorage.removeItem(k)); }catch(_){} App.emit('page'); App.toast('Le guide sono di nuovo da vedere'); });
 }

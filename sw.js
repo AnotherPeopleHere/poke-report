@@ -20,6 +20,13 @@ async function openApp(id){
   if(c){ await c.focus(); c.postMessage({type:'live', id}); return; }
   await self.clients.openWindow(self.registration.scope + '?live=' + encodeURIComponent(id || '') + '#tornei');
 }
+// notifications sent by the server (Edge Function "push") while the app may be closed
+self.addEventListener('push', e => {
+  let d = {}; try { d = e.data ? e.data.json() : {}; } catch (_) {}
+  e.waitUntil(self.registration.showNotification(d.title || 'Poke Report', { body: d.body || '', tag: d.tag, renotify: true,
+    icon: 'assets/icon-192.png', badge: 'assets/favicon-64.png', vibrate: d.vibrate ? [300,120,300,120,600] : undefined,
+    data: { group: !!d.group, id: d.id } }));
+});
 // the app asks for the notification to be drawn (or redrawn)
 self.addEventListener('message', e => { if(e.data && e.data.type==='live-note') e.waitUntil(show(e.data.opts)); });
 self.addEventListener('notificationclick', e => {

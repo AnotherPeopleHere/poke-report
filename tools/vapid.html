@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chiavi per le notifiche</title>
+<style>
+:root{--bg:#f6f7f9;--fg:#1a1d24;--muted:#5d6472;--panel:#fff;--line:#dfe3ea;--accent:#d3303f}
+@media (prefers-color-scheme:dark){:root{--bg:#101218;--fg:#eceef3;--muted:#9aa0ae;--panel:#1b1f2a;--line:#2c3140;--accent:#f4c94a}}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,sans-serif;padding:24px 16px}
+main{max-width:640px;margin:0 auto} h1{font-size:22px} .box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;margin:12px 0}
+label{display:block;font-weight:700;margin-bottom:4px} code{display:block;word-break:break-all;background:var(--bg);border-radius:8px;padding:10px;font-size:13px}
+button{background:var(--accent);color:#fff;border:0;border-radius:10px;padding:10px 16px;font-weight:700;cursor:pointer} .muted{color:var(--muted);font-size:13px}
+</style></head><body><main>
+<h1>Chiavi per le notifiche di Poke Report</h1>
+<p class="muted">Le chiavi vengono create qui, nel tuo browser: questa pagina non invia niente a nessuno. Generale una volta sola e conservale.</p>
+<button id="go">Genera le chiavi</button>
+<div id="out" hidden>
+  <div class="box"><label>VAPID_PUBLIC_KEY (pubblica)</label><code id="pub"></code><p class="muted">Questa va anche nel sito: puoi mandarla tranquillamente a chi lo gestisce.</p></div>
+  <div class="box"><label>VAPID_PRIVATE_KEY (privata)</label><code id="priv"></code><p class="muted">Questa è riservata: incollala solo nei Secrets di Supabase. Non mandarla a nessuno.</p></div>
+</div>
+<script>
+const b64u = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+document.getElementById('go').onclick = async () => {
+  const k = await crypto.subtle.generateKey({name:'ECDSA', namedCurve:'P-256'}, true, ['sign','verify']);
+  const pub = await crypto.subtle.exportKey('raw', k.publicKey), jwk = await crypto.subtle.exportKey('jwk', k.privateKey);
+  document.getElementById('pub').textContent = b64u(pub); document.getElementById('priv').textContent = jwk.d;
+  document.getElementById('out').hidden = false;
+};
+</script></main></body></html>
