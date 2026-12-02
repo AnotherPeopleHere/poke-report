@@ -15,7 +15,7 @@ function slide(seg, from){
   ind.style.transition='none'; ind.style.width=from.w+'px'; ind.style.transform=`translateX(${from.x}px)`; ind.style.top=to.offsetTop+'px'; ind.style.height=to.offsetHeight+'px';
   seg.classList.add('sliding'); void ind.offsetWidth;
   ind.style.transition=''; ind.style.width=w+'px'; ind.style.transform=`translateX(${x}px)`;
-  clearTimeout(seg._st); seg._st=setTimeout(()=>{ seg.classList.remove('sliding'); ind.remove(); }, 280);
+  clearTimeout(seg._st); seg._st=setTimeout(()=>{ seg.classList.remove('sliding'); ind.remove(); }, 460);
 }
 document.addEventListener('click',e=>{
   const b=e.target.closest('button'), seg=b && b.closest(SEL); if(!seg || reduce()) return;
