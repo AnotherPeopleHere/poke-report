@@ -27,15 +27,27 @@ function roundRes(x: any): string {
 }
 function record(t: any) { const r = { W: 0, L: 0, T: 0 } as any; (t.rounds || []).forEach((x: any) => { const q = roundRes(x); if (q) r[q]++; }); return `${r.W}-${r.L}-${r.T}`; }
 
+const report = { sent: 0, failed: 0, phones: 0, errors: [] as string[] };
 async function sendTo(userIds: string[], payload: Record<string, unknown>) {
   if (!userIds.length) return 0;
-  const { data: subs } = await db.from("push_subscriptions").select("endpoint,p256dh,auth").in("user_id", userIds);
+  const { data: subs, error } = await db.from("push_subscriptions").select("endpoint,p256dh,auth").in("user_id", userIds);
+  if (error) { report.errors.push("push_subscriptions: " + error.message); console.error(error); return 0; }
+  report.phones += (subs || []).length;
   let sent = 0;
   for (const s of subs || []) {
-    try { await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, JSON.stringify(payload), { TTL: 3600 }); sent++; }
-    catch (e: any) { if (e && (e.statusCode === 404 || e.statusCode === 410)) await db.from("push_subscriptions").delete().eq("endpoint", s.endpoint); }   // the phone unsubscribed
+    try { await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, JSON.stringify(payload), { TTL: 3600, urgency: "high" }); sent++; report.sent++; }
+    catch (e: any) {
+      report.failed++; const msg = `${e?.statusCode || ""} ${e?.body || e?.message || e}`.trim(); report.errors.push(msg); console.error("invio fallito:", msg, s.endpoint.slice(0, 60));
+      if (e && (e.statusCode === 404 || e.statusCode === 410)) await db.from("push_subscriptions").delete().eq("endpoint", s.endpoint);   // the phone unsubscribed
+    }
   }
   return sent;
+}
+// "Prova una notifica" from the profile: sends one to the phones of whoever asks (identified by their login token)
+async function test(req: Request) {
+  const token = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
+  const { data } = await db.auth.getUser(token); if (!data?.user) { report.errors.push("utente non riconosciuto"); return 0; }
+  return sendTo([data.user.id], { title: "🔔 Prova riuscita", body: "Le notifiche di Poke Report arrivano anche con l'app chiusa.", tag: "pr-test" });
 }
 
 async function friendRound(rec: any, old: any) {
@@ -58,6 +70,7 @@ async function timers() {
   let sent = 0;
   for (const r of data || []) {
     const tm = r.data?.timer; if (!tm || !tm.run || !tm.end) continue;
+    console.log("timer in corso:", r.id, "scade tra", Math.round((tm.end - now) / 1000), "s");
     if (tm.end <= now && tm.end > now - 65000) {   // ran out during the last minute (the cron runs every minute)
       sent += await sendTo([r.user_id], { title: `⏰ Tempo scaduto · Round ${(r.data.rounds || []).length + 1}`, body: `${r.data.name}: si gioca il tempo supplementare. Tocca per segnare il round.`, tag: `pr-live-end-${r.id}`, id: r.id, vibrate: true });
     }
@@ -66,10 +79,12 @@ async function timers() {
 }
 
 Deno.serve(async (req) => {
+  report.sent = 0; report.failed = 0; report.phones = 0; report.errors = [];
   if (!vapidOk) return new Response(JSON.stringify({ ok: false, error: "VAPID: " + vapidError }), { status: 200, headers: { "Content-Type": "application/json" } });
   let body: any = {}; try { body = await req.json(); } catch (_) {}
   let sent = 0;
-  if (body.mode === "timer") sent = await timers();
+  if (body.mode === "test") sent = await test(req);
+  else if (body.mode === "timer") sent = await timers();
   else if (body.table === "tournaments" && (body.type === "INSERT" || body.type === "UPDATE")) sent = await friendRound(body.record, body.old_record);
-  return new Response(JSON.stringify({ ok: true, sent }), { headers: { "Content-Type": "application/json" } });
+  return new Response(JSON.stringify({ ok: true, ...report }), { headers: { "Content-Type": "application/json" } });
 });

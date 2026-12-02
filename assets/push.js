@@ -11,6 +11,13 @@ const u8 = b => { const s=atob((b+'='.repeat((4-b.length%4)%4)).replace(/-/g,'+'
 async function reg(){ await navigator.serviceWorker.register('sw.js'); return navigator.serviceWorker.ready; }
 async function save(sub){ const j=sub.toJSON(), S=App.Store; if(!S.user) return false;
   const {error}=await App.sb.from('push_subscriptions').upsert({user_id:S.user.id, endpoint:j.endpoint, p256dh:j.keys.p256dh, auth:j.keys.auth},{onConflict:'endpoint'}); return !error; }
+App.pushTest = async () => {
+  if(!(await App.setPush(true))) return;
+  try{ const {data,error}=await App.sb.functions.invoke('push',{body:{mode:'test'}});
+    if(error){ App.toast('La funzione non risponde: '+(error.message||error)); return; }
+    if(data && data.sent) App.toast(`Inviata a ${data.sent} ${data.sent===1?'telefono':'telefoni'}: chiudi l’app se non la vedi subito`);
+    else App.toast(`Nessuna notifica inviata. ${data&&data.phones===0?'Questo telefono non risulta registrato.':''} ${(data&&data.errors||[]).slice(0,1).join(' ')}`.trim());
+  }catch(e){ App.toast('Errore: '+e.message); } };
 App.pushAvailable = can;
 App.pushOn = on;
 App.setPush = async want => {
