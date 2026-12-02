@@ -8,8 +8,16 @@ import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 import webpush from "npm:web-push@3.6.7";
 
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
-webpush.setVapidDetails(Deno.env.get("VAPID_SUBJECT") || "mailto:poke-report@example.com",
-  Deno.env.get("VAPID_PUBLIC_KEY")!, Deno.env.get("VAPID_PRIVATE_KEY")!);
+// the keys as pasted in the Secrets: spaces, new lines, quotes and trailing "=" are removed (a common copy-paste slip)
+const clean = (v?: string) => (v || "").replace(/["'\s]/g, "").replace(/=+$/, "").replace(/\+/g, "-").replace(/\//g, "_");
+let vapidOk = false, vapidError = "";
+try {
+  const pub = clean(Deno.env.get("VAPID_PUBLIC_KEY")), priv = clean(Deno.env.get("VAPID_PRIVATE_KEY"));
+  let subj = (Deno.env.get("VAPID_SUBJECT") || "").trim().replace(/^["']|["']$/g, "");
+  if (subj && !/^(mailto:|https:)/.test(subj)) subj = "mailto:" + subj;
+  if (!pub || !priv) throw new Error("mancano i secrets VAPID_PUBLIC_KEY o VAPID_PRIVATE_KEY");
+  webpush.setVapidDetails(subj || "mailto:poke-report@example.com", pub, priv); vapidOk = true;
+} catch (e) { vapidError = String(e && (e as Error).message || e); console.error("VAPID non configurato:", vapidError); }
 
 const RES: Record<string, string> = { W: "vinto", L: "perso", T: "pareggiato" };
 function roundRes(x: any): string {
@@ -58,6 +66,7 @@ async function timers() {
 }
 
 Deno.serve(async (req) => {
+  if (!vapidOk) return new Response(JSON.stringify({ ok: false, error: "VAPID: " + vapidError }), { status: 200, headers: { "Content-Type": "application/json" } });
   let body: any = {}; try { body = await req.json(); } catch (_) {}
   let sent = 0;
   if (body.mode === "timer") sent = await timers();
