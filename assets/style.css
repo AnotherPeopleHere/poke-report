@@ -1949,3 +1949,12 @@ html[data-lang="simple"] .tc-per span{font-family:var(--body);font-weight:600}
 /* multiple choice (opponents, targets, sprites, folders to move to): outlined, soft fill — already like this, kept */
 .seg button{transition:background .15s,color .15s}
 @media (max-width:760px){ nav.tabs #deckTools .tb.primary{background:none;color:var(--fg);box-shadow:none} }
+
+/* sliding selection (assets/seg.js) */
+.seg,nav.tabs{position:relative}
+.seg-ind{position:absolute;left:0;z-index:0;border-radius:6px;background:var(--accent);pointer-events:none;transition:transform .26s cubic-bezier(.2,.7,.2,1),width .26s cubic-bezier(.2,.7,.2,1)}
+nav.tabs > .seg-ind{border-radius:8px}
+.seg > button,nav.tabs > button{position:relative;z-index:1}
+.sliding > button[aria-pressed="true"],.sliding > button[aria-selected="true"]{background:transparent!important;transition:color .2s}
+.fade-in{animation:pageIn .28s cubic-bezier(.2,.7,.2,1)}
+@media (prefers-reduced-motion:reduce){ .seg-ind{transition:none} .fade-in{animation:none} }
