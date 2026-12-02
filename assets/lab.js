@@ -56,7 +56,7 @@ function tradeBox(weak){
     // for each of their main Pokémon: your best answer, and how fast it knocks out that answer
     const kit=(IDEAS.kits||{})[x.o.id], myKit=[...new Set(DL.getDeck().cards.map(k=>(DL.BY_KEY.get(k)||{}).name).filter(Boolean))];
     const myMain=mainMon()[0];
-    const fights=mains.map((t,ti)=>{ let best=null; mine.forEach(a=>{ const h=hitVs(a,t,kit,ti===0); if(!h) return; const back=hitVs(t,a,myKit,a.name===myMain);
+    const fights=mains.map((t,ti)=>{ let best=null; mine.forEach(a=>{ const h=hitVs(a,t,kit,ti===0,myKit,a.name===myMain); if(!h) return; const back=hitVs(t,a,myKit,a.name===myMain,kit,ti===0);
         const val=(prizesOf(t)/h.hits)/(prizesOf(a)/(back?back.hits:4))*h.sc; if(!best || val>best.val) best={a,h,back,val}; });
       return best && {t, ...best}; }).filter(Boolean);
     return fights.length ? {x, fights} : null; }).filter(Boolean);
@@ -66,7 +66,7 @@ function tradeBox(weak){
       return `<div class="tw">${spr(x.o.name)}<p>Contro <b>${esc(x.o.name)}</b> usa <b>${esc(f.a.name)}</b>: manda KO ${esc(f.t.name)} in ${f.h.hits===1?'un colpo':f.h.hits+' colpi'}${f.back?`, e a lui ne servono ${f.back.hits===1?'uno':f.back.hits} per mandarlo KO`:''}. Scambio <span class="sw-t ${vc}">${vt}</span></p></div>`; }).join('')}</div>`;
   return `<div class="lab-h"><h3>Scambio premi contro i tuoi punti deboli</h3><span class="src">il tuo attaccante migliore contro ogni loro Pokémon principale, e viceversa</span></div>
     <div class="tw-list">${rows.map(({x,fights})=>`<div class="tw tw-e"><div class="tw-h">${spr(x.o.name)}<b>${esc(x.o.name)}</b></div>${fights.map(f=>{ const [vc,vt]=verdict(f);
-      return `<div class="kv tw-r"><b>${esc(f.a.name)} → ${esc(f.t.name)}</b><i class="${f.h.hits===1?'ko':''}">${f.h.hits===1?'KO in 1':f.h.hits+' colpi'}</i><em>${f.back?`lui: ${f.back.hits===1?'KO in 1':f.back.hits+' colpi'} (${esc(f.back.nm)})`:'non ti manda KO'}${f.h.notes&&f.h.notes.length?` · loro: ${esc(f.h.notes.join(', '))}`:''}${f.back&&f.back.notes&&f.back.notes.length?` · tuoi: ${esc(f.back.notes.join(', '))}`:''}</em><u title="premi che prendi : premi che concedi">${prizesOf(f.t)}:${prizesOf(f.a)}</u><span class="sw-t ${vc}">${vt}</span></div>`; }).join('')}</div>`).join('')}</div>
+      return `<div class="kv tw-r"><b>${esc(f.a.name)} → ${esc(f.t.name)}</b><i class="${f.h.hits===1?'ko':''}">${f.h.hits===1?'KO in 1':f.h.hits+' colpi'}</i><em>${f.back?`lui: ${f.back.hits===1?'KO in 1':f.back.hits+' colpi'} (${esc(f.back.nm)})`:'non ti manda KO'}${f.h.boost&&f.h.boost.length?` · tu: ${esc(f.h.boost.join(', '))}`:''}${f.h.notes&&f.h.notes.length?` · loro: ${esc(f.h.notes.join(', '))}`:''}${f.back&&f.back.notes&&f.back.notes.length?` · tuoi: ${esc(f.back.notes.join(', '))}`:''}${f.back&&f.back.boost&&f.back.boost.length?` · loro bonus: ${esc(f.back.boost.join(', '))}`:''}</em><u title="premi che prendi : premi che concedi">${prizesOf(f.t)}:${prizesOf(f.a)}</u><span class="sw-t ${vc}">${vt}</span></div>`; }).join('')}</div>`).join('')}</div>
     <p class="src lab-foot">Colpi “da manuale”: un attacco pulito contro il Pokémon pieno di PS, con debolezza e resistenza, senza Oggetti, Stadi o riduzioni di danno. Lo scambio confronta i premi che prendi per colpo con quelli che concedi per colpo subito.</p>`;
 }
 function drawWeak(){
@@ -155,40 +155,67 @@ const TY_IT={Grass:'Erba',Fire:'Fuoco',Water:'Acqua',Lightning:'Lampo',Psychic:'
 let ATT={};
 async function ideasData(){ if(IDEAS) return IDEAS; const v=Math.floor(Date.now()/36e5);
   const [r,a,tg]=await Promise.all([fetch('data/ideas.json?v='+v), fetch('data/attacks.json?v='+v).catch(()=>null), TAGS?null:fetch('data/tags.json?v='+v).catch(()=>null)]); if(!r.ok) throw new Error('ideas');
-  try{ if(a && a.ok) ATT=(await a.json()).cards||{}; }catch(e){} try{ if(tg && tg.ok){ const j=await tg.json(); TAGS=j.cards||{}; TAGS.__def=j.defense||{}; } }catch(e){}
+  try{ if(a && a.ok) ATT=(await a.json()).cards||{}; }catch(e){} try{ if(tg && tg.ok){ const j=await tg.json(); TAGS=j.cards||{}; TAGS.__def=j.defense||{}; TAGS.__off=j.offense||{}; TAGS.__shut=j.shut||{}; } }catch(e){}
   IDEAS=await r.json(); return IDEAS; }
 /* ---------- prize trade: how an attacker does against a Pokémon (attack sheets in data/attacks.json, written from the card text) ---------- */
 const prizesOf = c => c.sub.includes('MEGA') || /^Mega /.test(c.name) ? 3 : c.sub.includes('ex') ? 2 : 1;
 // defensive sheets (data/tags.json "defense"): what protects "def" when the deck around it plays "kit" (card names)
-function defMod(att, def, kit, isMain){
-  const D=(TAGS&&TAGS.__def)||{}, K=new Set(kit||[]), out={hp:0, red:0, once:0, notes:[]};
+// what the attacker's deck switches off (sheets "shut"): Pokémon Tools (Jamming Tower, Tool Scrapper), Abilities (Watchtower, Pyroduct)
+function shutOf(attKit){ const S=(TAGS&&TAGS.__shut)||{}, K=new Set(attKit||[]), out={tools:null, abil:[]};
+  Object.entries(S).forEach(([n,x])=>{ if(!K.has(n)) return; if(x.off==='tools' && !out.tools) out.tools=n; if(x.off==='abilities') out.abil.push([n,x.sel||{}]); }); return out; }
+const isEvoC = c => c.sub.includes('Stage 1')||c.sub.includes('Stage 2');
+function lockedBy(src, abil){ return abil.find(([n,s])=>(!s.types||s.types.some(t=>src.types.includes(t))) && (!s.evolution||isEvoC(src))); }
+// defensive sheets (data/tags.json "defense"): what protects "def" when the deck around it plays "kit" (card names)
+function defMod(att, def, kit, isMain, shut){
+  const D=(TAGS&&TAGS.__def)||{}, K=new Set(kit||[]), out={hp:0, red:0, once:0, notes:[]}; shut=shut||{abil:[]};
   const attEx=att.sub.includes('ex')||att.sub.includes('MEGA'), attMega=att.sub.includes('MEGA')||/^Mega /.test(att.name);
   const sel=s=>!s || ((!s.types||s.types.some(t=>def.types.includes(t))) && (!s.basic||def.sub.includes('Basic')) && (!s.stage2||def.sub.includes('Stage 2'))
     && (!s.ancient||def.sub.includes('Ancient')) && (!s.prefix||def.name.startsWith(s.prefix)) && (!s.notMega||!(def.sub.includes('MEGA')||/^Mega /.test(def.name))));
   const frm=f=>!f || (f==='ex'?attEx : f==='mega'?attMega : f==='ability'?att.abilities.length>0 : f==='tool'?false : f.some(t=>att.types.includes(t)));
   let tool=null;
   Object.entries(D).forEach(([n,x])=>{ const here = x.who==='self' ? n===def.name : K.has(n); if(!here || !sel(x.sel) || !frm(x.frm) || (x.ace && !isMain)) return;   // an ACE SPEC protects only the main attacker
+    if(x.via==='tool' && shut.tools){ out.notes.push(`${n} spento da ${shut.tools}`); return; }
+    if(x.via==='ability'){ const src=x.who==='self'?def:DL.byName(n), lk=src&&lockedBy(src, shut.abil); if(lk){ out.notes.push(`${n} spento da ${lk[0]}`); return; } }
     if(x.who==='attached' && x.via==='tool'){ const v=(x.hp||0)+(x.red||0)*2; if(!tool || v>tool.v) tool={n,x,v}; return; }   // one Tool per Pokémon: the best one
     apply(n,x); });
   function apply(n,x){ if(x.hp) out.hp+=x.hp; if(x.red){ if(x.once) out.once+=x.red; else out.red+=x.red; } out.notes.push(n+(x.hp?` ${x.hp>0?'+':''}${x.hp} PS`:'')+(x.red?` −${x.red} danni${x.once?' (1 volta)':''}`:'')); }
   if(tool) apply(tool.n, tool.x);
   return out; }
-function hitVs(att, def, kit, isMain){
-  // the best attack of "att" against "def": damage after Weakness and Resistance, hits to Knock Out
+// offensive sheets ("offense"): extra damage from the attacker's deck — one Tool, one Supporter/Item for the turn, Abilities, Energy, Stadium
+function offMod(att, def, attKit, attMain, shut){
+  const O=(TAGS&&TAGS.__off)||{}, K=new Set(attKit||[]), out={add:0, notes:[]}; if(!attKit) return out;
+  const defEx=def.sub.includes('ex')||def.sub.includes('MEGA'), rb=att.sub.includes('ex')||att.sub.includes('MEGA');
+  const ok=s=>!s || ((!s.types||s.types.some(t=>att.types.includes(t))) && (!s.norulebox||!rb) && (!s.future||att.sub.includes('Future')) && (!s.prefix||att.name.startsWith(s.prefix)) && (!s.name||att.name===s.name) && (!s.notName||att.name!==s.notName));
+  let tool=null, turn=null;
+  Object.entries(O).forEach(([n,x])=>{ const here = x.who==='self' ? n===att.name : K.has(n); if(!here || !ok(x.sel) || (x.ace && !attMain)) return;
+    if(x.vs==='ex' && !defEx) return; if(x.vs==='ability' && !def.abilities.length) return;
+    if(x.via==='tool'){ if(shut.tools==='Jamming Tower') return; if(!tool || x.add>tool.x.add) tool={n,x}; return; }   // one Tool (none under Jamming Tower)
+    if(x.who==='turn'){ if(!turn || x.add>turn.x.add) turn={n,x}; return; }                                          // one Supporter or Item for the turn
+    if(x.via==='ability'){ const src=x.who==='self'?att:DL.byName(n); if(src && lockedBy(src, shut.ownAbil||[])) return; }
+    add(n,x); });
+  function add(n,x){ out.add+=x.add; out.notes.push(`${n} +${x.add}${x.cond?` (${x.cond})`:''}`); }
+  if(tool) add(tool.n, tool.x); if(turn) add(turn.n, turn.x);
+  return out; }
+function hitVs(att, def, kit, isMain, attKit, attMain){
+  // the best attack of "att" against "def": damage after Weakness and Resistance, hits to Knock Out.
+  // kit = the defender's deck (its protections), attKit = the attacker's deck (its boosts and what it switches off)
   const L=ATT[att.name]||[]; let best=null;
   // its own walls (card sheets): e.g. Crustle takes no damage from Pokémon ex
   const attEx=att.sub.includes('ex')||att.sub.includes('MEGA');
-  if(TAGS && (TAGS[def.name]||[]).some(r=>r.k==='exWall' && r.who==='self' && attEx && (r.vs!=='Basic ex' || att.sub.includes('Basic')))) return null;
+  const sh=shutOf(attKit), wallOff=TAGS && lockedBy(def, sh.abil);
+  if(!wallOff && TAGS && (TAGS[def.name]||[]).some(r=>r.k==='exWall' && r.who==='self' && attEx && (r.vs!=='Basic ex' || att.sub.includes('Basic')))) return null;
+  sh.ownAbil=sh.abil;   // a Stadium that locks Abilities locks the attacker's boosting Abilities too
   L.forEach(([nm,cost,typ,hi,fl,ex])=>{ if(typ==null || fl.includes('s')) return;
     const isEx=def.sub.includes('ex')||def.sub.includes('MEGA'), isEvo=def.sub.includes('Stage 1')||def.sub.includes('Stage 2');
     if(ex.onlyEx && !isEx) return;
-    let d=typ + (isEx&&ex.ex||0) + (isEvo&&ex.evo||0) + (def.sub.includes('Stage 2')&&ex.st2||0) + (def.sub.includes('Basic')&&ex.basic||0);
+    const o=offMod(att, def, attKit, attMain, sh);
+    let d=typ + (isEx&&ex.ex||0) + (isEvo&&ex.evo||0) + (def.sub.includes('Stage 2')&&ex.st2||0) + (def.sub.includes('Basic')&&ex.basic||0) + o.add;   // boosts come before Weakness
     if(!fl.includes('w') && (def.weak||[]).some(w=>att.types.some(t=>String(w).startsWith(t)))) d*=2;
     if(!fl.includes('r')) (def.res||[]).forEach(r=>{ if(att.types.some(t=>String(r).startsWith(t))) d-=+(String(r).match(/\d+/)||[0])[0]; });
-    const m=defMod(att, def, kit, isMain); const dd=d-m.red, hp=def.hp+m.hp+m.once;
+    const m=defMod(att, def, kit, isMain, sh); const dd=d-m.red, hp=def.hp+m.hp+m.once;
     if(dd<=0) return; const hits=Math.max(1,Math.ceil(hp/dd)); d=dd;
     const pen=(fl.includes('q')?.6:1)*(fl.includes('n')?.85:1)*(fl.includes('d')?.9:1)*(fl.includes('c')?.9:1)*(fl.includes('e')?.7:fl.includes('v')?.9:1);
-    const sc=pen/hits; if(!best || sc>best.sc) best={nm, cost:cost.length, d:Math.round(d), hits, fl, sc, notes:m.notes}; });
+    const sc=pen/hits; if(!best || sc>best.sc) best={nm, cost:cost.length, d:Math.round(d), hits, fl, sc, notes:m.notes, boost:o.notes}; });
   return best; }
 const useOf = n => (IDEAS.usage||{})[n] || 0;
 const useTxt = u => S() ? `<span class="${u<.01?'up':''}">${u<.01?'★ quasi nessuno la gioca: effetto sorpresa':u>=.3?'molto giocata':u>=.05?'giocata abbastanza':'poco giocata'}</span>` : `<span class="${u<.01?'up':''}">${u<.01?'★ sorpresa · ':''}in ${pct(u,u<.01?1:0)} delle liste</span>`;
@@ -292,10 +319,10 @@ const CATS=[
   ['evo','Evoluzioni',['stage2Hp','evoBonus','evoWall','devolve','stage2Bounce']],
 ];
 function ideasEngines(){
-  if(!TAGS){ fetch('data/tags.json?v='+Math.floor(Date.now()/36e5)).then(r=>r.json()).then(t=>{ TAGS=t.cards||{}; TAGS.__def=t.defense||{}; drawIdeas(); }).catch(()=>{ TAGS={}; drawIdeas(); }); return '<p class="src">Carico le schede delle carte…</p>'; }
+  if(!TAGS){ fetch('data/tags.json?v='+Math.floor(Date.now()/36e5)).then(r=>r.json()).then(t=>{ TAGS=t.cards||{}; TAGS.__def=t.defense||{}; TAGS.__off=t.offense||{}; TAGS.__shut=t.shut||{}; drawIdeas(); }).catch(()=>{ TAGS={}; drawIdeas(); }); return '<p class="src">Carico le schede delle carte…</p>'; }
   const tops=IDEAS.decks.slice(0,10), MIN=.5;
   const sections=CATS.map(([key,label,kinds])=>{
-    const cards=Object.entries(TAGS).filter(([n])=>n!=='__def').map(([n,roles])=>{ const rs=roles.filter(r=>kinds.includes(r.k)); if(!rs.length) return null; const c=DL.byName(n); if(!c) return null;
+    const cards=Object.entries(TAGS).filter(([n])=>!n.startsWith('__')).map(([n,roles])=>{ const rs=roles.filter(r=>kinds.includes(r.k)); if(!rs.length) return null; const c=DL.byName(n); if(!c) return null;
       // decks this card hits for real (cards played in at least half of their lists)
       const per=tops.map(d=>{ const h={hit:[],miss:[]}; rs.forEach(r=>{ const x=hitsOf(r,d); h.hit.push(...x.hit); h.miss.push(...x.miss); });
         const strong=[...new Map(h.hit.filter(x=>x[1]>=MIN).map(x=>[x[0],x])).values()], miss=[...new Map(h.miss.filter(x=>x[1]>=MIN && !strong.some(y=>y[0]===x[0])).map(x=>[x[0],x])).values()];

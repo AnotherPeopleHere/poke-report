@@ -1,5 +1,5 @@
 {
-"version": 2,
+"version": 3,
 "note": "Schede delle carte scritte a mano dal testo esatto (data/cards.json). Vedi assets/lab.js per l'uso.",
 "cards": {
 "Team Rocket's Watchtower": [
@@ -1131,6 +1131,200 @@
 "via": "ability",
 "frm": "tool",
 "cond": "se l'attaccante ha un Oggetto"
+}
+},
+"offense": {
+"Black Belt's Training": {
+"add": 40,
+"who": "turn",
+"via": "supporter",
+"vs": "ex"
+},
+"Kieran": {
+"add": 30,
+"who": "turn",
+"via": "supporter",
+"vs": "ex"
+},
+"Gladion's Final Battle": {
+"add": 80,
+"who": "turn",
+"via": "supporter",
+"sel": {
+"norulebox": true
+},
+"cond": "ultima carta in mano"
+},
+"Premium Power Pro": {
+"add": 30,
+"who": "turn",
+"via": "item",
+"sel": {
+"types": [
+"Fighting"
+]
+}
+},
+"Brave Bangle": {
+"add": 30,
+"who": "attached",
+"via": "tool",
+"vs": "ex",
+"sel": {
+"norulebox": true
+}
+},
+"Maximum Belt": {
+"add": 50,
+"who": "attached",
+"via": "tool",
+"vs": "ex",
+"ace": true
+},
+"Light Ball": {
+"add": 50,
+"who": "attached",
+"via": "tool",
+"vs": "ex",
+"sel": {
+"name": "Pikachu ex"
+}
+},
+"Future Booster Energy Capsule": {
+"add": 20,
+"who": "attached",
+"via": "tool",
+"sel": {
+"future": true
+}
+},
+"Hop's Choice Band": {
+"add": 30,
+"who": "attached",
+"via": "tool",
+"sel": {
+"prefix": "Hop's"
+}
+},
+"Binding Mochi": {
+"add": 40,
+"who": "attached",
+"via": "tool",
+"cond": "se è Avvelenato"
+},
+"Voltaic Lightning Energy": {
+"add": 20,
+"who": "energy",
+"via": "energy",
+"sel": {
+"types": [
+"Lightning"
+]
+}
+},
+"Iron Crown ex": {
+"add": 20,
+"who": "team",
+"via": "ability",
+"sel": {
+"future": true,
+"notName": "Iron Crown ex"
+}
+},
+"Cynthia's Roserade": {
+"add": 30,
+"who": "team",
+"via": "ability",
+"sel": {
+"prefix": "Cynthia's"
+}
+},
+"Hop's Snorlax": {
+"add": 30,
+"who": "team",
+"via": "ability",
+"sel": {
+"prefix": "Hop's"
+}
+},
+"Postwick": {
+"add": 30,
+"who": "team",
+"via": "stadium",
+"sel": {
+"prefix": "Hop's"
+}
+},
+"Serperior ex": {
+"add": 20,
+"who": "team",
+"via": "ability"
+},
+"Garganacl": {
+"add": 30,
+"who": "team",
+"via": "ability",
+"sel": {
+"types": [
+"Fighting"
+]
+}
+},
+"Okidogi": {
+"add": 100,
+"who": "self",
+"via": "ability",
+"cond": "con Energia Oscurità"
+},
+"Annihilape": {
+"add": 120,
+"who": "self",
+"via": "ability",
+"cond": "con 2+ segnalini danno"
+},
+"Galvantula": {
+"add": 50,
+"who": "self",
+"via": "ability",
+"vs": "ability"
+},
+"Seviper": {
+"add": 120,
+"who": "self",
+"via": "ability",
+"cond": "con un Mega Oscurità in gioco"
+},
+"Feraligatr": {
+"add": 120,
+"who": "self",
+"via": "ability",
+"cond": "mettendosi 5 segnalini danno"
+}
+},
+"shut": {
+"Jamming Tower": {
+"off": "tools",
+"via": "stadium"
+},
+"Tool Scrapper": {
+"off": "tools",
+"via": "item"
+},
+"Team Rocket's Watchtower": {
+"off": "abilities",
+"sel": {
+"types": [
+"Colorless"
+]
+},
+"via": "stadium"
+},
+"Legendary Pyroduct": {
+"off": "abilities",
+"sel": {
+"evolution": true
+},
+"via": "stadium"
 }
 }
 }

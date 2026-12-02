@@ -45,7 +45,42 @@ DEF = {
     "Babiri Berry": A(red=60, who="attached", via="tool", frm=["Metal"], once=True),
     "Garbodor": A(red=20, who="team", via="ability", frm="tool", cond="se l'attaccante ha un Oggetto"),
 }
+# Offensive sheets: more damage (added BEFORE Weakness and Resistance, as all these cards say). add = extra damage;
+# who = attached (Tool / Energy on the attacker) / self (its own Ability) / team (your Pokémon, while it is in play) /
+# turn (a Supporter or Item for that turn: the best one counts); vs = only against "ex" / "ability" (a Pokémon with an Ability);
+# sel = which attackers get it; ace = ACE SPEC (one per deck: only the main attacker); cond = a condition, noted on the site.
+OFF = {
+    "Black Belt's Training": A(add=40, who="turn", via="supporter", vs="ex"),
+    "Kieran": A(add=30, who="turn", via="supporter", vs="ex"),
+    "Gladion's Final Battle": A(add=80, who="turn", via="supporter", sel=A(norulebox=True), cond="ultima carta in mano"),
+    "Premium Power Pro": A(add=30, who="turn", via="item", sel=A(types=["Fighting"])),
+    "Brave Bangle": A(add=30, who="attached", via="tool", vs="ex", sel=A(norulebox=True)),
+    "Maximum Belt": A(add=50, who="attached", via="tool", vs="ex", ace=True),
+    "Light Ball": A(add=50, who="attached", via="tool", vs="ex", sel=A(name="Pikachu ex")),
+    "Future Booster Energy Capsule": A(add=20, who="attached", via="tool", sel=A(future=True)),
+    "Hop's Choice Band": A(add=30, who="attached", via="tool", sel=A(prefix="Hop's")),
+    "Binding Mochi": A(add=40, who="attached", via="tool", cond="se è Avvelenato"),
+    "Voltaic Lightning Energy": A(add=20, who="energy", via="energy", sel=A(types=["Lightning"])),
+    "Iron Crown ex": A(add=20, who="team", via="ability", sel=A(future=True, notName="Iron Crown ex")),
+    "Cynthia's Roserade": A(add=30, who="team", via="ability", sel=A(prefix="Cynthia's")),
+    "Hop's Snorlax": A(add=30, who="team", via="ability", sel=A(prefix="Hop's")),
+    "Postwick": A(add=30, who="team", via="stadium", sel=A(prefix="Hop's")),
+    "Serperior ex": A(add=20, who="team", via="ability"),
+    "Garganacl": A(add=30, who="team", via="ability", sel=A(types=["Fighting"])),
+    "Okidogi": A(add=100, who="self", via="ability", cond="con Energia Oscurità"),
+    "Annihilape": A(add=120, who="self", via="ability", cond="con 2+ segnalini danno"),
+    "Galvantula": A(add=50, who="self", via="ability", vs="ability"),
+    "Seviper": A(add=120, who="self", via="ability", cond="con un Mega Oscurità in gioco"),
+    "Feraligatr": A(add=120, who="self", via="ability", cond="mettendosi 5 segnalini danno"),
+}
+# cards of the attacker's deck that switch off the defender's protections
+SHUT = {
+    "Jamming Tower": A(off="tools", via="stadium"),       # Pokémon Tools have no effect (both players)
+    "Tool Scrapper": A(off="tools", via="item"),          # discards up to 2 Tools
+    "Team Rocket's Watchtower": A(off="abilities", sel=A(types=["Colorless"]), via="stadium"),
+    "Legendary Pyroduct": A(off="abilities", sel=A(evolution=True), via="stadium"),
+}
 if __name__ == "__main__":
-    p = sys.argv[1]; t = json.load(open(p, encoding="utf-8")); t["defense"] = DEF; t["version"] = 2
+    p = sys.argv[1]; t = json.load(open(p, encoding="utf-8")); t["defense"] = DEF; t["offense"] = OFF; t["shut"] = SHUT; t["version"] = 3
     json.dump(t, open(p, "w", encoding="utf-8"), ensure_ascii=False, indent=0)
-    print(len(DEF), "defensive sheets")
+    print(len(DEF), "defensive,", len(OFF), "offensive,", len(SHUT), "shut-off sheets")
