@@ -16,6 +16,11 @@ const TOURS = {
     ['#bnav', 'Le sezioni', 'Dal telefono ti muovi con questa barra. In “Altro” trovi Gruppo, Notizie, Consigli e Metafy.'],
     ['#sitenav', 'Le sezioni', 'Da qui raggiungi tutte le pagine del sito.'],
   ],
+  lab: [
+    ['#labSrc', 'Cosa analizzare', 'Un archetipo del meta, con i dati di migliaia di partite online, oppure il mazzo che stai costruendo nel deck builder.'],
+    ['.lab-tabs', 'Tre analisi', 'Punti deboli: contro chi fatica e come vincere lo scambio di premi. Tech: le carte che aiutano contro i mazzi difficili. Idee: debolezze del meta, carte che lo rallentano e sinergie.'],
+    ['#labLang', 'Semplice o Esperto', 'Semplice spiega tutto a parole; Esperto mostra percentuali e numeri di partite.'],
+  ],
   deck: [
     ['#libNew', 'Nuovo mazzo', 'Crea un mazzo da zero, oppure parti dal mazzo di esempio.'],
     ['#libImport', 'Importa', 'Incolla una lista da Pokémon TCG Live (anche in italiano) oppure carica un’immagine del mazzo, come l’export di Limitless o una foto.'],

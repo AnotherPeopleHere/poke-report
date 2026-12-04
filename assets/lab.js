@@ -15,6 +15,11 @@ async function techData(){ if(TECH) return TECH; const r=await fetch('data/tech.
 async function data(){ if(LAB) return LAB; const r=await fetch('data/lab.json?v='+Math.floor(Date.now()/36e5)); if(!r.ok) throw new Error('lab'); LAB=await r.json(); return LAB; }
 const key = s => App.archKey(App.archCanon(s||''));
 // the archetype of the deck in the editor (the same recognition used everywhere on the site)
+/* what is analysed: an archetype of the meta (SRC 'arch': its typical list stands in for "your deck") or the deck open in
+   the deck builder (SRC 'deck'). Everyone can use the first one, without an account. */
+let SRC='arch';
+const deckOn = () => SRC==='deck' && DL.getDeck().cards.length>0;
+const cardsOf = () => deckOn() ? DL.getDeck().cards.map(k=>DL.BY_KEY.get(k)).filter(Boolean) : [];
 function guess(L){ const d=DL.getDeck(); const n=DL.archOf ? DL.archOf(d.cards, d.name) : ''; if(!n) return '';
   const k=key(n), x=L.decks.find(x=>key(x.name)===k || x.id===k); return x ? x.id : ''; }
 function rows(L, id){
@@ -48,13 +53,15 @@ function labPick(){ const cur=LAB.decks.find(d=>d.id===asId);
 const freq = sh => sh>=.05 ? 'lo incontri spesso' : sh>=.02 ? 'lo incontri ogni tanto' : 'lo incontri di rado';
 const toExpert = '<p class="src lab-foot">Vuoi percentuali e numeri di partite? <button type="button" class="linkbtn" data-lang-set="expert">Passa a Esperto</button></p>';
 /* prize trade against your weak spots, both ways: your attackers against their main Pokémon, and theirs against yours */
-function myAttackers(){ const m=new Map(); DL.getDeck().cards.forEach(k=>{ const c=DL.BY_KEY.get(k); if(c && c.sup==='P' && (ATT[c.name]||[]).some(a=>a[2]>=60)) m.set(c.name,c); }); return [...m.values()]; }
+function myAttackers(){ const m=new Map();
+  if(!deckOn()) ((IDEAS.mains||{})[asId]||[]).forEach(x=>{ const c=DL.byName(x.name); if(c && (ATT[c.name]||[]).some(a=>a[2]>=60)) m.set(c.name,c); });
+  cardsOf().map(c=>c.key).forEach(k=>{ const c=DL.BY_KEY.get(k); if(c && c.sup==='P' && (ATT[c.name]||[]).some(a=>a[2]>=60)) m.set(c.name,c); }); return [...m.values()]; }
 function tradeBox(weak){
   if(!IDEAS){ ideasData().then(()=>{ if(tab==='weak') drawWeak(); }).catch(()=>{}); return '<p class="src">Calcolo lo scambio premi…</p>'; }
   const mine=myAttackers(); if(!mine.length || !weak.length) return '';
   const rows=weak.map(x=>{ const mains=((IDEAS.mains||{})[x.o.id]||[]).map(m=>DL.byName(m.name)).filter(c=>c && c.hp); if(!mains.length) return null;
     // for each of their main Pokémon: your best answer, and how fast it knocks out that answer
-    const kit=(IDEAS.kits||{})[x.o.id], myKit=[...new Set(DL.getDeck().cards.map(k=>(DL.BY_KEY.get(k)||{}).name).filter(Boolean))];
+    const kit=(IDEAS.kits||{})[x.o.id], myKit=deckOn() ? [...new Set(cardsOf().map(c=>c.name))] : ((IDEAS.kits||{})[asId]||[]);
     const myMain=mainMon()[0];
     const fights=mains.map((t,ti)=>{ let best=null; mine.forEach(a=>{ const h=hitVs(a,t,kit,ti===0,myKit,a.name===myMain); if(!h) return; const back=hitVs(t,a,myKit,a.name===myMain,kit,ti===0);
         const val=(prizesOf(t)/h.hits)/(prizesOf(a)/(back?back.hits:4))*h.sc; if(!best || val>best.val) best={a,h,back,val}; });
@@ -111,7 +118,7 @@ function drawTech(){
   // default targets: your weak spots (as in "Punti deboli"), else the most played decks
   if(!targets){ const weak=R.list.filter(x=>!x.mirror && x.g>=20 && x.adj<.47 && opps.includes(x.j)).sort((a,b)=>b.risk-a.risk).slice(0,3).map(x=>x.j);
     targets = weak.length ? weak : opps.slice(0,3); }
-  const T=targets.filter(k=>opps.includes(k)), my=DL.getDeck(), mine=new Map(); my.cards.forEach(k=>{ const c=DL.BY_KEY.get(k); if(c) mine.set(c.name,(mine.get(c.name)||0)+1); });
+  const T=targets.filter(k=>opps.includes(k)), mine=new Map(); cardsOf().map(c=>c.key).forEach(k=>{ const c=DL.BY_KEY.get(k); if(c) mine.set(c.name,(mine.get(c.name)||0)+1); });
   const evals=D.cards.filter(c=>c[1]<=.85).map(([n,inc,cop,rr])=>{ const W=new Map(rr.map(r=>[r[0], r.slice(1)]));
     const per=T.map(k=>{ const w=W.get(k), b=base.get(k); if(!w||!b) return null; const wo=b.map((v,i)=>v-w[i]); const gw=w[0]+w[1]+w[2], go=wo[0]+wo[1]+wo[2];
       if(gw<12||go<12) return null; return {k, lift:adjR(w)-adjR(wo), gw, go, with:adjR(w), without:adjR(wo)}; }).filter(Boolean);
@@ -344,7 +351,8 @@ function ideasEngines(){
 }
 
 // what goes with a Pokémon: the cards that come with it in the lists, and what its card text asks for
-function mainMon(){ const m=new Map(); DL.getDeck().cards.forEach(k=>{ const c=DL.BY_KEY.get(k); if(c && c.sup==='P') m.set(c.name,(m.get(c.name)||0)+1+(c.sub.includes('ex')?2:0)+(c.sub.includes('Stage 2')?1:0)); });
+function mainMon(){ if(!deckOn()) return ((IDEAS&&IDEAS.mains||{})[asId]||[]).map(x=>x.name);
+  const m=new Map(); DL.getDeck().cards.forEach(k=>{ const c=DL.BY_KEY.get(k); if(c && c.sup==='P') m.set(c.name,(m.get(c.name)||0)+1+(c.sub.includes('ex')?2:0)+(c.sub.includes('Stage 2')?1:0)); });
   return [...m].sort((a,b)=>b[1]-a[1]).map(x=>x[0]); }
 function ideasSyn(){
   const mons=mainMon(); if(!synMon) synMon=mons.find(n=>IDEAS.co[n]) || mons[0] || '';
@@ -408,22 +416,34 @@ function applyFb(box){
     const no=[...list.querySelectorAll(':scope > .tc-r.fb-no')]; if(!no.length) return;
     const d=document.createElement('details'); d.className='fb-hid'; d.innerHTML=`<summary>Nascosti da te (${no.length})</summary>`; no.forEach(r=>d.appendChild(r)); list.appendChild(d); });
 }
-function open(){
-  const d=$('#dlg2'), body=$('#dlg2Body');
-  body.innerHTML = `<div class="dlg-h"><div><h2>Laboratorio del Prof.</h2><p class="hint" style="margin:2px 0 0">Studia il tuo mazzo, trova i punti deboli e come rinforzarlo.</p></div>
-    <span class="seg lab-lang" id="labLang" title="Linguaggio">${[['simple','Semplice'],['expert','Esperto']].map(([k,l])=>`<button type="button" data-lang-set="${k}" aria-pressed="${App.lang()===k}">${l}</button>`).join('')}</span><button class="xclose" type="button" value="close" aria-label="Chiudi">✕</button></div>
+function srcBar(){
+  const d=DL.getDeck(), has=d.cards.length>0;
+  return `<div class="lab-src"><div class="seg" id="labSrc"><button type="button" data-src="arch" aria-pressed="${SRC==='arch'}">Un archetipo del meta</button><button type="button" data-src="deck" aria-pressed="${SRC==='deck'}">Il mio mazzo</button></div>
+    ${SRC==='deck' ? (has ? `<span class="src">Il mazzo aperto nel deck builder: <b>${esc(d.name||'Senza nome')}</b> · <a class="link" href="#deck">cambia</a></span>` : `<span class="src">Nessun mazzo aperto: <a class="link" href="#deck">apri o crea un mazzo</a>, poi torna qui.</span>`)
+      : '<span class="src">Scegli un archetipo qui sotto: i dati vengono da migliaia di partite dei tornei online.</span>'}</div>`;
+}
+let mounted=false;
+function mount(){
+  const host=$('#labPage'); if(!host) return;
+  host.innerHTML = `<div class="pg-head"><div><h2>Laboratorio del Prof.</h2><p>Studia un mazzo: contro chi fatica, quali carte lo aiutano, idee per sorprendere il meta. Dai tornei online di Limitless, aggiornati ogni giorno.</p></div>
+      <span class="seg lab-lang" id="labLang" title="Linguaggio">${[['simple','Semplice'],['expert','Esperto']].map(([k,l])=>`<button type="button" data-lang-set="${k}" aria-pressed="${App.lang()===k}">${l}</button>`).join('')}</span></div>
+    <div id="labSrcBox">${srcBar()}</div>
     <div class="seg lab-tabs" role="tablist"><button type="button" data-tab="weak" aria-pressed="${tab==='weak'}">Punti deboli</button><button type="button" data-tab="tech" aria-pressed="${tab==='tech'}">Tech</button><button type="button" data-tab="ideas" aria-pressed="${tab==='ideas'}">Idee</button></div>
-    <div id="labBody"><p class="src">Carico i dati del meta…</p></div>`;
-  if(!open.mo){ open.mo=new MutationObserver(()=>{ const b=document.getElementById('labBody'); if(!b) return; open.mo.disconnect(); applyFb(b); open.mo.observe(b,{childList:true}); }); }
-  setTimeout(()=>{ const b=document.getElementById('labBody'); if(b){ open.mo.disconnect(); open.mo.observe(b,{childList:true}); } },0);
+    <div id="labBody" class="panel"><p class="src">Carico i dati del meta…</p></div>`;
+  host.classList.toggle('lab-arch', !deckOn());
+  if(!mount.mo){ mount.mo=new MutationObserver(()=>{ const b=document.getElementById('labBody'); if(!b) return; mount.mo.disconnect(); applyFb(b); mount.mo.observe(b,{childList:true}); }); }
+  setTimeout(()=>{ const b=document.getElementById('labBody'); if(b){ mount.mo.disconnect(); mount.mo.observe(b,{childList:true}); } },0);
   loadGroupFb();
-  d.classList.add('sheet','labdlg'); if(!d.open) d.showModal(); d.addEventListener('close',()=>d.classList.remove('labdlg'),{once:true});
-  data().then(L=>{ asId=guess(L); targets=null; draw(); }).catch(()=>{ $('#labBody').innerHTML='<div class="empty-state"><b>Dati non disponibili</b>Non riesco a caricare i dati del meta: controlla la connessione e riprova.</div>'; });
+  Promise.all([data(), ideasData().catch(()=>null)]).then(([L])=>{ if(deckOn()) asId=guess(L)||asId; if(!asId) asId=(L.decks[0]||{}).id||''; synMon=''; targets=null; draw(); })
+    .catch(()=>{ $('#labBody').innerHTML='<div class="empty-state"><b>Dati non disponibili</b>Non riesco a caricare i dati del meta: controlla la connessione e riprova.</div>'; });
+  if(mounted) return; mounted=true;
+  const body=host;
   body.oninput=e=>{ if(!e.target.classList.contains('adrop-q')) return; const q=e.target.value.trim().toLowerCase(), m=e.target.closest('.adrop-menu'); let n=0;
     m.querySelectorAll('li').forEach(li=>{ const ok=!q||li.dataset.q.includes(q); li.hidden=!ok; if(ok) n++; }); m.querySelector('.adrop-none').hidden=!!n; };
   body.onkeydown=e=>{ if(e.target.classList.contains('adrop-q') && e.key==='Enter'){ const li=e.target.closest('.adrop-menu').querySelector('li:not([hidden])'); if(li){ e.preventDefault(); li.click(); } } };
   body.onchange=e=>{ if(e.target.id==='labAs'){ asId=e.target.value; targets=null; draw(); } if(e.target.id==='synIn'){ const c=DL.byName(e.target.value); if(c && c.sup==='P'){ synMon=c.name; drawIdeas(); } } };
-  body.onclick=e=>{ const s=e.target.closest('[data-s]'); if(s){ sortBy=s.dataset.s; draw(); return; }
+  body.onclick=e=>{ const sr=e.target.closest('[data-src]'); if(sr){ SRC=sr.dataset.src; mount(); return; }
+    const s=e.target.closest('[data-s]'); if(s){ sortBy=s.dataset.s; draw(); return; }
     const tb=e.target.closest('[data-tab]'); if(tb){ tab=tb.dataset.tab; body.querySelectorAll('[data-tab]').forEach(x=>x.setAttribute('aria-pressed',x===tb)); draw(); App.fadeIn&&App.fadeIn(document.getElementById('labBody')); return; }
     const tg=e.target.closest('[data-tg]'); if(tg){ const k=+tg.dataset.tg; targets = targets.includes(k) ? targets.filter(x=>x!==k) : [...targets, k]; drawTech(); return; }
     const ad=e.target.closest('[data-addc]'); if(ad && tab==='ideas'){ const c=DL.byName(ad.dataset.addc); if(c){ const n0=DL.getDeck().cards.length; DL.addCard(c,1); if(DL.getDeck().cards.length===n0) ad.outerHTML=`<small class="tc-no">${n0>=60?'Il mazzo ha già 60 carte':'Limite di copie raggiunto'}</small>`; else drawIdeas(); } return; }
@@ -439,12 +459,13 @@ function open(){
     const sm=e.target.closest('[data-syn]'); if(sm){ synMon=sm.dataset.syn; isub='syn'; drawIdeas(); return; }
     const go=e.target.closest('[data-goweak]'); if(go){ tab='weak'; body.querySelectorAll('[data-tab]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.tab==='weak')); draw(); } };
 }
-
 /* the button, next to Statistiche */
 const b=document.createElement('button'); b.className='tb'; b.id='bLab'; b.type='button'; b.title='Laboratorio del Prof.: studia il tuo mazzo, trova i punti deboli e come rinforzarlo';
 b.innerHTML='<svg class="i"><use href="#i-lab"/></svg><span class="lbl">Laboratorio</span>';
 const st=document.getElementById('bStats'); st.parentNode.insertBefore(b, st.nextSibling);
-b.addEventListener('click', open);
-App.openLab = open;
+// from the deck builder: the Laboratorio page, on the deck you are building
+App.openLab = () => { SRC='deck'; if(location.hash==='#lab') mount(); else location.hash='lab'; };
+b.addEventListener('click', App.openLab);
+App.on(w=>{ if(w==='page' && App.page==='lab') mount(); });
 App.on(w=>{ if(w==='lang' && document.getElementById('labBody')){ document.querySelectorAll('#labLang [data-lang-set]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.langSet===App.lang())); draw(); } });
 })();

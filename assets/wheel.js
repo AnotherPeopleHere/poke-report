@@ -5,7 +5,7 @@
 (function(){
 "use strict";
 const ITEMS = [   // clockwise from the bottom-left; Home fills the bottom
-  ['deck','i-deck','Mazzi'], ['meta','i-chart','Meta'], ['tornei','i-trophy','Tornei'], ['gruppo','i-group','Gruppo']];
+  ['deck','i-deck','Mazzi'], ['meta','i-chart','Meta'], ['lab','i-lab','Lab'], ['tornei','i-trophy','Tornei'], ['gruppo','i-group','Gruppo']];
 // Consigli is inside Meta (its sub-menu); Notizie and Metafy are reached from the Home (widgets and quick links)
 const HOME = ['home','i-home','Home'];
 const GAP = 90;                                  // degrees of the bottom slice (Home)
@@ -112,7 +112,7 @@ function setSub(html){ const box=document.getElementById('whSub'); clearTimeout(
 document.getElementById('whSub').addEventListener('click',e=>{ const b=e.target.closest('[data-gtab]'); if(!b) return; if(b.dataset.gtab[0]==='@'){ const to=b.dataset.gtab.slice(1); hide(); location.hash=to; window.scrollTo({top:0}); return; } const pg=pend||App.page, go2=pg!==App.page;
   SUB[pg].fn()(b.dataset.gtab); hide(); if(go2) location.hash=pg; else window.scrollTo({top:0,behavior:'smooth'}); });
 // closed button: the icon of the section you are on
-const ICON={home:'i-home',deck:'i-deck',meta:'i-chart',consigli:'i-chart',news:'i-news',tornei:'i-trophy',gruppo:'i-group',metafy:'i-coach'};
+const ICON={home:'i-home',deck:'i-deck',lab:'i-lab',meta:'i-chart',consigli:'i-chart',news:'i-news',tornei:'i-trophy',gruppo:'i-group',metafy:'i-coach'};
 const setIcon=()=>fab.querySelector('use').setAttribute('href','#'+(ICON[App.page]||'i-home'));
 setIcon();
 mascots();

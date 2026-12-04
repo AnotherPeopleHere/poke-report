@@ -198,7 +198,7 @@ const App = window.App = {
 };
 
 /* ---------- router ---------- */
-const PAGES = ['home','deck','meta','consigli','news','tornei','gruppo','metafy'];
+const PAGES = ['home','deck','meta','consigli','lab','news','tornei','gruppo','metafy'];
 function route(){
   let p = location.hash.replace('#','') || 'home';
   if(!PAGES.includes(p)) p='home';
