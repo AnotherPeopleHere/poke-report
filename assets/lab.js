@@ -33,7 +33,7 @@ function rows(L, id){
 const tag = x => x.mirror ? ['mir','Mirror'] : x.g<20 ? ['few','Pochi dati'] : x.adj<.47 ? ['bad','Debole'] : x.adj>.53 ? ['good','Favorevole'] : ['even','Pari'];
 const spr = n => `<span class="sprs">${DL.archSprites ? DL.archSprites(n) : ''}</span>`;
 
-function draw(){ if(tab==='tech') return drawTech(); if(tab==='ideas') return drawIdeas(); drawWeak(); }
+function draw(){ if(SRC==='card') return drawCard(); if(tab==='tech') return drawTech(); if(tab==='ideas') return drawIdeas(); drawWeak(); }
 // "in parole semplici": the conclusion first (shown with the Semplice language; Esperto goes straight to the numbers)
 const names = L => L.map(x=>`<b>${esc(x)}</b>`).join(L.length>2?', ':' e ').replace(/, ([^,]*)$/,' e $1');
 function plainWeak(R, weak){
@@ -416,10 +416,80 @@ function applyFb(box){
     const no=[...list.querySelectorAll(':scope > .tc-r.fb-no')]; if(!no.length) return;
     const d=document.createElement('details'); d.className='fb-hid'; d.innerHTML=`<summary>Nascosti da te (${no.length})</summary>`; no.forEach(r=>d.appendChild(r)); list.appendChild(d); });
 }
+/* ---------- Una carta: where it is played, whether the lists with it do better, what comes with it ---------- */
+let CM=null, cardQ='';
+async function cardsMeta(){ if(CM) return CM; const r=await fetch('data/cards_meta.json?v='+Math.floor(Date.now()/36e5)); if(!r.ok) throw new Error('cards'); CM=await r.json(); return CM; }
+const often = x => x>=.85 ? 'quasi sempre' : x>=.5 ? 'spesso' : x>=.2 ? 'a volte' : 'di rado';
+const oneIn = u => u>=.5 ? `circa ${Math.round(u*10)} mazzi su 10` : u>=.08 ? `circa 1 mazzo su ${Math.round(1/u)}` : u>=.01 ? 'pochi mazzi' : 'quasi nessuno';
+const kindTxt = c => !c ? '' : c.sup==='P' ? ['Pokémon', ...(c.sub||[]).map(s=>SUB_LAB[s]||s).filter(s=>s!=='ex')].join(' ') + (c.types&&c.types.length?' · '+c.types.map(t=>TY_IT[t]||t).join('/'):'')
+  : c.sup==='T' ? ((c.sub||[]).includes('Supporter')?'Aiuto':(c.sub||[]).includes('Stadium')?'Stadio':(c.sub||[]).includes('Pokémon Tool')?'Oggetto Pokémon':'Strumento')+((c.sub||[]).includes('ACE SPEC')?' · ACE SPEC':'') : 'Energia';
+const deckName = id => { const d=LAB&&LAB.decks.find(x=>x.id===id); return d?d.name:id; };
+// with the card vs without, inside every archetype that only sometimes plays it (from tech.json), overall and per opponent
+function cardLift(name){
+  const per=[], opp=new Map();
+  if(!TECH) return {per, opp:[]};
+  Object.entries(TECH.decks).forEach(([id,D])=>{ const row=D.cards.find(c=>c[0]===name); if(!row) return;
+    const base=new Map(D.base.map(r=>[r[0], r.slice(1)])), W=new Map(row[3].map(r=>[r[0], r.slice(1)]));
+    const cmp=k=>{ const w=W.get(k), b=base.get(k); if(!w||!b) return null; const wo=b.map((v,i)=>v-w[i]), gw=w[0]+w[1]+w[2], go=wo[0]+wo[1]+wo[2];
+      return gw>=12&&go>=12 ? {lift:adjR(w)-adjR(wo), gw, go} : null; };
+    const all=cmp(-1); if(all) per.push({id, inc:row[1], ...all});
+    W.forEach((_,k)=>{ if(k<0 || !LAB.decks[k] || LAB.decks[k].id===id) return; const x=cmp(k); if(!x) return;
+      const o=opp.get(k)||{s:0, w:0, g:0}, wt=Math.min(x.gw,x.go); o.s+=x.lift*wt; o.w+=wt; o.g+=x.gw; opp.set(k,o); }); });
+  return {per: per.sort((a,b)=>b.lift-a.lift), opp:[...opp].filter(([,o])=>o.w>=30).map(([k,o])=>({k, lift:o.s/o.w, g:o.g})).sort((a,b)=>b.lift-a.lift)};
+}
+function cardPicker(){
+  const L=Object.entries(CM.cards).sort((a,b)=>b[1].u-a[1].u);
+  return `<div class="id-pick lab-cpick"><input id="cardIn" list="cardList" placeholder="Cerca una carta (nome in inglese o italiano)…" autocomplete="off" enterkeyhint="search"><datalist id="cardList">${L.map(([n])=>`<option value="${esc(n)}">`).join('')}</datalist></div>`;
+}
+function drawCard(){
+  const box=$('#labBody'); if(!box) return;
+  if(!CM || !TECH || !LAB){ box.innerHTML='<p class="src">Carico i dati delle carte…</p>';
+    Promise.all([cardsMeta(), techData(), data()]).then(drawCard).catch(()=>{ box.innerHTML='<div class="empty-state"><b>Dati non disponibili</b>Non riesco a caricare i dati delle carte: riprova tra poco.</div>'; }); return; }
+  const pick=cardPicker();
+  if(!cardQ){
+    const top=Object.entries(CM.cards).filter(([n])=>{ const c=DL.byName(n); return c && !c.isBasicEnergy && c.sup!=='E'; }).sort((a,b)=>b[1].u-a[1].u);
+    const chips=L=>L.map(([n])=>{ const c=DL.byName(n); return `<button type="button" class="lab-cc" data-card="${esc(n)}">${c&&DL.thumb?DL.thumb(c):''}<span>${esc(n)}</span></button>`; }).join('');
+    const mons=top.filter(([n])=>(DL.byName(n)||{}).sup==='P').slice(0,8), tr=top.filter(([n])=>(DL.byName(n)||{}).sup==='T').slice(0,8);
+    box.innerHTML = `${pick}<p class="src" style="margin:0 0 12px">Scrivi il nome di una carta: ti dico in quali mazzi si gioca, se le liste che la giocano vincono di più e con quali carte va in coppia.</p>
+      <div class="lab-h"><h3>Pokémon più giocati</h3></div><div class="lab-ccs">${chips(mons)}</div>
+      <div class="lab-h"><h3>Allenatori più giocati</h3></div><div class="lab-ccs">${chips(tr)}</div>`;
+    return; }
+  let c=DL.byName(cardQ);
+  if(!c){ const q=cardQ.toLowerCase(), hit=Object.keys(CM.cards).sort((a,b)=>CM.cards[b].u-CM.cards[a].u).find(n=>n.toLowerCase().includes(q)); if(hit){ cardQ=hit; c=DL.byName(hit); } }
+  const name=c?c.name:cardQ, M=CM.cards[name];
+  const head=`<div class="lab-who lab-chead"><span class="tc-th">${c&&DL.thumb?DL.thumb(c):''}</span><div><b>${esc(name)}</b><small class="src">${esc(kindTxt(c))}</small></div></div>`;
+  if(!c && !M){ box.innerHTML=`${pick}<div class="empty-state"><b>Carta non trovata</b>Controlla il nome, oppure sceglila dall’elenco mentre scrivi.</div>`; return; }
+  if(!M){ box.innerHTML=`${pick}${head}<div class="empty-state"><b>Quasi nessuno la gioca</b>${esc(name)} compare in meno di 3 liste su 1000 dei tornei online delle ultime settimane: non ci sono abbastanza dati da analizzare. Se ti piace, può essere un’arma a sorpresa.</div>`; return; }
+  const simple=S(), L=cardLift(name), where=M.w.filter(r=>LAB.decks.some(d=>d.id===r[0]));
+  const helps=L.opp.filter(o=>o.lift>.02).slice(0,4), hurts=L.opp.filter(o=>o.lift<-.02).sort((a,b)=>a.lift-b.lift).slice(0,3);
+  // in plain words
+  const wTop=where.slice(0,3).map(r=>deckName(r[0]));
+  const plain=App.plain(`<b>${esc(name)}</b> la gioca ${oneIn(M.u)}${wTop.length?`, soprattutto ${names(wTop)}`:''}.`
+    + (helps.length?` Le liste che la giocano vanno meglio contro ${names(helps.slice(0,3).map(o=>LAB.decks[o.k].name))}`+(hurts.length?`, un po’ peggio contro ${names(hurts.slice(0,2).map(o=>LAB.decks[o.k].name))}.`:'.'):L.per.length?' Chi la gioca non vince in modo diverso da chi non la gioca: è una scelta di stile più che un’arma contro un mazzo preciso.':'')
+    + (M.co.length?` Di solito va insieme a ${names(M.co.slice(0,3).map(x=>x[0]))}.`:''));
+  const stats = simple ? `<div class="lab-cstat"><span><b>${esc(oneIn(M.u))}</b><small>la giocano</small></span><span><b>${M.c>=1.5?Math.round(M.c)+' copie':'1 copia'}</b><small>di solito</small></span></div>`
+    : `<div class="lab-cstat"><span><b class="num">${pct(M.u,1)}</b><small>delle liste</small></span><span><b class="num">${String(M.c).replace('.',',')}</b><small>copie in media</small></span><span><b class="num">${where.length}</b><small>archetipi</small></span></div>`;
+  const wRows = where.length ? `<div class="lab-rows">${where.map(([id,inc,cop])=>{ const d=LAB.decks.find(x=>x.id===id), lp=L.per.find(p=>p.id===id);
+      return `<button type="button" class="lab-r lab-cw ${inc>=.85?'good':''}" data-goarch="${esc(id)}">${spr(d.name)}<div class="lr-n"><b>${esc(d.name)}</b><small class="src">${simple?`${d.share>=.05?'molto giocato':d.share>=.02?'giocato abbastanza':'poco giocato'} · ${cop>=1.5?Math.round(cop)+' copie':'1 copia'}`:`${pct(d.share,1)} del meta · ${String(cop).replace('.',',')} ${cop>=1.5?'copie':'copia'}${lp?` · con la carta ${sgn(lp.lift)} (${lp.gw}/${lp.go})`:''}`}</small></div>
+        <div class="lr-bar lr-inc"><i class="up" style="width:${Math.round(inc*100)}%"></i></div><b class="lr-w num">${pct(inc)}</b><span class="lr-t">${often(inc)}</span></button>`; }).join('')}</div>`
+    : '<p class="src">Nessun archetipo del meta la gioca in modo stabile: compare solo in liste isolate.</p>';
+  const oChip=(o,up)=>`<span class="lab-tg lab-ochip ${up?'up':'dn'}">${spr(LAB.decks[o.k].name)}${esc(LAB.decks[o.k].name)}${simple?'':` <em class="num">${sgn(o.lift)}</em>`}</span>`;
+  const liftBox = !L.per.length ? '' : `<div class="lab-h"><h3>${simple?'Fa vincere di più?':'Con la carta contro senza'}</h3><span class="src">${simple?'confronto chi la gioca e chi no, nello stesso mazzo':'stesso archetipo, liste con e senza la carta, smussato verso il 50%'}</span></div>
+    ${helps.length?`<p class="lab-cl">Aiuta contro</p><div class="lab-tgs">${helps.map(o=>oChip(o,true)).join('')}</div>`:''}
+    ${hurts.length?`<p class="lab-cl">Va peggio contro</p><div class="lab-tgs">${hurts.map(o=>oChip(o,false)).join('')}</div>`:''}
+    ${!helps.length&&!hurts.length?'<p class="src">Nessuna differenza chiara: chi la gioca vince quanto chi non la gioca, contro tutti i mazzi più giocati.</p>':''}`;
+  const coBox = M.co.length ? `<div class="lab-h"><h3>Va spesso con</h3><span class="src">${simple?'le carte che chi la gioca mette quasi sempre accanto':'percentuale delle liste con questa carta che giocano anche l’altra'}</span></div>
+    <div class="lab-ccs">${M.co.map(([n,r])=>{ const k=DL.byName(n); return `<button type="button" class="lab-cc" data-card="${esc(n)}">${k&&DL.thumb?DL.thumb(k):''}<span>${esc(n)}</span>${simple?'':`<em class="num">${pct(r)}</em>`}</button>`; }).join('')}</div>` : '';
+  box.innerHTML = `${pick}${head}${plain}${stats}
+    <div class="lab-h"><h3>In quali mazzi si gioca</h3><span class="src">tocca un mazzo per studiarlo</span></div>${wRows}
+    ${liftBox}${coBox}
+    ${simple?toExpert:`<p class="src lab-foot">Dati dei tornei online di Limitless: ${(CM.lists||0).toLocaleString('it-IT')} liste. La barra è la parte delle liste di quell’archetipo che gioca la carta. Il confronto con/senza vale solo per gli archetipi che la giocano a volte (tra il 3% e il 97% delle liste): è un indizio, non una prova.</p>`}`;
+}
 function srcBar(){
   const d=DL.getDeck(), has=d.cards.length>0;
-  return `<div class="lab-src"><div class="seg" id="labSrc"><button type="button" data-src="arch" aria-pressed="${SRC==='arch'}">Un archetipo del meta</button><button type="button" data-src="deck" aria-pressed="${SRC==='deck'}">Il mio mazzo</button></div>
+  return `<div class="lab-src"><div class="seg" id="labSrc"><button type="button" data-src="arch" aria-pressed="${SRC==='arch'}">Un archetipo del meta</button><button type="button" data-src="card" aria-pressed="${SRC==='card'}">Una carta</button><button type="button" data-src="deck" aria-pressed="${SRC==='deck'}">Il mio mazzo</button></div>
     ${SRC==='deck' ? (has ? `<span class="src">Il mazzo aperto nel deck builder: <b>${esc(d.name||'Senza nome')}</b> · <a class="link" href="#deck">cambia</a></span>` : `<span class="src">Nessun mazzo aperto: <a class="link" href="#deck">apri o crea un mazzo</a>, poi torna qui.</span>`)
+      : SRC==='card' ? '<span class="src">Cerca una carta: dove si gioca, se fa vincere di più e con cosa va in coppia.</span>'
       : '<span class="src">Scegli un archetipo qui sotto: i dati vengono da migliaia di partite dei tornei online.</span>'}</div>`;
 }
 let mounted=false;
@@ -428,9 +498,9 @@ function mount(){
   host.innerHTML = `<div class="pg-head"><div><h2>Laboratorio del Prof.</h2><p>Studia un mazzo: contro chi fatica, quali carte lo aiutano, idee per sorprendere il meta. Dai tornei online di Limitless, aggiornati ogni giorno.</p></div>
       <span class="seg lab-lang" id="labLang" title="Linguaggio">${[['simple','Semplice'],['expert','Esperto']].map(([k,l])=>`<button type="button" data-lang-set="${k}" aria-pressed="${App.lang()===k}">${l}</button>`).join('')}</span></div>
     <div id="labSrcBox">${srcBar()}</div>
-    <div class="seg lab-tabs" role="tablist"><button type="button" data-tab="weak" aria-pressed="${tab==='weak'}">Punti deboli</button><button type="button" data-tab="tech" aria-pressed="${tab==='tech'}">Tech</button><button type="button" data-tab="ideas" aria-pressed="${tab==='ideas'}">Idee</button></div>
+    <div class="seg lab-tabs" role="tablist"${SRC==='card'?' hidden':''}><button type="button" data-tab="weak" aria-pressed="${tab==='weak'}">Punti deboli</button><button type="button" data-tab="tech" aria-pressed="${tab==='tech'}">Tech</button><button type="button" data-tab="ideas" aria-pressed="${tab==='ideas'}">Idee</button></div>
     <div id="labBody" class="panel"><p class="src">Carico i dati del meta…</p></div>`;
-  host.classList.toggle('lab-arch', !deckOn());
+  host.classList.toggle('lab-arch', !deckOn()); host.classList.toggle('lab-card', SRC==='card');
   if(!mount.mo){ mount.mo=new MutationObserver(()=>{ const b=document.getElementById('labBody'); if(!b) return; mount.mo.disconnect(); applyFb(b); mount.mo.observe(b,{childList:true}); }); }
   setTimeout(()=>{ const b=document.getElementById('labBody'); if(b){ mount.mo.disconnect(); mount.mo.observe(b,{childList:true}); } },0);
   loadGroupFb();
@@ -440,9 +510,11 @@ function mount(){
   const body=host;
   body.oninput=e=>{ if(!e.target.classList.contains('adrop-q')) return; const q=e.target.value.trim().toLowerCase(), m=e.target.closest('.adrop-menu'); let n=0;
     m.querySelectorAll('li').forEach(li=>{ const ok=!q||li.dataset.q.includes(q); li.hidden=!ok; if(ok) n++; }); m.querySelector('.adrop-none').hidden=!!n; };
-  body.onkeydown=e=>{ if(e.target.classList.contains('adrop-q') && e.key==='Enter'){ const li=e.target.closest('.adrop-menu').querySelector('li:not([hidden])'); if(li){ e.preventDefault(); li.click(); } } };
-  body.onchange=e=>{ if(e.target.id==='labAs'){ asId=e.target.value; targets=null; draw(); } if(e.target.id==='synIn'){ const c=DL.byName(e.target.value); if(c && c.sup==='P'){ synMon=c.name; drawIdeas(); } } };
+  body.onkeydown=e=>{ if(e.target.id==='cardIn' && e.key==='Enter'){ e.preventDefault(); const v=e.target.value.trim(); if(v){ cardQ=v; drawCard(); } return; } if(e.target.classList.contains('adrop-q') && e.key==='Enter'){ const li=e.target.closest('.adrop-menu').querySelector('li:not([hidden])'); if(li){ e.preventDefault(); li.click(); } } };
+  body.onchange=e=>{ if(e.target.id==='labAs'){ asId=e.target.value; targets=null; draw(); } if(e.target.id==='cardIn'){ const v=e.target.value.trim(); if(v){ cardQ=v; drawCard(); } return; } if(e.target.id==='synIn'){ const c=DL.byName(e.target.value); if(c && c.sup==='P'){ synMon=c.name; drawIdeas(); } } };
   body.onclick=e=>{ const sr=e.target.closest('[data-src]'); if(sr){ SRC=sr.dataset.src; mount(); return; }
+    const cd=e.target.closest('[data-card]'); if(cd && !e.target.closest('.lab-chead .tc-th')){ cardQ=cd.dataset.card; drawCard(); if(cardQ) document.getElementById('labSrcBox').scrollIntoView({block:'start',behavior:'smooth'}); else setTimeout(()=>{ const i=document.getElementById('cardIn'); if(i) i.focus(); },0); return; }
+    const ga=e.target.closest('[data-goarch]'); if(ga){ SRC='arch'; asId=ga.dataset.goarch; tab='weak'; const keep=asId; mount(); asId=keep; return; }
     const s=e.target.closest('[data-s]'); if(s){ sortBy=s.dataset.s; draw(); return; }
     const tb=e.target.closest('[data-tab]'); if(tb){ tab=tb.dataset.tab; body.querySelectorAll('[data-tab]').forEach(x=>x.setAttribute('aria-pressed',x===tb)); draw(); App.fadeIn&&App.fadeIn(document.getElementById('labBody')); return; }
     const tg=e.target.closest('[data-tg]'); if(tg){ const k=+tg.dataset.tg; targets = targets.includes(k) ? targets.filter(x=>x!==k) : [...targets, k]; drawTech(); return; }

@@ -405,3 +405,39 @@ ideas = {"generated": out["generated"], "lists": NL,
          "kits": {d: [x[0] for x in deck_cards(d) if x[1] >= .4] for d in lab_decks}}
 json.dump(ideas, open(os.path.join(os.path.dirname(OUT) or ".", "ideas.json"), "w"), ensure_ascii=False, separators=(",", ":"))
 print("ideas:", len(ideas["usage"]), "cards in use,", len(co), "Pokémon with partners")
+
+# ---------- anti-meta lab, card search: where a card is played and what comes with it ----------
+# cards.json, loaded only when the Laboratorio is asked about a single card: for every card in at least 0.3% of the lists,
+# the lab archetypes that play it ([deck id, share of that deck's lists, average copies]) and the cards
+# found most often next to it (any kind of card, not only Pokémon), ranked by how much more often than usual.
+deck_lists = {d: [list_cards(l["list"]) for l in lists[d]] for d in lab_decks}
+where = collections.defaultdict(list)
+for d in lab_decks:
+    ls = deck_lists[d]
+    if len(ls) < 10: continue
+    cnt, cop = collections.Counter(), collections.Counter()
+    for cs in ls:
+        for n, q in cs.items(): cnt[n] += 1; cop[n] += q
+    for n, k in cnt.items():
+        if k / len(ls) >= .05: where[n].append([d, round(k / len(ls), 2), round(cop[n] / k, 1)])
+card_lists = collections.defaultdict(list)
+for cs in parsed:
+    for n in cs: card_lists[n].append(cs)
+cards_out = {"generated": out["generated"], "lists": NL, "cards": {}}
+for n, k in use.items():
+    if k / NL < .003: continue
+    ls = card_lists[n]
+    cnt = collections.Counter()
+    for cs in ls:
+        for m in cs:
+            if m != n: cnt[m] += 1
+    rows = []
+    for m, j in cnt.items():
+        rate = j / len(ls); base_rate = use[m] / NL
+        if rate >= .3 and base_rate < .9: rows.append((rate * min(3, rate / max(base_rate, .01)), m, round(rate, 2)))
+    copies = [cs[n] for cs in ls]
+    cards_out["cards"][n] = {"u": round(k / NL, 4), "c": round(sum(copies) / len(copies), 1),
+                             "w": sorted(where.get(n, []), key=lambda r: -r[1] * players_by_deck[r[0]])[:12],
+                             "co": [[m, r] for _, m, r in sorted(rows, reverse=True)[:12]]}
+json.dump(cards_out, open(os.path.join(os.path.dirname(OUT) or ".", "cards_meta.json"), "w"), ensure_ascii=False, separators=(",", ":"))
+print("cards_meta:", len(cards_out["cards"]), "cards")
