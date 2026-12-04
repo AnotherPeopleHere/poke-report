@@ -5,8 +5,8 @@
 (function(){
 "use strict";
 const ITEMS = [   // clockwise from the bottom-left; Home fills the bottom
-  ['deck','i-deck','Mazzi'], ['meta','i-chart','Meta'], ['consigli','i-star','Consigli'], ['news','i-news','Notizie'],
-  ['tornei','i-trophy','Tornei'], ['gruppo','i-group','Gruppo'], ['metafy','i-coach','Metafy']];
+  ['deck','i-deck','Mazzi'], ['meta','i-chart','Meta'], ['tornei','i-trophy','Tornei'], ['gruppo','i-group','Gruppo']];
+// Consigli is inside Meta (its sub-menu); Notizie and Metafy are reached from the Home (widgets and quick links)
 const HOME = ['home','i-home','Home'];
 const GAP = 90;                                  // degrees of the bottom slice (Home)
 const R = 1, RI = .46;                            // outer and inner radius (fractions of the wheel radius)
@@ -63,7 +63,7 @@ function hide(){ if(!open) return; open=false; pend=null; lock(false); ov.classL
 function light(i){ if(i===hot) return; hot=i; ov.querySelectorAll('.wh-s').forEach((g,k)=>g.classList.toggle('hot',k===i));
   ov.classList.toggle('picking', i>=0); sel.innerHTML = i>=0 ? `<svg class="i"><use href="#${slices[i].it[1]}"/></svg><b>${slices[i].it[2]}</b>` : '';
 }
-function mark(){ const p=pend||App.page; ov.querySelectorAll('.wh-s').forEach((g,k)=>g.classList.toggle('cur', slices[k].it[0]===p)); }
+function mark(){ const p=(pend||App.page)==='consigli'?'meta':(pend||App.page); ov.querySelectorAll('.wh-s').forEach((g,k)=>g.classList.toggle('cur', slices[k].it[0]===p)); }
 // while the wheel is open the page behind stays still: no scrolling, no taps (the overlay already takes the taps)
 let pend=null;   // section picked on the wheel whose sub-menu is showing: the page changes only when a sub-section is chosen
 function lock(on){ document.documentElement.classList.toggle('wheel-lock', on); }
@@ -96,8 +96,8 @@ ov.querySelectorAll('.wh-s').forEach((g,i)=>{ g.setAttribute('tabindex','0'); g.
 
 // on the group page the wheel also offers the group's sections
 const SUB = {gruppo:{h:'Sezioni del gruppo', fn:()=>App.groupTab, L:[['over','Panoramica'],['match','Matchup'],['players','Giocatori'],['tours','Tornei']]},
-  consigli:{h:'Consigli', fn:()=>App.consTab, L:[['you','Per te'],['form','In forma'],['exotic','Esotiche'],['all','Tutti']]},
-  meta:{h:'Meta report', fn:()=>App.metaTab, L:[['arch','Archetipi'],['reg','Regional'],['trend','Tendenze']]},
+  consigli:{h:'Consigli per te', fn:()=>App.consTab, L:[['you','Per te'],['form','In forma'],['exotic','Esotiche'],['all','Tutti'],['@meta','← Meta report']]},
+  meta:{h:'Meta report', fn:()=>App.metaTab, L:[['arch','Archetipi'],['reg','Regional'],['trend','Tendenze'],['@consigli','Consigli per te']]},
   tornei:{h:'I miei tornei', fn:()=>App.tornTab, L:[['over','Riepilogo'],['decks','Mazzi'],['match','Matchup'],['hist','Storico']]}};
 function drawSub(){ const pg=pend||App.page, box=document.getElementById('whSub'), S=SUB[pg], fn=S&&S.fn();
   if(!S || !fn){ setSub(''); return; } const cur=fn();
@@ -109,10 +109,10 @@ function setSub(html){ const box=document.getElementById('whSub'); clearTimeout(
   if(box.dataset.h===html) return; const had=!!box.dataset.h; box.dataset.h=html;
   if(!had || !open){ box.classList.remove('swap'); box.innerHTML=html; return; }
   box.classList.add('swap'); subT=setTimeout(()=>{ box.innerHTML=html; box.classList.remove('swap'); },150); }
-document.getElementById('whSub').addEventListener('click',e=>{ const b=e.target.closest('[data-gtab]'); if(!b) return; const pg=pend||App.page, go2=pg!==App.page;
+document.getElementById('whSub').addEventListener('click',e=>{ const b=e.target.closest('[data-gtab]'); if(!b) return; if(b.dataset.gtab[0]==='@'){ const to=b.dataset.gtab.slice(1); hide(); location.hash=to; window.scrollTo({top:0}); return; } const pg=pend||App.page, go2=pg!==App.page;
   SUB[pg].fn()(b.dataset.gtab); hide(); if(go2) location.hash=pg; else window.scrollTo({top:0,behavior:'smooth'}); });
 // closed button: the icon of the section you are on
-const ICON={home:'i-home',deck:'i-deck',meta:'i-chart',consigli:'i-star',news:'i-news',tornei:'i-trophy',gruppo:'i-group',metafy:'i-coach'};
+const ICON={home:'i-home',deck:'i-deck',meta:'i-chart',consigli:'i-chart',news:'i-news',tornei:'i-trophy',gruppo:'i-group',metafy:'i-coach'};
 const setIcon=()=>fab.querySelector('use').setAttribute('href','#'+(ICON[App.page]||'i-home'));
 setIcon();
 mascots();

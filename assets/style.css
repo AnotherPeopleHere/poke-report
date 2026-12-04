@@ -1959,3 +1959,7 @@ nav.tabs > .seg-ind{border-radius:8px}
 .sliding > button:not([aria-pressed="true"]):not([aria-selected="true"]){transition:color .22s ease}
 .fade-in{animation:pageIn .28s cubic-bezier(.2,.7,.2,1)}
 @media (prefers-reduced-motion:reduce){ .seg-ind{transition:none} .fade-in{animation:none} }
+
+/* Meta report | Consigli per te: one section, two views */
+.mc-sw{margin:-4px 0 2px} .mc-sw button{padding:6px 16px;font-size:13.5px}
+@media (max-width:760px){ .mc-sw{width:100%} .mc-sw button{flex:1} }

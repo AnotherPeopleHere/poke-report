@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Press+Start+2P&display=swap">
-<link rel="stylesheet" href="assets/style.css?v=2026-12-04.1">
+<link rel="stylesheet" href="assets/style.css?v=2026-12-04.2">
 </head>
 <body>
 <!-- opening animation: an original Pokédex-style device (drawn in CSS) that opens while the data loads, then zooms into its screen -->
@@ -94,11 +94,8 @@
     <a href="#home" data-p="home"><svg class="i"><use href="#i-home"/></svg><span class="lbl">Home</span></a>
     <a href="#deck" data-p="deck"><svg class="i"><use href="#i-deck"/></svg><span class="lbl">I miei mazzi</span></a>
     <a href="#meta" data-p="meta"><svg class="i"><use href="#i-chart"/></svg><span class="lbl">Meta</span></a>
-    <a href="#consigli" data-p="consigli"><svg class="i"><use href="#i-star"/></svg><span class="lbl">Consigli</span></a>
-    <a href="#news" data-p="news"><svg class="i"><use href="#i-news"/></svg><span class="lbl">Notizie</span></a>
     <a href="#tornei" data-p="tornei"><svg class="i"><use href="#i-trophy"/></svg><span class="lbl">Tornei</span></a>
     <a href="#gruppo" data-p="gruppo"><svg class="i"><use href="#i-group"/></svg><span class="lbl">Gruppo</span></a>
-    <a href="#metafy" data-p="metafy"><svg class="i"><use href="#i-coach"/></svg><span class="lbl">Metafy</span></a>
   </nav>
   <button class="sync" id="acct" type="button"><i></i><span>Accedi</span></button>
   <div class="group" role="radiogroup" aria-label="Tema" id="theme">
@@ -228,6 +225,7 @@
   <div class="pg-head">
     <div><h2>Meta report</h2><p>Formato Standard, dati di <a class="link" href="https://limitlesstcg.com/decks" target="_blank" rel="noopener">Limitless</a>: punti e quota per archetipo nei tornei maggiori (formato TEF–30C). Aggiornato al <b id="metaDate"></b>.</p></div>
   </div>
+  <nav class="seg mc-sw" aria-label="Meta e consigli"><button type="button" data-go="meta" aria-pressed="true">Meta report</button><button type="button" data-go="consigli" aria-pressed="false">Consigli per te</button></nav>
   <div id="metaPlain" data-msec="arch"></div>
   <div class="kpis" id="metaKpis" data-msec="arch"></div>
   <div class="cols-2">
@@ -247,6 +245,7 @@
     <div><h2>Consigli</h2><p>I mazzi in forma migliore, le pick esotiche e quelli adatti al tuo stile, calcolati sulle partite dei tornei online di <a class="link" href="https://play.limitlesstcg.com" target="_blank" rel="noopener">Limitless</a>: <span id="recoWindow"></span>.</p></div>
     <label class="switch" for="recoDrag" title="Mostra anche Dragapult e le sue varianti tra i mazzi consigliati"><input type="checkbox" id="recoDrag" role="switch"><span class="track" aria-hidden="true"></span><span class="sw-lbl">Includi Dragapult</span></label>
   </div>
+  <nav class="seg mc-sw" aria-label="Meta e consigli"><button type="button" data-go="meta" aria-pressed="false">Meta report</button><button type="button" data-go="consigli" aria-pressed="true">Consigli per te</button></nav>
   <div class="panel" data-csec="you"><h3>Il tuo stile di gioco <span class="meta">le risposte restano salvate nel tuo profilo</span></h3><div id="quiz" class="quiz"></div><div class="qz-nav m-only" id="qzNav"></div></div>
   <h3 class="sec-title" data-csec="you">Per il tuo stile</h3><div class="recos" id="recoYou" data-csec="you"></div>
   <h3 class="sec-title" data-csec="form">In forma adesso</h3><div class="recos" id="recoForm" data-csec="form"></div>
@@ -344,8 +343,9 @@ function dexOpen(){
   if(!b.classList.contains('dexboot')) return b.remove();
   try{ if(localStorage.getItem('pr.noIntro')==='true') return done(); }catch(_){}
   let full=true, seen=false, who='';
-  // full animation with the greeting at every opening
-  try{ seen=!!localStorage.getItem('pr.dexDay'); localStorage.setItem('pr.dexDay',new Date().toISOString().slice(0,10)); who=localStorage.getItem('pr.who')||''; }catch(_){}
+  // the animation with the greeting once a day (the first opening of the day); the other openings go straight to the site
+  try{ const today=new Date().toISOString().slice(0,10), last=localStorage.getItem('pr.dexDay'); seen=!!last; if(last===today) return done();
+    localStorage.setItem('pr.dexDay',today); who=localStorage.getItem('pr.who')||''; }catch(_){}
   if(matchMedia('(prefers-reduced-motion: reduce)').matches) return done();
   b.addEventListener('click',done,{once:true});
   if(!full) b.classList.add('quick');
@@ -365,7 +365,7 @@ function dexOpen(){
 /* Load the data files, expose them to the app as JSON script blocks, then start the app scripts in order. */
 (async function(){
   const files = {cardData:'cards.json', sampleData:'sample.json', metaData:'meta.json', tourData:'tourneys.json', newsData:'news.json', coachData:'coaches.json', recoData:'reco.json', snapData:'snap.json', namesData:'names.json', dexData:'pokedex.json'};
-  const BUILD='2026-12-04.1';               // bump on every change to assets/ so browsers load the new files
+  const BUILD='2026-12-04.2';               // bump on every change to assets/ so browsers load the new files
   const v = Math.floor(Date.now()/36e5);
   try{
     const texts = await Promise.all(Object.values(files).map(f=>fetch('data/'+f+'?v='+v).then(r=>{ if(!r.ok) throw new Error(f); return r.text(); })));

@@ -432,7 +432,7 @@ const W = {
     <li><b>Parole nuove?</b><span>Tocca le parole sottolineate, oppure apri il <button type="button" class="linkbtn" data-glossary>Glossario</button>.</span></li></ol>`},
   quick:{title:'Accesso rapido', desc:'Scorciatoie alle sezioni del sito', go:null, render:()=>`<div class="qlinks">
     <a href="#deck"><svg class="i"><use href="#i-deck"/></svg>I miei mazzi</a><a href="#tornei"><svg class="i"><use href="#i-trophy"/></svg>Registra un torneo</a>
-    <a href="#meta"><svg class="i"><use href="#i-chart"/></svg>Meta report</a><a href="#news"><svg class="i"><use href="#i-news"/></svg>Notizie</a></div>`},
+    <a href="#news"><svg class="i"><use href="#i-news"/></svg>Notizie</a><a href="#metafy"><svg class="i"><use href="#i-coach"/></svg>Metafy</a></div>`},
   deck:{title:'Mazzo in lavorazione', desc:'Il mazzo aperto nel deck builder e la sua legalità', go:'#deck', render:()=>{
     const d=DL.getDeck(), v=DL.validate(), cs=d.cards.map(k=>DL.BY_KEY.get(k)), p=cs.filter(c=>c.sup==='P').length, t=cs.filter(c=>c.sup==='T').length;
     const stars=[...new Set(cs.filter(c=>c.sup==='P'&&(c.sub.includes('ex')||c.sub.includes('Stage 2'))).map(c=>c.name))].slice(0,3);

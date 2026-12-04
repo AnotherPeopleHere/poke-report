@@ -204,7 +204,9 @@ function route(){
   if(!PAGES.includes(p)) p='home';
   App.page = p;
   document.querySelectorAll('.page').forEach(s=>s.classList.toggle('on', s.dataset.page===p));
-  document.querySelectorAll('#sitenav a, #bnav a, #bmore a').forEach(a=>{ if(a.dataset.p===p) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current'); });
+  // Consigli is part of Meta (the switch at the top of both pages): the menu marks Meta
+  const navP = p==='consigli' ? 'meta' : p;
+  document.querySelectorAll('#sitenav a, #bnav a, #bmore a').forEach(a=>{ if(a.dataset.p===navP) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current'); });
   // the 5th item shows the current "more" page (its icon and name); on the group page it also opens its sections
   const MORE={gruppo:['i-group','Gruppo'],news:['i-news','Notizie'],consigli:['i-star','Consigli'],metafy:['i-coach','Metafy']};
   const more=document.getElementById('bnMore'); if(more){ const m=MORE[p]; more.classList.toggle('on', !!m); more.classList.toggle('has-sub', p==='gruppo');
@@ -217,6 +219,7 @@ function route(){
   window.scrollTo({top:0});
 }
 window.addEventListener('hashchange', route);
+document.addEventListener('click',e=>{ const b=e.target.closest('.mc-sw [data-go]'); if(b && location.hash!=='#'+b.dataset.go) location.hash=b.dataset.go; });
 // "Annulla" / "Chiudi" always close a dialog, even when a required field is still empty
 document.addEventListener('click', e=>{
   const b = e.target.closest('dialog button[value="close"]');
