@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Press+Start+2P&display=swap">
-<link rel="stylesheet" href="assets/style.css?v=2026-12-02.25">
+<link rel="stylesheet" href="assets/style.css?v=2026-12-04.1">
 </head>
 <body>
 <!-- opening animation: an original Pokédex-style device (drawn in CSS) that opens while the data loads, then zooms into its screen -->
@@ -365,16 +365,21 @@ function dexOpen(){
 /* Load the data files, expose them to the app as JSON script blocks, then start the app scripts in order. */
 (async function(){
   const files = {cardData:'cards.json', sampleData:'sample.json', metaData:'meta.json', tourData:'tourneys.json', newsData:'news.json', coachData:'coaches.json', recoData:'reco.json', snapData:'snap.json', namesData:'names.json', dexData:'pokedex.json'};
-  const BUILD='2026-12-02.25';               // bump on every change to assets/ so browsers load the new files
+  const BUILD='2026-12-04.1';               // bump on every change to assets/ so browsers load the new files
   const v = Math.floor(Date.now()/36e5);
   try{
     const texts = await Promise.all(Object.values(files).map(f=>fetch('data/'+f+'?v='+v).then(r=>{ if(!r.ok) throw new Error(f); return r.text(); })));
     Object.keys(files).forEach((id,i)=>{ const s=document.createElement('script'); s.type='application/json'; s.id=id; s.textContent=texts[i]; document.body.appendChild(s); });
-    for(const src of ['assets/core.js','assets/seg.js','assets/glossary.js','assets/deck.js','assets/consigli.js','assets/pages.js','assets/gruppo.js','assets/tcglive.js','assets/scan.js','assets/tour.js','assets/welcome.js','assets/tlive.js','assets/push.js','assets/share.js','assets/lab.js','assets/wheel.js']){
-      await new Promise((res,rej)=>{ const s=document.createElement('script'); s.src=src+'?v='+BUILD; s.onload=res; s.onerror=()=>rej(new Error(src)); document.body.appendChild(s); });
-    }
+    // all the scripts are downloaded together and run in this order (async = false)
+    await Promise.all(['assets/core.js','assets/seg.js','assets/glossary.js','assets/deck.js','assets/consigli.js','assets/pages.js','assets/gruppo.js','assets/tcglive.js','assets/scan.js','assets/tour.js','assets/welcome.js','assets/tlive.js','assets/push.js','assets/share.js','assets/lab.js','assets/wheel.js'].map(src=>
+      new Promise((res,rej)=>{ const s=document.createElement('script'); s.src=src+'?v='+BUILD; s.async=false; s.onload=res; s.onerror=()=>rej(new Error(src)); document.body.appendChild(s); })));
     App.route(); App.boot();
     dexOpen();
+    // keep the site on the phone (offline and instant opening): see sw.js
+    if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{
+      // first visit: what was loaded before the service worker took over is asked again through it, so it is kept too
+      setTimeout(()=>{ if(!navigator.serviceWorker.controller) return; performance.getEntriesByType('resource').map(r=>r.name)
+        .filter(u=>u.startsWith(location.origin) && /\/(assets|data)\//.test(u)).forEach(u=>fetch(u).catch(()=>{})); }, 1500); }).catch(()=>{});
     // the browser may keep an old index.html for a few minutes: if a newer build is online, reload once
     fetch(location.pathname+'?b='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{
       const m=t.match(/const BUILD='([^']+)'/); if(!m || m[1]===BUILD) return;

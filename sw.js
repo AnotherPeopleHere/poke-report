@@ -1,8 +1,53 @@
-/* Service worker: only for the notification of the live tournament. It does not cache anything.
-   The notification shows the tournament, the record, the last round and the round timer, with a play/pause button
-   that works even with the app closed (the new timer is kept in the notification and the app reads it when it opens). */
-self.addEventListener('install', () => self.skipWaiting());
-self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
+/* Service worker.
+   1. Offline and instant: the site opens from what it kept on the phone.
+      - the page (index.html): from the network when it answers within 3 seconds, otherwise the copy kept here;
+      - code, styles, icons and sprites (versioned addresses): kept the first time, then read from here;
+      - data (data/*.json): read from here at once and refreshed in the background (if the copy is older than 12 hours,
+        the network is tried first for 3 seconds);
+      - card pictures and other images: kept once seen (up to 800);
+      - Supabase (account, tournaments, group) and anything not GET: always the network, never kept.
+   2. Notifications of the live tournament (round, record, timer with play/pause) and those sent by the server. */
+const V='pr-v1', SHELL=V+'-shell', DATA=V+'-data', IMG=V+'-img';
+self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(SHELL).then(c=>c.addAll(['./','index.html']).catch(()=>{}))); });
+self.addEventListener('activate', e => e.waitUntil((async()=>{ for(const k of await caches.keys()) if(!k.startsWith(V)) await caches.delete(k); await self.clients.claim(); })()));
+
+const timeout = (p, ms) => Promise.race([p, new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')), ms))]);
+async function stamp(res){ const b=await res.clone().blob(), h=new Headers(res.headers); h.set('x-kept-at', String(Date.now())); return new Response(b,{status:res.status, statusText:res.statusText, headers:h}); }
+async function trim(name, max){ const c=await caches.open(name), k=await c.keys(); for(let i=0;i<k.length-max;i++) await c.delete(k[i]); }
+async function page(req){
+  const c=await caches.open(SHELL);
+  try{ const r=await timeout(fetch(req), 3000); if(r.ok) c.put('index.html', r.clone()); return r; }
+  catch(e){ return (await c.match('index.html')) || (await c.match('./')) || Response.error(); }
+}
+async function shell(req){
+  const c=await caches.open(SHELL), hit=await c.match(req); if(hit) return hit;
+  const r=await fetch(req); if(r.ok) c.put(req, r.clone()); return r;
+}
+async function data(req){
+  const c=await caches.open(DATA), key=new URL(req.url); key.search=''; const k=key.href;
+  const hit=await c.match(k), age=hit ? Date.now()-(+hit.headers.get('x-kept-at')||0) : Infinity;
+  const net=fetch(req).then(async r=>{ if(r.ok) await c.put(k, await stamp(r)); return r; });
+  if(hit && age<12*3600e3){ net.catch(()=>{}); return hit; }                       // fresh enough: at once, refreshed behind
+  try{ return (await timeout(net.then(r=>r.clone()), 3000)); } catch(e){ if(hit) return hit; return net; }
+}
+async function image(req){
+  const c=await caches.open(IMG), hit=await c.match(req.url); if(hit) return hit;
+  try{ const r=await fetch(req.url,{mode:'cors', credentials:'omit'}); if(r.ok){ c.put(req.url, r.clone()); if(Math.random()<.05) trim(IMG, 800); } return r; }
+  catch(e){ return fetch(req); }                                                    // no CORS: shown, not kept
+}
+self.addEventListener('fetch', e => {
+  const req=e.request; if(req.method!=='GET' || req.cache==='reload' || req.cache==='no-store') return;
+  const u=new URL(req.url);
+  if(/supabase\.co$/.test(u.hostname) || u.pathname.endsWith('/sw.js')) return;
+  if(req.mode==='navigate') return e.respondWith(page(req));
+  if(u.origin===location.origin){
+    if(u.pathname.includes('/data/') && u.pathname.endsWith('.json')) return e.respondWith(data(req));
+    if(u.pathname.includes('/assets/') || u.pathname.endsWith('.webmanifest')) return e.respondWith(shell(req));
+    return;
+  }
+  if(/fonts\.(googleapis|gstatic)\.com$/.test(u.hostname)) return e.respondWith(shell(req));
+  if(req.destination==='image') return e.respondWith(image(req));
+});
 
 const fmt = ms => { const s=Math.ceil(Math.max(0,ms)/1000), m=Math.floor(s/60); return `${String(m).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`; };
 const hhmm = ts => { const d=new Date(ts); return `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`; };
