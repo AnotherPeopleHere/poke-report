@@ -439,8 +439,12 @@ function cardLift(name){
 }
 function cardPicker(){
   const L=Object.entries(CM.cards).sort((a,b)=>b[1].u-a[1].u);
-  return `<div class="id-pick lab-cpick"><input id="cardIn" list="cardList" placeholder="Cerca una carta (nome in inglese o italiano)…" autocomplete="off" enterkeyhint="search"><datalist id="cardList">${L.map(([n])=>`<option value="${esc(n)}">`).join('')}</datalist></div>`;
+  return `<div class="sbox lab-cpick"><svg class="i"><use href="#i-search"/></svg><input id="cardIn" type="search" list="cardList" aria-label="Cerca una carta" placeholder="Cerca una carta (anche in italiano)…" autocomplete="off" enterkeyhint="search"><datalist id="cardList">${L.map(([n])=>`<option value="${esc(n)}">`).join('')}</datalist></div>`;
 }
+// a card as a row, like the Tech and Idee lists: tap it to study that card
+const cRow = (n, sub, right) => { const c=DL.byName(n);
+  return `<div class="tc-r lab-crow" data-card="${esc(n)}" role="button" tabindex="0"><span class="tc-th">${c&&DL.thumb?DL.thumb(c):''}</span><div class="tc-b"><b>${esc(n)}</b><small class="src">${sub}</small></div>
+    <div class="tc-a">${right||''}<svg class="i lab-chev" aria-hidden="true"><use href="#i-down"/></svg></div></div>`; };
 function drawCard(){
   const box=$('#labBody'); if(!box) return;
   if(!CM || !TECH || !LAB){ box.innerHTML='<p class="src">Carico i dati delle carte…</p>';
@@ -448,11 +452,11 @@ function drawCard(){
   const pick=cardPicker();
   if(!cardQ){
     const top=Object.entries(CM.cards).filter(([n])=>{ const c=DL.byName(n); return c && !c.isBasicEnergy && c.sup!=='E'; }).sort((a,b)=>b[1].u-a[1].u);
-    const chips=L=>L.map(([n])=>{ const c=DL.byName(n); return `<button type="button" class="lab-cc" data-card="${esc(n)}">${c&&DL.thumb?DL.thumb(c):''}<span>${esc(n)}</span></button>`; }).join('');
-    const mons=top.filter(([n])=>(DL.byName(n)||{}).sup==='P').slice(0,8), tr=top.filter(([n])=>(DL.byName(n)||{}).sup==='T').slice(0,8);
-    box.innerHTML = `${pick}<p class="src" style="margin:0 0 12px">Scrivi il nome di una carta: ti dico in quali mazzi si gioca, se le liste che la giocano vincono di più e con quali carte va in coppia.</p>
-      <div class="lab-h"><h3>Pokémon più giocati</h3></div><div class="lab-ccs">${chips(mons)}</div>
-      <div class="lab-h"><h3>Allenatori più giocati</h3></div><div class="lab-ccs">${chips(tr)}</div>`;
+    const chips=L=>`<div class="tc-list">${L.map(([n,m])=>cRow(n, S()?`la gioca ${oneIn(m.u)}`:`in ${pct(m.u,1)} delle liste · ${String(m.c).replace('.',',')} copie in media`)).join('')}</div>`;
+    const mons=top.filter(([n])=>(DL.byName(n)||{}).sup==='P').slice(0,5), tr=top.filter(([n])=>(DL.byName(n)||{}).sup==='T').slice(0,5);
+    box.innerHTML = `${pick}
+      <div class="lab-h"><h3>Pokémon più giocati</h3></div>${chips(mons)}
+      <div class="lab-h"><h3>Allenatori più giocati</h3></div>${chips(tr)}`;
     return; }
   let c=DL.byName(cardQ);
   if(!c){ const q=cardQ.toLowerCase(), hit=Object.keys(CM.cards).sort((a,b)=>CM.cards[b].u-CM.cards[a].u).find(n=>n.toLowerCase().includes(q)); if(hit){ cardQ=hit; c=DL.byName(hit); } }
@@ -479,7 +483,7 @@ function drawCard(){
     ${hurts.length?`<p class="lab-cl">Va peggio contro</p><div class="lab-tgs">${hurts.map(o=>oChip(o,false)).join('')}</div>`:''}
     ${!helps.length&&!hurts.length?'<p class="src">Nessuna differenza chiara: chi la gioca vince quanto chi non la gioca, contro tutti i mazzi più giocati.</p>':''}`;
   const coBox = M.co.length ? `<div class="lab-h"><h3>Va spesso con</h3><span class="src">${simple?'le carte che chi la gioca mette quasi sempre accanto':'percentuale delle liste con questa carta che giocano anche l’altra'}</span></div>
-    <div class="lab-ccs">${M.co.map(([n,r])=>{ const k=DL.byName(n); return `<button type="button" class="lab-cc" data-card="${esc(n)}">${k&&DL.thumb?DL.thumb(k):''}<span>${esc(n)}</span>${simple?'':`<em class="num">${pct(r)}</em>`}</button>`; }).join('')}</div>` : '';
+    <div class="tc-list">${M.co.slice(0,8).map(([n,r])=>cRow(n, simple?(r>=.85?'quasi sempre insieme':r>=.5?'spesso insieme':'a volte insieme'):`insieme nel ${pct(r)} delle liste`, simple?'':`<b class="num">${pct(r)}</b>`)).join('')}</div>` : '';
   box.innerHTML = `${pick}${head}${plain}${stats}
     <div class="lab-h"><h3>In quali mazzi si gioca</h3><span class="src">tocca un mazzo per studiarlo</span></div>${wRows}
     ${liftBox}${coBox}
@@ -510,7 +514,7 @@ function mount(){
   const body=host;
   body.oninput=e=>{ if(!e.target.classList.contains('adrop-q')) return; const q=e.target.value.trim().toLowerCase(), m=e.target.closest('.adrop-menu'); let n=0;
     m.querySelectorAll('li').forEach(li=>{ const ok=!q||li.dataset.q.includes(q); li.hidden=!ok; if(ok) n++; }); m.querySelector('.adrop-none').hidden=!!n; };
-  body.onkeydown=e=>{ if(e.target.id==='cardIn' && e.key==='Enter'){ e.preventDefault(); const v=e.target.value.trim(); if(v){ cardQ=v; drawCard(); } return; } if(e.target.classList.contains('adrop-q') && e.key==='Enter'){ const li=e.target.closest('.adrop-menu').querySelector('li:not([hidden])'); if(li){ e.preventDefault(); li.click(); } } };
+  body.onkeydown=e=>{ if(e.key==='Enter' && e.target.classList.contains('lab-crow')){ e.target.click(); return; } if(e.target.id==='cardIn' && e.key==='Enter'){ e.preventDefault(); const v=e.target.value.trim(); if(v){ cardQ=v; drawCard(); } return; } if(e.target.classList.contains('adrop-q') && e.key==='Enter'){ const li=e.target.closest('.adrop-menu').querySelector('li:not([hidden])'); if(li){ e.preventDefault(); li.click(); } } };
   body.onchange=e=>{ if(e.target.id==='labAs'){ asId=e.target.value; targets=null; draw(); } if(e.target.id==='cardIn'){ const v=e.target.value.trim(); if(v){ cardQ=v; drawCard(); } return; } if(e.target.id==='synIn'){ const c=DL.byName(e.target.value); if(c && c.sup==='P'){ synMon=c.name; drawIdeas(); } } };
   body.onclick=e=>{ const sr=e.target.closest('[data-src]'); if(sr){ SRC=sr.dataset.src; mount(); return; }
     const cd=e.target.closest('[data-card]'); if(cd && !e.target.closest('.lab-chead .tc-th')){ cardQ=cd.dataset.card; drawCard(); if(cardQ) document.getElementById('labSrcBox').scrollIntoView({block:'start',behavior:'smooth'}); else setTimeout(()=>{ const i=document.getElementById('cardIn'); if(i) i.focus(); },0); return; }

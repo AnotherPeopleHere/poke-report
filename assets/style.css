@@ -1973,19 +1973,16 @@ nav.tabs > .seg-ind{border-radius:8px}
 .lab-page .lab-tabs{margin:0}
 .lab-arch [data-addc]{display:none!important}   /* adding cards needs your deck */
 @media (max-width:760px){ .lab-page .pg-head p{display:none} .lab-src .seg{width:100%} .lab-src .seg button{flex:1} .lab-page #labBody{padding:12px} }
-/* Laboratorio: una carta */
+/* Laboratorio: una carta (same rows and boxes as Tech and Idee) */
 .lab-tabs[hidden]{display:none!important}
-.lab-cpick input{font-size:15px}
-.lab-ccs{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin:4px 0 16px}
-.lab-cc{display:flex;flex-direction:column;align-items:center;gap:5px;padding:8px 6px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--fg);font:600 11.5px/1.25 var(--body);cursor:pointer;text-align:center;transition:border-color .15s,transform .15s}
-.lab-cc:hover{border-color:var(--accent)} .lab-cc:active{transform:scale(.97)}
-.lab-cc img,.lab-cc .mini{width:64px;height:auto;border-radius:4px;display:block;pointer-events:none}
-.lab-cc span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.lab-cc em{font-style:normal;font-size:11px;color:var(--muted)}
-.lab-chead{align-items:center} .lab-chead .tc-th{width:64px;flex:none} .lab-chead .tc-th img{width:64px} .lab-chead > div{flex:1;min-width:0} .lab-chead .btn{margin-left:auto}
+.lab-cpick{margin-bottom:12px} .lab-cpick input{padding-top:10px;padding-bottom:10px}
+.lab-crow{cursor:pointer;border-radius:8px;transition:background .15s} .lab-crow:hover{background:var(--sunk)}
+.lab-crow .tc-a{flex-direction:row;align-items:center;flex-wrap:nowrap} .lab-crow .tc-a > b{font-size:15px}
+.lab-chev{transform:rotate(-90deg);color:var(--muted);width:16px;height:16px}
+.lab-chead{align-items:center} .lab-chead .tc-th{width:52px;flex:none} .lab-chead > div{flex:1;min-width:0}
 .lab-cstat{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 6px}
 .lab-cstat span{flex:1 1 110px;background:var(--sunk);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}
-.lab-cstat b{font:800 17px var(--head,inherit)} .lab-cstat small{color:var(--muted);font-size:12px}
+.lab-cstat b{font:800 16px var(--display)} .lab-cstat small{color:var(--muted);font-size:12px}
 .lab-cw{width:100%;background:none;border:0;border-bottom:1px solid var(--sunk);color:inherit;font:inherit;text-align:left;cursor:pointer;border-radius:8px}
 .lab-cw:hover{background:var(--sunk)}
 .lr-inc::after{display:none} .lr-inc i.up{left:0;background:var(--accent)}
@@ -1993,6 +1990,6 @@ nav.tabs > .seg-ind{border-radius:8px}
 .lab-ochip{cursor:default;padding-right:12px} .lab-ochip em{font-style:normal;font-weight:800;margin-left:4px}
 .lab-ochip.up{border-color:color-mix(in srgb,var(--ok) 45%,var(--line))} .lab-ochip.up em{color:var(--ok)}
 .lab-ochip.dn{border-color:color-mix(in srgb,var(--bad) 45%,var(--line))} .lab-ochip.dn em{color:var(--bad)}
-@media (max-width:760px){ .lab-ccs{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px} .lab-cc{padding:6px 4px;font-size:10.5px} .lab-cc img,.lab-cc .mini{width:100%;max-width:60px} .lab-src .seg button{padding-left:4px;padding-right:4px} }
+@media (max-width:760px){ .lab-crow{grid-template-columns:44px minmax(0,1fr) auto} .lab-crow .tc-a{grid-column:auto} .lab-src .seg button{padding-left:4px;padding-right:4px} }
 .lab-cw.lab-r{grid-template-columns:50px minmax(0,1fr) 110px 52px 100px} .lab-cw .lr-t{font-size:11px;padding:2px 6px}
 @media (max-width:760px){ .lab-cw.lab-r{grid-template-columns:44px minmax(0,1fr) 84px} .lab-cw .lr-t{font-size:10px;padding:1px 4px} }
