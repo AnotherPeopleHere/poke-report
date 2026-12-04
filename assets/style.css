@@ -1947,7 +1947,7 @@ html[data-lang="simple"] .tc-per span{font-family:var(--body);font-weight:600}
 .tbtn[aria-pressed="true"]{border-color:var(--accent)}
 .tbtn:has(.tico)[aria-pressed="true"]{box-shadow:0 0 0 2px var(--panel),0 0 0 4px var(--accent)}
 /* multiple choice (opponents, targets, sprites, folders to move to): outlined, soft fill — already like this, kept */
-.seg button{transition:background .15s,color .15s}
+.seg button{transition:none}   /* no colour fade: the sliding box does the movement, and a fade would flash grey when it ends */
 @media (max-width:760px){ nav.tabs #deckTools .tb.primary{background:none;color:var(--fg);box-shadow:none} }
 
 /* sliding selection (assets/seg.js) */
@@ -1955,8 +1955,10 @@ html[data-lang="simple"] .tc-per span{font-family:var(--body);font-weight:600}
 .seg-ind{position:absolute;left:0;z-index:0;border-radius:6px;background:var(--accent);box-shadow:0 2px 8px rgba(0,0,0,.18);pointer-events:none;transition:transform .42s cubic-bezier(.65,0,.25,1),width .42s cubic-bezier(.65,0,.25,1)}   /* the same movement as the site menu and the group's sections */
 nav.tabs > .seg-ind{border-radius:8px}
 .seg > button,nav.tabs > button{position:relative;z-index:1}
-.sliding > button[aria-pressed="true"],.sliding > button[aria-selected="true"]{background:transparent!important;box-shadow:none!important;transition:color .22s ease .2s}
-.sliding > button:not([aria-pressed="true"]):not([aria-selected="true"]){transition:color .22s ease}
+.sliding > button[aria-pressed="true"],.sliding > button[aria-selected="true"]{background:transparent!important;box-shadow:none!important;color:var(--muted)!important;transition:none!important}
+.sliding > button{transition:none!important}
+.seg-ind{overflow:hidden;z-index:2}
+.seg-lab{position:absolute;left:0;pointer-events:none;transition:transform .42s cubic-bezier(.65,0,.25,1)}
 .fade-in{animation:pageIn .28s cubic-bezier(.2,.7,.2,1)}
 @media (prefers-reduced-motion:reduce){ .seg-ind{transition:none} .fade-in{animation:none} }
 
