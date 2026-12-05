@@ -53,11 +53,18 @@ expanded = []
 for k, prints in groups.items():
     prints.sort(key=lambda c: (c.get('regulationMark') in LEGAL_MARKS, sets[c['_set']]['releaseDate']), reverse=True)
     expanded.extend(split_arts(prints))
+# fixes to the source data: a Trainer marked as Pokémon Tool whose text never attaches it is an Item
+# (e.g. Adventure Lantern, Delta Reign, arrived as “Pokémon Tool”: it searches the deck and is discarded like any Item)
+def subtypes(c):
+    st = list(c.get('subtypes', []))
+    if c['supertype'] == 'Trainer' and 'Pokémon Tool' in st and not any('attach' in r.lower() for r in c.get('rules', [])):
+        st = ['Item' if x == 'Pokémon Tool' else x for x in st]
+    return st
 out = []
 for prints in expanded:
     c = prints[0]
     out.append({
-        'n': c['name'], 's': c['supertype'][0], 'st': c.get('subtypes', []), 'hp': int(c['hp']) if str(c.get('hp', '')).isdigit() else 0,
+        'n': c['name'], 's': c['supertype'][0], 'st': subtypes(c), 'hp': int(c['hp']) if str(c.get('hp', '')).isdigit() else 0,
         't': c.get('types', []), 'ef': c.get('evolvesFrom', ''),
         'ab': [[a['name'], a.get('text', ''), a.get('type', 'Ability')] for a in c.get('abilities', [])],
         'at': [[a['name'], a.get('cost', []), a.get('damage', ''), a.get('text', '')] for a in c.get('attacks', [])],
