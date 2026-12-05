@@ -441,3 +441,36 @@ for n, k in use.items():
                              "co": [[m, r] for _, m, r in sorted(rows, reverse=True)[:12]]}
 json.dump(cards_out, open(os.path.join(os.path.dirname(OUT) or ".", "cards_meta.json"), "w"), ensure_ascii=False, separators=(",", ":"))
 print("cards_meta:", len(cards_out["cards"]), "cards")
+
+# ---------- simulator: one real, typical list per archetype ----------
+# arch_lists.json, read by the simulator (poke-sim) to play against "the list everyone plays": for every archetype of the lab,
+# among its recent lists with a non-negative record, the one closest to the average list (copies of each card), so it is
+# a real 60-card list (playable as it is) and also the most representative one. Written in the Pokémon TCG Live format.
+def ptcgl(L):
+    out = []
+    for sec, title in (("pokemon", "Pokémon"), ("trainer", "Trainer"), ("energy", "Energy")):
+        rows = L.get(sec, [])
+        if not rows: continue
+        out.append(f"{title}: {sum(x['count'] for x in rows)}")
+        out += [f"{x['count']} {x['name']} {x.get('set', '')} {x.get('number', '')}".strip() for x in rows]
+        out.append("")
+    return "\n".join(out).strip()
+arch = []
+for d in lab_decks:
+    L = [l for l in lists[d] if sum(x["count"] for sec in ("pokemon", "trainer", "energy") for x in l["list"].get(sec, [])) == 60]
+    if len(L) < 3: continue
+    avg = collections.Counter()
+    for l in L:
+        for n, q in list_cards(l["list"]).items(): avg[n] += q / len(L)
+    good = [l for l in L if l["w"] >= l["l"] and l["age"] <= 14] or L
+    def dist(l):
+        cs = list_cards(l["list"])
+        return sum(abs(cs.get(n, 0) - avg[n]) for n in set(cs) | set(avg))
+    best = min(good, key=lambda l: (round(dist(l), 1), -(l["w"] - l["l"]), l["placing"] or 999))
+    arch.append({"id": d, "name": deck_name[d], "icons": deck_icons.get(d, []), "players": players_by_deck[d],
+                 "share": round(players_by_deck[d] / max(1, total_players), 4), "lists": len(L),
+                 "from": {"player": best["player"], "tournament": best["tournament"], "date": best["date"], "placing": best["placing"],
+                          "record": f'{best["w"]}-{best["l"]}-{best["t"]}'},
+                 "list": ptcgl(best["list"])})
+json.dump({"generated": out["generated"], "decks": arch}, open(os.path.join(os.path.dirname(OUT) or ".", "arch_lists.json"), "w"), ensure_ascii=False, separators=(",", ":"))
+print("arch_lists:", len(arch), "archetypes")
