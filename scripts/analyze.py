@@ -466,7 +466,10 @@ for d in lab_decks:
     def dist(l):
         cs = list_cards(l["list"])
         return sum(abs(cs.get(n, 0) - avg[n]) for n in set(cs) | set(avg))
-    best = min(good, key=lambda l: (round(dist(l), 1), -(l["w"] - l["l"]), l["placing"] or 999))
+    # among the lists closest to the average (within 15%), the one with the best result
+    dmin = min(dist(l) for l in good)
+    near = [l for l in good if dist(l) <= dmin * 1.15 + 1]
+    best = max(near, key=lambda l: (l["w"] - l["l"], -(l["placing"] or 999), l["players"]))
     arch.append({"id": d, "name": deck_name[d], "icons": deck_icons.get(d, []), "players": players_by_deck[d],
                  "share": round(players_by_deck[d] / max(1, total_players), 4), "lists": len(L),
                  "from": {"player": best["player"], "tournament": best["tournament"], "date": best["date"], "placing": best["placing"],
