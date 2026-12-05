@@ -2005,3 +2005,7 @@ nav.tabs > .seg-ind{border-radius:8px}
 .cc-k{font:800 11px var(--body);color:#fff}
 .cc-k.k-A{background:#d9822b} .cc-k.k-S{background:#3b82c4} .cc-k.k-St{background:#2f9e6b} .cc-k.k-O{background:#8b5cc4} .cc-k.k-P{background:var(--line)}
 .cc-k.k-E{background:var(--sunk)} .cc-k.k-E .i{width:20px;height:20px}
+/* card thumbnails in the Laboratorio: tap to see the card full screen (the same viewer as the deck builder) */
+.tc-th:has([data-zoom]){position:relative;cursor:zoom-in}
+.tc-th:has(img[data-zoom])::after{content:'';position:absolute;right:-4px;bottom:-4px;width:18px;height:18px;border-radius:50%;background:var(--panel) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23999' stroke-width='2.6' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6'/%3E%3Cpath d='m20 20-5-5M10.5 8v5M8 10.5h5'/%3E%3C/svg%3E") center/12px no-repeat;border:1px solid var(--line);pointer-events:none}
+.tc-th [data-zoom]{transition:transform .15s} .tc-th:active [data-zoom]{transform:scale(.95)}

@@ -874,7 +874,7 @@ document.addEventListener('contextmenu',e=>{
   if(!c) return; e.preventDefault(); zoomCard(c);
 });
 $('#detail').addEventListener('click',e=>{ if(e.target.closest('.big .card')) zoomCard(selected); });
-window.DeckLab = { NAMES, sprite:c=>spriteImg(c), zoomCard, byPrint:k=>PRINT_IDX.get(String(k).toUpperCase()), thumb:c=>scan(c,false,'sc-scan')||`<span class="mini ty-${c.color}"></span>`, health:k=>health(k), addCard:(c,n)=>{ for(let i=0;i<(n||1);i++) addCard(c.key); }, copies:c=>count(c), archOf, archSprites, iconSprite:ic=>{ const c=iconCard(ic); return c?spriteImg(c):''; }, cardFace, getDeck:()=>deck, validate, BY_KEY, CARDS, kindGrid, imagePanel, artOf, parse:t=>parseList(t), byName:byAnyName,
+window.DeckLab = { NAMES, sprite:c=>spriteImg(c), zoomCard, byPrint:k=>PRINT_IDX.get(String(k).toUpperCase()), thumb:c=>(scan(c,false,'sc-scan')||`<span class="mini ty-${c.color}"></span>`).replace(/^<(img|span) /,`<$1 data-zoom="${esc(c.key)}" `), health:k=>health(k), addCard:(c,n)=>{ for(let i=0;i<(n||1);i++) addCard(c.key); }, copies:c=>count(c), archOf, archSprites, iconSprite:ic=>{ const c=iconCard(ic); return c?spriteImg(c):''; }, cardFace, getDeck:()=>deck, validate, BY_KEY, CARDS, kindGrid, imagePanel, artOf, parse:t=>parseList(t), byName:byAnyName,
   openDeck:x=>{ if(x){ openDeck(x,'edit'); pendingView='edit'; } },
   importList:(text,name)=>{ const {out,unknown}=parseList(text); if(!out.length){ toast('Non sono riuscito a leggere la lista'); return; }
     openDeck({id:App.uid(), name, cards:out}, 'edit', true); pendingView='edit';

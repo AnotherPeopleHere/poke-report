@@ -520,7 +520,8 @@ function mount(){
     m.querySelectorAll('li').forEach(li=>{ const ok=!q||li.dataset.q.includes(q); li.hidden=!ok; if(ok) n++; }); m.querySelector('.adrop-none').hidden=!!n; };
   body.onkeydown=e=>{ if(e.target.id==='cardIn' && e.key==='Enter'){ e.preventDefault(); const v=e.target.value.trim(); if(v){ cardQ=v; drawCard(); } return; } if(e.target.classList.contains('adrop-q') && e.key==='Enter'){ const li=e.target.closest('.adrop-menu').querySelector('li:not([hidden])'); if(li){ e.preventDefault(); li.click(); } } };
   body.onchange=e=>{ if(e.target.id==='labAs'){ asId=e.target.value; targets=null; draw(); } if(e.target.id==='cardIn'){ const v=e.target.value.trim(); if(v){ cardQ=v; drawCard(); } return; } if(e.target.id==='synIn'){ const c=DL.byName(e.target.value); if(c && c.sup==='P'){ synMon=c.name; drawIdeas(); } } };
-  body.onclick=e=>{ const sr=e.target.closest('[data-src]'); if(sr){ SRC=sr.dataset.src; mount(); return; }
+  body.onclick=e=>{ const zm=e.target.closest('.tc-th [data-zoom]'); if(zm){ const c=(DL.BY_KEY||new Map()).get(zm.dataset.zoom); if(c && DL.zoomCard){ e.preventDefault(); e.stopPropagation(); DL.zoomCard(c); return; } }
+    const sr=e.target.closest('[data-src]'); if(sr){ SRC=sr.dataset.src; mount(); return; }
     const cd=e.target.closest('[data-card]'); if(cd && !e.target.closest('.lab-chead .tc-th')){ cardQ=cd.dataset.card; drawCard(); if(cardQ) document.getElementById('labSrcBox').scrollIntoView({block:'start',behavior:'smooth'}); else setTimeout(()=>{ const i=document.getElementById('cardIn'); if(i) i.focus(); },0); return; }
     const ga=e.target.closest('[data-goarch]'); if(ga){ SRC='arch'; asId=ga.dataset.goarch; tab='weak'; const keep=asId; mount(); asId=keep; return; }
     const s=e.target.closest('[data-s]'); if(s){ sortBy=s.dataset.s; draw(); return; }
