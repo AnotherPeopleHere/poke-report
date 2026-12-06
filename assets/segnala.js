@@ -64,7 +64,7 @@ const CSS=`
 #sgnDlg textarea{width:100%;box-sizing:border-box;min-height:120px;resize:vertical;border-radius:12px;border:1px solid var(--line);background:var(--sunk,transparent);color:var(--fg);padding:10px 12px;font:inherit}
 #sgnDlg textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
 #sgnDlg .sg-shot{display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:8px;background:var(--sunk,transparent)}
-#sgnDlg .sg-shot .sg-img{flex:none;width:72px;height:96px;border-radius:8px;background:var(--line) center/cover no-repeat;display:grid;place-items:center;color:var(--muted);font-size:11px;text-align:center}
+#sgnDlg .sg-shot .sg-img{flex:none;width:72px;height:96px;border-radius:8px;background:var(--line) center/contain no-repeat;display:grid;place-items:center;color:var(--muted);font-size:11px;text-align:center}
 #sgnDlg .sg-shot .sg-c{display:flex;flex-direction:column;gap:6px;min-width:0}
 #sgnDlg label.sg-chk{display:flex;gap:8px;align-items:flex-start;cursor:pointer}
 #sgnDlg label.sg-chk input{margin-top:3px;accent-color:var(--accent)}

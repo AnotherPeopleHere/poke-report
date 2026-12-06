@@ -2037,3 +2037,6 @@ nav.tabs > .seg-ind{border-radius:8px}
 .nv-foot{display:flex;justify-content:center;margin-top:12px}
 .nv-bug{text-align:center;margin:14px 0 2px}
 .nv-bug .linkish{border:0;background:none;padding:0;color:var(--accent);font:inherit;font-weight:700;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+.bug-btn{display:grid;place-items:center;padding:0}
+.bug-btn .i{width:17px;height:17px}
+@media (max-width:760px){ header.site .bug-btn{display:none} }

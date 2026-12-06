@@ -52,6 +52,12 @@ btn.type='button'; btn.id='newsBtn'; btn.className='tour-btn news-btn'; btn.titl
 btn.innerHTML='<svg class="i"><use href="#i-spark"/></svg>';
 const head=document.querySelector('header.site'), tb=document.getElementById('tourBtn');
 if(tb) head.insertBefore(btn, tb); else head.appendChild(btn);
+// “Segnala un problema” (assets/segnala.js) in the header on the computer; on the phone it is in the menu “Altro”
+const bug=document.createElement('button');
+bug.type='button'; bug.id='bugBtn'; bug.className='tour-btn bug-btn'; bug.title='Segnala un problema'; bug.setAttribute('aria-label','Segnala un problema');
+bug.innerHTML='<svg class="i"><use href="#i-bug"/></svg>';
+head.insertBefore(bug, btn);
+bug.addEventListener('click',()=>App.report && App.report());
 function mark(){ btn.classList.toggle('new', unseen().length>0); }
 mark();
 btn.addEventListener('click',()=>open(false));
