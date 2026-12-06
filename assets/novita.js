@@ -9,6 +9,12 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 
 // newest first
 const NEWS = [
+  { id:'2026-12-06-bot-livelli', date:'2026-12-06', big:true, title:'Il bot ha tre livelli',
+    text:'Nel simulatore scegli la difficoltà del bot: Base, Intermedio o Avanzato. Scegli anche il tuo allenatore, e ora le carte si muovono sul tavolo.',
+    items:[
+      'Il bot è il professore, il rivale o il campione della tua regione: la scegli nel profilo, accanto al Pokémon preferito.',
+      'Tocca lo sprite accanto al tuo mazzo per cambiare allenatore.',
+    ], go:{ href:'../poke-sim/', label:'Sfida il bot' } },
   { id:'2026-12-06-bot', date:'2026-12-06', big:true, title:'Gioca contro il bot',
     text:'Nel simulatore scegli “Contro il bot”: l’avversario gioca da solo, una mossa alla volta, senza vedere la tua mano. Puoi sempre tornare indietro e riprovare un’altra linea.',
     go:{ href:'../poke-sim/', label:'Sfida il bot' } },

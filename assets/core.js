@@ -411,6 +411,8 @@ function accountDialog(){
       <label class="full">Pokémon preferito <small class="src">(compare all'apertura, accanto ai titoli e nel menu a ruota)</small>
         <span class="pf-mon"><span id="pfMonPrev"></span><input id="pfMon" list="pfMonList" autocomplete="off" placeholder="Cerca un Pokémon (nome italiano o inglese)…" value="${esc((App.prefs().favMon||{}).n||'')}"><button type="button" class="btn small" id="pfMonX"${App.prefs().favMon?'':' hidden'}>Togli</button></span>
         <datalist id="pfMonList"></datalist></label>
+      <label class="full">Regione Pokémon <small class="src">(nel simulatore, chi è il bot: il professore, il rivale e il campione della regione)</small>
+        <select id="pfRegion">${[['kanto','Kanto · Prof. Oak, Blu, Rosso'],['johto','Johto · Prof. Elm, Silver, Lance'],['hoenn','Hoenn · Prof. Birch, Valentino, Rocco'],['sinnoh','Sinnoh · Prof. Rowan, Barry, Camilla'],['unova','Unima · Prof.ssa Aralia, N, Nardo'],['kalos','Kalos · Prof. Platan, Elisio, Diantha'],['alola','Alola · Prof. Kukui, Iridio, Samina'],['galar','Galar · Prof.ssa Magnolia, Hop, Dandel'],['paldea','Paldea · Prof.ssa Olim, Nemi, Alisma']].map(([k,l])=>`<option value="${k}"${(App.prefs().region||'kanto')===k?' selected':''}>${l}</option>`).join('')}</select></label>
       </div>
     </section>
     <section class="pf-sec"><h3>Gruppo</h3><div class="form">
@@ -433,6 +435,8 @@ function accountDialog(){
     if(!b.dataset.confirm){ b.dataset.confirm='1'; b.classList.add('danger'); b.querySelector('span').textContent='Confermi l’uscita?';
       setTimeout(()=>{ if(b.isConnected){ delete b.dataset.confirm; b.classList.remove('danger'); b.querySelector('span').textContent='Esci'; } },4000); return; }
     await sb.auth.signOut(); d.close(); });
+  // the region: saved with the other preferences, and right away on this device for the simulator (same site)
+  $('#pfRegion').addEventListener('change',e=>{ App.prefs().region=e.target.value; try{ localStorage.setItem('pr.region', e.target.value); }catch(_){} App.Store.savePrefs(); App.toast('Regione salvata: la vedi nel simulatore'); });
   const monPrev=()=>{ const m=App.prefs().favMon; $('#pfMonPrev').innerHTML = m && App.monImg ? App.monImg(m) : ''; $('#pfMonX').hidden=!m; };
   monPrev();
   let DEX=[]; if(App.monList) App.monList().then(L=>{ DEX=L; const o=[]; L.forEach(m=>{ o.push(`<option value="${esc(m.n)}">`); if(m.it!==m.n) o.push(`<option value="${esc(m.it)}">`); }); $('#pfMonList').innerHTML=o.join(''); }).catch(()=>{});
