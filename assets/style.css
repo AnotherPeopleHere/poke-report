@@ -2020,3 +2020,18 @@ nav.tabs > .seg-ind{border-radius:8px}
   .lab-r:has(.lab-train){grid-template-columns:44px minmax(0,1fr) 62px 34px}
   .lab-r .lab-train{grid-column:4;grid-row:1/3}
 }
+/* Novità del sito: the button next to the “?”, and the list */
+.news-btn{display:grid;place-items:center;padding:0;color:var(--accent)}
+.news-btn .i{width:17px;height:17px}
+@media (max-width:760px){ header.site .news-btn{margin-left:auto} header.site .news-btn + .tour-btn{margin-left:0} }
+.nv-list{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.nv-e{border:1px solid var(--line);background:var(--sunk);border-radius:14px;padding:12px 14px}
+.nv-e.fresh{border-color:color-mix(in srgb,var(--accent) 55%,var(--line));background:color-mix(in srgb,var(--accent) 7%,var(--sunk))}
+.nv-m{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)}
+.nv-new{background:var(--accent);color:var(--accent-fg);font-weight:700;font-size:11px;border-radius:999px;padding:1px 8px}
+.nv-e h3{font:800 16px var(--display);margin:4px 0 4px}
+.nv-e p{margin:0;color:var(--fg);line-height:1.45}
+.nv-e ul{margin:8px 0 0;padding-left:18px;color:var(--fg);line-height:1.45}
+.nv-e li+li{margin-top:3px}
+.nv-e .btn{margin-top:10px;text-decoration:none}
+.nv-foot{display:flex;justify-content:center;margin-top:12px}

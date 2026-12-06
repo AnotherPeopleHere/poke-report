@@ -1,0 +1,94 @@
+/* ===== Novità del sito: what changed on Poke Report, written by hand (only what is worth knowing, not every small fix).
+   A button in the header (with a dot while there is something you have not seen) opens the list; the first time the site
+   is opened after a big update (big:true) the new entries open by themselves. To add one: put it at the TOP of NEWS with a
+   new id, and bump BUILD in index.html. */
+(function(){
+"use strict";
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+// newest first
+const NEWS = [
+  { id:'2026-12-06-simulatore', date:'2026-12-06', big:true, title:'Il simulatore',
+    text:'Una partita vera, con le regole del gioco, in cui giochi entrambi i lati di un matchup: prova sequenze e combo, torna indietro quando vuoi e riprova un’altra linea.',
+    items:[
+      'Lo trovi nel menu (Simulatore) e nella ruota (Gioca).',
+      'Il pulsante “Allenati” nei tuoi mazzi e nel Laboratorio apre il simulatore con il mazzo e l’avversario già scelti.',
+      'Gli effetti di tutte le carte delle liste del meta sono automatici: scegli tu i bersagli, al resto pensa il simulatore.',
+      'Sul telefono si apre dentro l’app di Poke Report, oppure puoi installarlo come app a parte.',
+    ], go:{ href:'../poke-sim/', label:'Apri il simulatore' } },
+  { id:'2026-12-04-laboratorio', date:'2026-12-04', big:true, title:'Il Laboratorio del Prof. per tutti',
+    text:'Ora è una sezione del menu: studia qualsiasi archetipo del meta o il tuo mazzo, contro chi fatica, quali carte lo aiutano e come sorprendere il meta.',
+    items:[
+      'Ricerca per carta: in quali mazzi si gioca, se fa vincere di più e con cosa va in coppia.',
+      'Scambio premi contro i tuoi punti deboli, nei due sensi.',
+      'Linguaggio Semplice o Esperto, come preferisci.',
+    ], go:{ href:'#lab', label:'Apri il Laboratorio' } },
+  { id:'2026-12-04-offline', date:'2026-12-04', title:'Sito più veloce, anche senza rete',
+    text:'Il sito resta sul telefono: si apre all’istante e funziona anche offline, con i dati che si aggiornano da soli appena c’è connessione. Consigli ora è dentro Meta, Notizie e Metafy si aprono dalla Home.' },
+  { id:'2026-12-02-notifiche', date:'2026-12-02', title:'Notifiche anche con l’app chiusa',
+    text:'Ti avvisiamo quando un amico registra un round e quando finisce il timer del tuo round, anche se il sito è chiuso. Le attivi dal profilo, dove trovi anche “Prova le notifiche”.' },
+  { id:'2026-12-01-gruppo-live', date:'2026-12-01', title:'Segui gli amici in diretta',
+    text:'Nel Gruppo vedi i tornei degli amici mentre li giocano, round per round, con un avviso a ogni nuovo risultato.' },
+  { id:'2026-12-01-mazzi', date:'2026-12-01', title:'Mazzi: controllo e cartelle',
+    text:'Il deck builder controlla il mazzo oltre la legalità (Pokémon Base, Aiuti, ricerca, evoluzioni, energie) e dà consigli pratici. I mazzi si ordinano in cartelle e si cercano per nome o per carta, anche in italiano. Al primo accesso il sito chiede quanto giochi e si adatta a te.' },
+  { id:'2026-11-28-riepilogo', date:'2026-11-28', title:'Il riepilogo del torneo da condividere',
+    text:'A fine torneo (o dallo storico) crei un’immagine con record, mazzo, piazzamento e round. Nel torneo live c’è anche il pulsante Drop.' },
+  { id:'2026-11-27-live', date:'2026-11-27', title:'Torneo live',
+    text:'Timer del round personalizzabile, con vibrazione e notifica a tempo scaduto; le modifiche fatte senza rete restano sul telefono e partono da sole quando torna la connessione.' },
+];
+App.NEWS = NEWS;
+
+const KEY='pr.news.seen';
+const get = () => { try{ return localStorage.getItem(KEY); }catch(_){ return NEWS[0].id; } };
+const unseen = () => { const s=get(), i=NEWS.findIndex(n=>n.id===s); return i<0 ? NEWS.slice() : NEWS.slice(0,i); };
+const markSeen = () => { try{ localStorage.setItem(KEY, NEWS[0].id); }catch(_){} mark(); };
+const MESI=['gen','feb','mar','apr','mag','giu','lug','ago','set','ott','nov','dic'];
+const when = d => { const [y,m,g]=d.split('-').map(Number); return `${g} ${MESI[m-1]}${y!==new Date().getFullYear()?' '+y:''}`; };
+
+/* the button in the header, left of the “?” */
+const btn=document.createElement('button');
+btn.type='button'; btn.id='newsBtn'; btn.className='tour-btn news-btn'; btn.title='Novità del sito'; btn.setAttribute('aria-label','Novità del sito');
+btn.innerHTML='<svg class="i"><use href="#i-spark"/></svg>';
+const head=document.querySelector('header.site'), tb=document.getElementById('tourBtn');
+if(tb) head.insertBefore(btn, tb); else head.appendChild(btn);
+function mark(){ btn.classList.toggle('new', unseen().length>0); }
+mark();
+btn.addEventListener('click',()=>open(false));
+
+const entry = (n, fresh) => `<article class="nv-e${fresh?' fresh':''}">
+  <div class="nv-m"><time datetime="${n.date}">${when(n.date)}</time>${fresh?'<span class="nv-new">Nuovo</span>':''}</div>
+  <h3>${esc(n.title)}</h3><p>${esc(n.text)}</p>
+  ${n.items?`<ul>${n.items.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
+  ${n.go?`<a class="btn small${fresh?' primary':''}" href="${esc(n.go.href)}" data-nv-go>${esc(n.go.label)}</a>`:''}</article>`;
+
+// onlyNew: the big news since the last visit (opened by itself), with a link to all the others
+function open(onlyNew){
+  const d=$('#dlg2'), body=$('#dlg2Body'), fresh=new Set(unseen().map(n=>n.id));
+  const list = onlyNew ? NEWS.filter(n=>fresh.has(n.id) && n.big) : NEWS;
+  body.innerHTML=`<div class="dlg-h"><div><h2>${onlyNew?'Novità su Poke Report':'Novità del sito'}</h2><p class="hint" style="margin:2px 0 0">${onlyNew?'Cosa è cambiato dall’ultima volta.':'Gli aggiornamenti più importanti, dal più recente.'}</p></div><button class="xclose" type="button" value="close" aria-label="Chiudi">✕</button></div>
+    <div class="nv-list">${list.map(n=>entry(n, fresh.has(n.id))).join('')}</div>
+    ${onlyNew?'<div class="nv-foot"><button type="button" class="btn small" data-nv-all>Tutte le novità</button></div>':''}`;
+  d.classList.add('sheet','nvdlg'); if(!d.open) d.showModal();
+  markSeen();
+  d.addEventListener('close',()=>d.classList.remove('sheet','nvdlg'),{once:true});
+}
+document.addEventListener('click',e=>{
+  if(!e.target.closest('#dlg2.nvdlg')) return;
+  if(e.target.closest('[data-nv-all]')){ open(false); $('#dlg2Body').scrollTop=0; return; }
+  const a=e.target.closest('[data-nv-go]'); if(a && a.getAttribute('href').startsWith('#')) $('#dlg2').close();
+});
+App.news = () => open(false);
+
+/* the first opening after a big update: the new entries open by themselves (once). Someone who opens the site for the
+   first time sees the welcome instead, and the news so far count as seen. */
+let done=false;
+function maybe(){ if(done) return;
+  let asked=false; try{ asked=!!localStorage.getItem('pr.levelAsked'); }catch(_){ done=true; return; }
+  if(!asked && !App.level()){ done=true; if(get()==null) markSeen(); return; }
+  if(document.getElementById('boot') || document.querySelector('dialog[open]') || document.querySelector('.tour.on')){ setTimeout(maybe, 800); return; }
+  done=true;
+  if(unseen().some(n=>n.big)) open(true);
+}
+App.on(w=>{ if(w==='data') setTimeout(maybe, 1400); });
+})();
