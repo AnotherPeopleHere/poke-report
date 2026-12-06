@@ -4,7 +4,7 @@
   "description": "Deck builder, meta, consigli e registro tornei per il Pokémon TCG Standard.",
   "lang": "it",
   "start_url": "./#home",
-  "scope": "./",
+  "scope": "/poke-",
   "display": "standalone",
   "background_color": "#11131b",
   "theme_color": "#d3303f",
