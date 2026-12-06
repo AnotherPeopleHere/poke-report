@@ -1952,7 +1952,7 @@ html[data-lang="simple"] .tc-per span{font-family:var(--body);font-weight:600}
 
 /* sliding selection (assets/seg.js) */
 .seg,nav.tabs{position:relative}
-.seg-ind{position:absolute;left:0;z-index:0;border-radius:6px;background:var(--accent);box-shadow:0 2px 8px rgba(0,0,0,.18);pointer-events:none;transition:transform .42s cubic-bezier(.65,0,.25,1),width .42s cubic-bezier(.65,0,.25,1)}   /* the same movement as the site menu and the group's sections */
+.seg-ind{position:absolute;left:0;z-index:0;border-radius:6px;background:var(--accent);box-shadow:0 2px 8px rgba(0,0,0,.18);pointer-events:none;transition:transform .42s cubic-bezier(.65,0,.25,1),width .42s cubic-bezier(.65,0,.25,1),height .42s cubic-bezier(.65,0,.25,1)}   /* the same movement as the site menu and the group's sections */
 nav.tabs > .seg-ind{border-radius:8px}
 .seg > button,nav.tabs > button{position:relative;z-index:1}
 .sliding > button[aria-pressed="true"],.sliding > button[aria-selected="true"]{background:transparent!important;box-shadow:none!important;color:var(--muted)!important;transition:none!important}
