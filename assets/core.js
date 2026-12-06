@@ -204,6 +204,10 @@ App.train = (me, opp) => {
   location.href = '../poke-sim/#allenati';
 };
 
+/* ---------- “Segnala un problema” (assets/segnala.js): the message, a screenshot and the details go to the private repository of the reports ---------- */
+App.report = () => { if(!window.Segnala){ App.toast('Non riesco ad aprire le segnalazioni: ricarica la pagina'); return; }
+  window.Segnala.open({ app:'report', version: window.PR_BUILD||'', page: () => 'poke-report/#'+(App.page||''), extra: () => ({ level: App.level ? App.level() : '', lang: App.lang ? App.lang() : '' }) }); };
+
 /* ---------- router ---------- */
 const PAGES = ['home','deck','meta','consigli','lab','news','tornei','gruppo','metafy'];
 function route(){
@@ -356,6 +360,7 @@ function settingsHtml(){
       <span class="seg" id="pfLang">${[['simple','Semplice'],['expert','Esperto']].map(([k,l])=>`<button type="button" data-lang-set="${k}" aria-pressed="${(App.lang?App.lang():'simple')===k}">${l}</button>`).join('')}</span></div>
     <div class="pf-row"><div><b>Glossario</b><span class="hint">Le parole da giocatore spiegate in breve.</span></div><button type="button" class="btn small" id="pfGloss">Apri</button></div>
     <div class="pf-row"><div><b>Guide delle pagine</b><span class="hint">Segna di nuovo tutte le guide come da vedere.</span></div><button type="button" class="btn small" id="pfTours">Mostra di nuovo</button></div>
+    <div class="pf-row"><div><b>Segnala un problema</b><span class="hint">Qualcosa non funziona? Raccontacelo, con una schermata.</span></div><button type="button" class="btn small" id="pfBug">Segnala</button></div>
   </section>`;
 }
 function bindSettings(){
@@ -370,6 +375,7 @@ function bindSettings(){
   if($('#pfPushTest')) $('#pfPushTest').addEventListener('click',async()=>{ await App.pushTest(); if($('#pfPush')) $('#pfPush').checked=App.pushOn(); });
   if($('#pfPush')) $('#pfPush').addEventListener('change',async e=>{ const ok=await App.setPush(e.target.checked); if(e.target.checked && !ok) e.target.checked=false; });
   $('#pfDot').addEventListener('change',e=>{ ls.set('pr.noTourDot',!e.target.checked); App.emit('page'); });
+  $('#pfBug').addEventListener('click',()=>{ $('#dlg2').close(); setTimeout(()=>App.report(),300); });
   $('#pfTours').addEventListener('click',()=>{ try{ Object.keys(localStorage).filter(k=>k.startsWith('pr.tour.')).forEach(k=>localStorage.removeItem(k)); }catch(_){} App.emit('page'); App.toast('Le guide sono di nuovo da vedere'); });
 }
 function accountDialog(){

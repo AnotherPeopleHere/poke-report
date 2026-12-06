@@ -68,13 +68,14 @@ function open(onlyNew){
   const list = onlyNew ? NEWS.filter(n=>fresh.has(n.id) && n.big) : NEWS;
   body.innerHTML=`<div class="dlg-h"><div><h2>${onlyNew?'Novità su Poke Report':'Novità del sito'}</h2><p class="hint" style="margin:2px 0 0">${onlyNew?'Cosa è cambiato dall’ultima volta.':'Gli aggiornamenti più importanti, dal più recente.'}</p></div><button class="xclose" type="button" value="close" aria-label="Chiudi">✕</button></div>
     <div class="nv-list">${list.map(n=>entry(n, fresh.has(n.id))).join('')}</div>
-    ${onlyNew?'<div class="nv-foot"><button type="button" class="btn small" data-nv-all>Tutte le novità</button></div>':''}`;
+    ${onlyNew?'<div class="nv-foot"><button type="button" class="btn small" data-nv-all>Tutte le novità</button></div>':'<p class="nv-bug hint">Hai trovato qualcosa che non va? <button type="button" class="linkish" data-nv-bug>Segnala un problema</button></p>'}`;
   d.classList.add('sheet','nvdlg'); if(!d.open) d.showModal();
   markSeen();
   d.addEventListener('close',()=>d.classList.remove('sheet','nvdlg'),{once:true});
 }
 document.addEventListener('click',e=>{
   if(!e.target.closest('#dlg2.nvdlg')) return;
+  if(e.target.closest('[data-nv-bug]')){ $('#dlg2').close(); setTimeout(()=>App.report&&App.report(),300); return; }
   if(e.target.closest('[data-nv-all]')){ open(false); $('#dlg2Body').scrollTop=0; return; }
   const a=e.target.closest('[data-nv-go]'); if(a && a.getAttribute('href').startsWith('#')) $('#dlg2').close();
 });

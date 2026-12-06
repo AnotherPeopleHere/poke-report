@@ -2035,3 +2035,5 @@ nav.tabs > .seg-ind{border-radius:8px}
 .nv-e li+li{margin-top:3px}
 .nv-e .btn{margin-top:10px;text-decoration:none}
 .nv-foot{display:flex;justify-content:center;margin-top:12px}
+.nv-bug{text-align:center;margin:14px 0 2px}
+.nv-bug .linkish{border:0;background:none;padding:0;color:var(--accent);font:inherit;font-weight:700;cursor:pointer;text-decoration:underline;text-underline-offset:2px}

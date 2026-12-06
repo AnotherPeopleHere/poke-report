@@ -37,6 +37,12 @@ Si usa dal browser o dal telefono, anche aggiunto alla schermata Home come un'ap
    - *Redirect URLs*: aggiungi `https://anotherpeoplehere.github.io/poke-report/**`
 3. **GitHub Pages** — nel repository, *Settings → Pages*: *Source* = *Deploy from a branch*, *Branch* = `main`, cartella `/ (root)`.
 4. **Primo aggiornamento dei dati** — *Actions → Aggiorna dati → Run workflow* (poi parte da solo ogni giorno).
+5. **Segnalazioni** (“Segnala un problema”, nel sito e nel simulatore) — ogni segnalazione diventa una issue in un repository GitHub **privato**, con la schermata, la partita e i dettagli in `reports/<numero>/`:
+   - crea il repository privato (es. `poke-feedback`), con un README così ha già il ramo `main`;
+   - crea un token *fine-grained* (*GitHub → Settings → Developer settings → Fine-grained tokens*) con accesso **solo** a quel repository e permessi *Contents* e *Issues* in lettura e scrittura;
+   - in Supabase esegui `supabase/segnala.sql`; in *Edge Functions → Secrets* aggiungi `FEEDBACK_GITHUB_TOKEN` (il token) e `FEEDBACK_REPO` (es. `AnotherPeopleHere/poke-feedback`);
+   - crea la Edge Function `segnala` con il codice di `supabase/functions/segnala/index.ts` e, nelle sue impostazioni, disattiva *Verify JWT* (si può segnalare anche senza account).
+   Al massimo 6 segnalazioni all’ora per connessione; se GitHub non risponde la segnalazione resta intera nella tabella `bug_reports`.
 
 Il link per entrare via email usa il servizio di posta integrato di Supabase, che invia un numero limitato di email all'ora: per un gruppo di amici basta. Per volumi maggiori si può collegare un proprio SMTP in *Authentication → Emails*.
 
