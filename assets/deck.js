@@ -570,6 +570,7 @@ function parseList(text){
 }
 const dlg=$('#dlg'), body=$('#dlgBody');
 function openDlg(html,bind){ body.innerHTML=html; bind&&bind(); dlg.showModal(); }
+$('#bTrain').addEventListener('click',()=>{ if(!deck.cards.length){ toast('Il mazzo è vuoto'); return; } App.train({name:deck.name||'Il mio mazzo', cards:deck.cards.slice()}); });
 $('#bExport').addEventListener('click',()=>{
   const {issues}=validate();
   openDlg(`<h2>Esporta lista</h2>
@@ -735,7 +736,7 @@ function renderLib(){
       ${hits.length?`<div class="lc-hit">Contiene: ${hits.slice(0,3).map(([n,q])=>`<b>${q}× ${esc(n)}</b>`).join(', ')}${hits.length>3?` e altre ${hits.length-3}`:''}</div>`:''}
       <div class="split" title="Pokémon ${s.p} · Allenatori ${s.t} · Energie ${s.e}">${s.p?`<span style="width:${s.p/Math.max(1,s.n)*100}%;background:var(--t-Fire)"></span>`:''}${s.t?`<span style="width:${s.t/Math.max(1,s.n)*100}%;background:var(--tr-Item)"></span>`:''}${s.e?`<span style="width:${s.e/Math.max(1,s.n)*100}%;background:var(--t-Lightning)"></span>`:''}</div>
       <div class="lc-counts"><span><i style="background:var(--t-Fire)"></i>Pokémon <b>${s.p}</b></span><span><i style="background:var(--tr-Item)"></i>Allenatori <b>${s.t}</b></span><span><i style="background:var(--t-Lightning)"></i>Energie <b>${s.e}</b></span></div>
-      <div class="lc-acts"><button class="btn small primary" type="button" data-lib="edit">Modifica</button><button class="btn small" type="button" data-lib="stats"><svg class="i"><use href="#i-chart"/></svg>Statistiche</button>
+      <div class="lc-acts"><button class="btn small primary" type="button" data-lib="edit">Modifica</button><button class="btn small" type="button" data-lib="stats"><svg class="i"><use href="#i-chart"/></svg>Statistiche</button><button class="btn small" type="button" data-lib="train" title="Allenati con questo mazzo nel simulatore"><svg class="i"><use href="#i-play"/></svg>Allenati</button>
         <span class="lc-more"><button class="btn small icon" type="button" data-lib="folder" title="Sposta in una cartella" aria-label="Sposta ${esc(d.name)} in una cartella"><svg class="i"><use href="#i-folder"/></svg></button><button class="btn small icon" type="button" data-lib="export" title="Esporta lista" aria-label="Esporta la lista di ${esc(d.name)}"><svg class="i"><use href="#i-out"/></svg></button><button class="btn small icon" type="button" data-lib="dup" title="Duplica" aria-label="Duplica ${esc(d.name)}">⧉</button><button class="btn small icon" type="button" data-lib="del" title="Elimina" aria-label="Elimina ${esc(d.name)}">✕</button></span></div>
     </article>`; }).join('')
     : `<div class="empty-state lib-empty"><b>Nessun mazzo ancora</b>Crea il tuo primo mazzo, importa una lista da TCG Live oppure parti dal mazzo di esempio.<br><br><button class="btn primary" type="button" id="libNew2">Crea il primo mazzo</button></div>`;
@@ -750,6 +751,7 @@ $('#libGrid').addEventListener('click',async e=>{
   if(act==='fav'){ const pr=App.prefs(), on=pr.favDeck!==d.id; pr.favDeck = on ? d.id : ''; App.Store.savePrefs(); renderLib(); App.emit('decks'); toast(on?`${d.name}: mazzo preferito`:'Nessun mazzo preferito'); return; }
   if(act==='edit'||act==='stats'){ openDeck(d, act); return; }
   if(act==='export'){ openDeck(d,'lib'); $('#bExport').click(); return; }
+  if(act==='train'){ App.train({name:d.name, cards:d.cards.slice()}); return; }
   if(act==='dup'){ const rec={id:App.uid(), name:d.name+' (copia)', cards:d.cards.slice(), updated:Date.now()}; App.data.decks.push(rec); renderLib(); App.emit('decks'); await App.Store.put('decks',rec); toast('Mazzo duplicato'); return; }
   if(act==='del'){
     if(!b.dataset.confirm){ b.dataset.confirm='1'; b.textContent='Elimina?'; b.classList.add('danger'); setTimeout(()=>{ if(b.isConnected){ delete b.dataset.confirm; b.textContent='✕'; b.classList.remove('danger'); } },4000); return; }

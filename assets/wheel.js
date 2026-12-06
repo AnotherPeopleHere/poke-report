@@ -5,8 +5,8 @@
 (function(){
 "use strict";
 const ITEMS = [   // clockwise from the bottom-left; Home fills the bottom
-  ['deck','i-deck','Mazzi'], ['meta','i-chart','Meta'], ['lab','i-lab','Lab'], ['tornei','i-trophy','Tornei'], ['gruppo','i-group','Gruppo']];
-// Consigli is inside Meta (its sub-menu); Notizie and Metafy are reached from the Home (widgets and quick links)
+  ['deck','i-deck','Mazzi'], ['meta','i-chart','Meta'], ['lab','i-lab','Lab'], ['sim','i-play','Gioca'], ['tornei','i-trophy','Tornei'], ['gruppo','i-group','Gruppo']];
+// Consigli is inside Meta (its sub-menu); Notizie and Metafy are reached from the Home (widgets and quick links); Gioca opens the simulator
 const HOME = ['home','i-home','Home'];
 const GAP = 90;                                  // degrees of the bottom slice (Home)
 const R = 1, RI = .46;                            // outer and inner radius (fractions of the wheel radius)
@@ -72,6 +72,7 @@ ov.addEventListener('wheel',e=>e.preventDefault(),{passive:false});
 const HAS_SUB = new Set(['gruppo','tornei','meta','consigli']);   // sections with their own sub-menu: the wheel stays open on it
 let keep=false;
 function go(i){ const p=slices[i].it[0];
+  if(p==='sim'){ hide(); location.href='../poke-sim/'; return; }   // the simulator: a page of its own on the same site
   if(HAS_SUB.has(p)){ light(-1); pend=p; drawSub(); mark(); return; }   // show its sub-sections; the page opens when one is chosen
   hide(); if(location.hash.replace('#','')!==p) location.hash=p; else window.scrollTo({top:0,behavior:'smooth'}); }
 function sliceAt(x,y){

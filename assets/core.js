@@ -197,6 +197,13 @@ const App = window.App = {
   esc
 };
 
+/* ---------- the simulator (../poke-sim/, same site): “Allenati” opens it with the two decks already chosen ----------
+   me / opp: {kind:'arch', id} (the typical list of an archetype of the meta) or {name, cards:[card keys]}; opp may be null */
+App.train = (me, opp) => {
+  try{ localStorage.setItem('pokesim.start', JSON.stringify({me, opp:opp||null, at:Date.now()})); }catch(_){}
+  location.href = '../poke-sim/#allenati';
+};
+
 /* ---------- router ---------- */
 const PAGES = ['home','deck','meta','consigli','lab','news','tornei','gruppo','metafy'];
 function route(){

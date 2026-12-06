@@ -72,10 +72,13 @@ function tradeBox(weak){
   if(S()) return `<div class="lab-h"><h3>Come vincere lo scambio</h3><span class="src">contro i mazzi più difficili per te</span></div><div class="tw-list">${rows.map(({x,fights})=>{ const f=fights[0], [vc,vt]=verdict(f);
       return `<div class="tw">${spr(x.o.name)}<p>Contro <b>${esc(x.o.name)}</b> usa <b>${esc(f.a.name)}</b>: manda KO ${esc(f.t.name)} in ${f.h.hits===1?'un colpo':f.h.hits+' colpi'}${f.back?`, e a lui ne servono ${f.back.hits===1?'uno':f.back.hits} per mandarlo KO`:''}. Scambio <span class="sw-t ${vc}">${vt}</span></p></div>`; }).join('')}</div>`;
   return `<div class="lab-h"><h3>Scambio premi contro i tuoi punti deboli</h3><span class="src">il tuo attaccante migliore contro ogni loro Pokémon principale, e viceversa</span></div>
-    <div class="tw-list">${rows.map(({x,fights})=>`<div class="tw tw-e"><div class="tw-h">${spr(x.o.name)}<b>${esc(x.o.name)}</b></div>${fights.map(f=>{ const [vc,vt]=verdict(f);
+    <div class="tw-list">${rows.map(({x,fights})=>`<div class="tw tw-e"><div class="tw-h">${spr(x.o.name)}<b>${esc(x.o.name)}</b>${trainBtn(x.o.id)}</div>${fights.map(f=>{ const [vc,vt]=verdict(f);
       return `<div class="kv tw-r"><b>${esc(f.a.name)} → ${esc(f.t.name)}</b><i class="${f.h.hits===1?'ko':''}">${f.h.hits===1?'KO in 1':f.h.hits+' colpi'}</i><em>${f.back?`lui: ${f.back.hits===1?'KO in 1':f.back.hits+' colpi'} (${esc(f.back.nm)})`:'non ti manda KO'}${f.h.boost&&f.h.boost.length?` · tu: ${esc(f.h.boost.join(', '))}`:''}${f.h.notes&&f.h.notes.length?` · loro: ${esc(f.h.notes.join(', '))}`:''}${f.back&&f.back.notes&&f.back.notes.length?` · tuoi: ${esc(f.back.notes.join(', '))}`:''}${f.back&&f.back.boost&&f.back.boost.length?` · loro bonus: ${esc(f.back.boost.join(', '))}`:''}</em><u title="premi che prendi : premi che concedi">${prizesOf(f.t)}:${prizesOf(f.a)}</u><span class="sw-t ${vc}">${vt}</span></div>`; }).join('')}</div>`).join('')}</div>
     <p class="src lab-foot">Colpi “da manuale”: un attacco pulito contro il Pokémon pieno di PS, con debolezza e resistenza, senza Oggetti, Stadi o riduzioni di danno. Lo scambio confronta i premi che prendi per colpo con quelli che concedi per colpo subito.</p>`;
 }
+// “Allenati”: play this matchup in the simulator (your deck in the editor, or the typical list of the archetype analysed)
+const trainBtn = (opp, label) => `<button type="button" class="btn small lab-train" data-train="${esc(opp||'')}" title="Gioca questo matchup nel simulatore" aria-label="Allenati: gioca questo matchup nel simulatore"><svg class="i"><use href="#i-play"/></svg>${label ?? 'Allenati'}</button>`;
+function train(opp){ const d=DL.getDeck(); App.train(deckOn() ? {name:d.name||'Il mio mazzo', cards:d.cards.slice()} : {kind:'arch', id:asId}, opp ? {kind:'arch', id:opp} : null); }
 function drawWeak(){
   const box=$('#labBody'); if(!box || !LAB) return;
   const R=rows(LAB, asId);
@@ -89,7 +92,7 @@ function drawWeak(){
     box.innerHTML = `<div class="lab-who">${spr(R.me.name)}<div><b>${esc(R.me.name)}</b><small class="src">il tuo ${App.gl('archetipo','archetipo')}</small></div>${pick}</div>${plainWeak(R, weak)}
       <div class="lab-h"><h3>Contro chi giocherai più spesso</h3></div>
       <div class="sw-list">${L.map(x=>{ const [c,t]= x.g<20?['few','Pochi dati']:x.adj<.47?['bad','Difficile']:x.adj>.53?['good','Favorevole']:['even','Alla pari'];
-        return `<div class="sw-r">${spr(x.o.name)}<div><b>${esc(x.o.name)}</b><small class="src">${freq(x.o.share)}</small></div><span class="sw-t ${c}">${t}</span></div>`; }).join('')}</div>${tradeBox(weak)}${toExpert}`;
+        return `<div class="sw-r">${spr(x.o.name)}<div><b>${esc(x.o.name)}</b><small class="src">${freq(x.o.share)}</small></div><span class="sw-t ${c}">${t}</span>${trainBtn(x.o.id, '')}</div>`; }).join('')}</div>${tradeBox(weak)}${toExpert}`;
     return; }
   box.innerHTML = `<div class="lab-who">${spr(R.me.name)}<div><b>${esc(R.me.name)}</b><small class="src">${pct(R.me.share,1)} dei giocatori · ${R.me.players.toLocaleString('it-IT')} liste</small></div>${pick}</div>
     ${plainWeak(R, weak)}
@@ -99,7 +102,7 @@ function drawWeak(){
     <div class="lab-h"><h3>${App.gl('matchup','Matchup')} contro il meta</h3><div class="seg" id="labSort"><button type="button" data-s="risk" aria-pressed="${sortBy==='risk'}">Per impatto</button><button type="button" data-s="share" aria-pressed="${sortBy==='share'}">Più giocati</button></div></div>
     <div class="lab-rows">${list.map(x=>{ const [tc,tl]=tag(x), v=x.mirror?.5:x.adj, w=Math.min(50,Math.abs(v-.5)*200);
       return `<div class="lab-r ${tc}">${spr(x.o.name)}<div class="lr-n"><b>${esc(x.o.name)}</b><small class="src">lo incontri nel ${pct(x.o.share,1)}${x.g?` · ${x.r[0]}-${x.r[1]}-${x.r[2]} in ${x.g} partite`:' · nessuna partita'}</small></div>
-        <div class="lr-bar" title="${tl}"><i class="${v>=.5?'up':'dn'}" style="width:${w}%"></i></div><b class="lr-w num">${x.mirror?'—':x.g?pct(v):'—'}</b><span class="lr-t">${tl}</span></div>`; }).join('')}</div>
+        <div class="lr-bar" title="${tl}"><i class="${v>=.5?'up':'dn'}" style="width:${w}%"></i></div><b class="lr-w num">${x.mirror?'—':x.g?pct(v):'—'}</b><span class="lr-t">${tl}</span>${trainBtn(x.o.id, '')}</div>`; }).join('')}</div>
     <p class="src lab-foot">Dati dei tornei online di Limitless: ${W.tournaments||'?'} tornei, ${(W.players||0).toLocaleString('it-IT')} giocatori, ${esc(W.from||'')} – ${esc(W.to||'')}. Le percentuali sono “smussate” verso il 50% quando le partite sono poche. Ordinando per impatto, in alto trovi i matchup che ti costano di più: sfavorevoli e frequenti.</p>`;
 }
 
@@ -523,6 +526,7 @@ function mount(){
   body.onclick=e=>{ const zm=e.target.closest('.tc-th [data-zoom]'); if(zm){ const c=(DL.BY_KEY||new Map()).get(zm.dataset.zoom); if(c && DL.zoomCard){ e.preventDefault(); e.stopPropagation(); DL.zoomCard(c); return; } }
     const sr=e.target.closest('[data-src]'); if(sr){ SRC=sr.dataset.src; mount(); return; }
     const cd=e.target.closest('[data-card]'); if(cd && !e.target.closest('.lab-chead .tc-th')){ cardQ=cd.dataset.card; drawCard(); if(cardQ) document.getElementById('labSrcBox').scrollIntoView({block:'start',behavior:'smooth'}); else setTimeout(()=>{ const i=document.getElementById('cardIn'); if(i) i.focus(); },0); return; }
+    const tr=e.target.closest('[data-train]'); if(tr){ train(tr.dataset.train); return; }
     const ga=e.target.closest('[data-goarch]'); if(ga){ SRC='arch'; asId=ga.dataset.goarch; tab='weak'; const keep=asId; mount(); asId=keep; return; }
     const s=e.target.closest('[data-s]'); if(s){ sortBy=s.dataset.s; draw(); return; }
     const tb=e.target.closest('[data-tab]'); if(tb){ tab=tb.dataset.tab; body.querySelectorAll('[data-tab]').forEach(x=>x.setAttribute('aria-pressed',x===tb)); draw(); App.fadeIn&&App.fadeIn(document.getElementById('labBody')); return; }
