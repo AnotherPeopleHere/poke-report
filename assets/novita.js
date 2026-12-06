@@ -9,6 +9,9 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 
 // newest first
 const NEWS = [
+  { id:'2026-12-06-bot', date:'2026-12-06', big:true, title:'Gioca contro il bot',
+    text:'Nel simulatore scegli “Contro il bot”: l’avversario gioca da solo, una mossa alla volta, senza vedere la tua mano. Puoi sempre tornare indietro e riprovare un’altra linea.',
+    go:{ href:'../poke-sim/', label:'Sfida il bot' } },
   { id:'2026-12-06-simulatore', date:'2026-12-06', big:true, title:'Il simulatore',
     text:'Una partita vera, con le regole del gioco, in cui giochi entrambi i lati di un matchup: prova sequenze e combo, torna indietro quando vuoi e riprova un’altra linea.',
     items:[
