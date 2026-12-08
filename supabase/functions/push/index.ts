@@ -78,13 +78,19 @@ async function timers() {
   return sent;
 }
 
+// the site calls "Prova le notifiche" from the browser: without these headers the browser blocks the call
+// ("Failed to send a request to the Edge Function"). The cron and the webhook come from Supabase and don't need them.
+const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type", "Access-Control-Allow-Methods": "POST, OPTIONS" };
+const JSONH = { ...CORS, "Content-Type": "application/json" };
+
 Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   report.sent = 0; report.failed = 0; report.phones = 0; report.errors = [];
-  if (!vapidOk) return new Response(JSON.stringify({ ok: false, error: "VAPID: " + vapidError }), { status: 200, headers: { "Content-Type": "application/json" } });
+  if (!vapidOk) return new Response(JSON.stringify({ ok: false, error: "VAPID: " + vapidError }), { status: 200, headers: JSONH });
   let body: any = {}; try { body = await req.json(); } catch (_) {}
   let sent = 0;
   if (body.mode === "test") sent = await test(req);
   else if (body.mode === "timer") sent = await timers();
   else if (body.table === "tournaments" && (body.type === "INSERT" || body.type === "UPDATE")) sent = await friendRound(body.record, body.old_record);
-  return new Response(JSON.stringify({ ok: true, ...report }), { headers: { "Content-Type": "application/json" } });
+  return new Response(JSON.stringify({ ok: true, ...report }), { headers: JSONH });
 });
