@@ -2635,3 +2635,52 @@ svg.mh-deco{position:absolute;right:-10px;bottom:-26px;width:150px;height:150px;
   @keyframes whLens{50%{box-shadow:0 0 0 3px var(--accent),0 0 30px 8px rgba(43,143,224,.6),inset 0 -8px 18px rgba(8,40,90,.45)}}
 }
 @media (max-width:760px) and (prefers-reduced-motion:reduce){ .wheel.on .wh-c{animation:none} }
+
+/* ===== Gruppo in the Pokédex look =====
+   Orange band with the group icon, the group code and the filters attached below; key numbers and panels with their strip;
+   the ranking with medals and bars in the colour of the result. */
+.g-head svg.mh-deco{right:auto;left:46%;bottom:-36px;width:170px;height:170px}
+.g-head .pg-head > .acts{position:relative;z-index:1;margin-left:auto;flex:none}
+.g-head svg.mh-deco{z-index:0}
+#gBody .gtiles{grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr))}
+.g-head .pg-head .acts .btn{background:rgba(255,255,255,.95);border-color:transparent;color:#1b1e28}
+#gTop:empty{display:none}
+#gTop .gfilters{margin:0;border:0;border-radius:0;box-shadow:none;background:none;padding:10px 14px;gap:10px 14px}
+#gTop .gfilters::before{display:none}
+#gTop .gfilters label{font:700 11px var(--body);text-transform:uppercase;letter-spacing:.06em}
+#gTop .gfilters select{border-width:2px;font-weight:600;text-transform:none;letter-spacing:0;font-size:13px}
+#gTop .gcode{background:color-mix(in srgb,#e0652a 14%,var(--panel));color:#b24a17;font-weight:700}
+#pg-gruppo .gsec .kpis > div{position:relative;padding-top:16px;overflow:hidden;border-width:2px}
+#pg-gruppo .gsec .kpis > div::before{content:'';position:absolute;top:0;left:14px;right:14px;height:6px;border-radius:0 0 6px 6px;background:var(--ks,#e0652a)}
+#pg-gruppo .gsec .kpis > div:nth-child(2){--ks:#2f9e4f} #pg-gruppo .gsec .kpis > div:nth-child(3){--ks:var(--accent)}
+#pg-gruppo .gsec .kpis > div:nth-child(4),#pg-gruppo .gsec .kpis > div:nth-child(5){--ks:#14a39a} #pg-gruppo .gsec .kpis > div:nth-child(6){--ks:#7c5cff}
+#pg-gruppo .gsec .kpis span{font:700 11px var(--body);text-transform:uppercase;letter-spacing:.06em}
+#gBody .panel{position:relative;padding-top:18px;border-width:2px}
+#gBody .panel::before{content:'';position:absolute;top:0;left:20px;right:20px;height:6px;border-radius:0 0 6px 6px;background:var(--ps,#e0652a);pointer-events:none}
+#gBody .g-hl{--ps:var(--yel)} #gBody .g-rank{--ps:#e0652a} #gBody #gExplorer{--ps:#7c5cff} #gBody [data-gsec=players] .panel{--ps:#2b8fe0} #gBody [data-gsec=tours] .panel{--ps:#14a39a}
+#gBody .panel > h3{font:700 12.5px var(--body);text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+#gBody .panel > h3 .meta{text-transform:none;letter-spacing:0;font-weight:500}
+/* highlights: raised cards with the icon in a coloured dot */
+.g-hl .hl{background:var(--panel);border:2px solid var(--line);box-shadow:0 3px 0 var(--line)}
+.g-hl .hl:hover{border-color:#e0652a;transform:translateY(-1px)}
+.g-hl .hl-l{font-weight:700;letter-spacing:.06em}
+.g-hl .hl-l .i{width:22px;height:22px;padding:4px;border-radius:50%;background:color-mix(in srgb,#e0652a 16%,var(--panel));color:#e0652a}
+/* ranking: medals for the first three, bar in the colour of the result */
+.g-rank .grk-p{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;font-size:14px;background:var(--sunk);color:var(--muted)}
+.g-rank .grk{grid-template-columns:28px minmax(0,1fr) auto}
+.g-rank .grk:nth-child(1) .grk-p{background:#f5c518;color:#5a4400;box-shadow:0 2px 0 #c99a00}
+.g-rank .grk:nth-child(2) .grk-p{background:#cfd6e0;color:#3b4250;box-shadow:0 2px 0 #9aa3b2}
+.g-rank .grk:nth-child(3) .grk-p{background:#e2a36b;color:#4d2a0c;box-shadow:0 2px 0 #b8743b}
+.g-rank .grk-bar{height:8px}
+.g-rank .grk:has(> b.good) .grk-bar i{background:#2f9e4f} .g-rank .grk:has(> b.bad) .grk-bar i{background:var(--bad)} .g-rank .grk:has(> b:not(.good):not(.bad)) .grk-bar i{background:#9aa3b2}
+.g-rank .grk.me{box-shadow:inset 4px 0 0 #e0652a;border-radius:4px}
+.gtile{border-width:2px;box-shadow:0 2px 0 var(--line)}
+@media (prefers-color-scheme:dark){ :root:not([data-theme="light"]) #gTop .gcode{color:#ffb489} }
+:root[data-theme="dark"] #gTop .gcode{color:#ffb489}
+@media (max-width:760px){
+  .g-head svg.mh-deco{left:auto;right:-14px;bottom:-22px;width:120px;height:120px}
+  .g-head .pg-head{flex-wrap:nowrap}
+  #gTop .gtop{padding:8px 10px}
+  #gTop .gfilters.open{border-top:2px solid var(--line)}
+  #gTop .gfilters label{flex:1 1 140px}
+}

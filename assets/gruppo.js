@@ -12,7 +12,7 @@ const key = s => App.archKey(s);
 let cache = null, loading = false;
 const F = {player:'', deck:'', period:'', bo:'', src:'', arch:'', side:'played', tab:'over', fopen:false};   // filters and explorer state (kept for the visit)
 
-function state(html){ $('#gBody').innerHTML = html; }
+function state(html, top){ $('#gBody').innerHTML = html; const g=$('#gTop'); if(g) g.innerHTML = top||''; }
 async function load(){
   if(App.page!=='gruppo') return;
   if(!App.sb){ state('<div class="empty-state"><b>Il gruppo non è ancora attivo</b>Serve l’accesso con l’account per condividere i risultati con gli amici.</div>'); return; }
@@ -120,7 +120,7 @@ function render(){
   const nf = ['player','deck','period','bo','src'].filter(k=>F[k]).length;
   const TABS = [['over','Panoramica'],['match','Matchup'],['players','Giocatori'],['tours','Tornei']];
   const sec = (k, html) => `<section class="gsec${F.tab===k?' on':''}" data-gsec="${k}" role="tabpanel">${html}</section>`;
-  state(`
+  const top = `
     <div class="gtop">
       <span class="gcode">${esc(code)} · ${members.length} ${members.length===1?'membro':'membri'}</span>
       <button class="btn small gfbtn" type="button" data-gfilters aria-expanded="${F.fopen}"><svg class="i"><use href="#i-filter"/></svg>Filtri${nf?` <span class="cnt">${nf}</span>`:''}</button>
@@ -133,7 +133,8 @@ function render(){
       <label>Formato<select data-f="bo">${options([['bo1','Solo Bo1'],['bo3','Solo Bo3']], F.bo, 'Bo1 e Bo3')}</select></label>
       <span class="gcode" title="Codice del gruppo">${esc(code)} · ${members.length} ${members.length===1?'membro':'membri'}</span>
     </div>
-    <nav class="gtabs" id="gTabs" role="tablist" aria-label="Sezioni del gruppo">${TABS.map(([k,l])=>`<button type="button" role="tab" data-gtab="${k}" aria-selected="${F.tab===k}">${l}</button>`).join('')}</nav>
+    <nav class="gtabs" id="gTabs" role="tablist" aria-label="Sezioni del gruppo">${TABS.map(([k,l])=>`<button type="button" role="tab" data-gtab="${k}" aria-selected="${F.tab===k}">${l}</button>`).join('')}</nav>`;
+  state(`
     ${sec('over', `${liveCards()}<div class="kpis">
       <div><span>Tornei</span><b>${realT(ts).length}</b><small>${liveN(ts)?`+ ${liveN(ts)} ${liveN(ts)===1?'sessione':'sessioni'} TCG Live · `:''}${a.R} round registrati</small></div>
       <div><span>Round vinti</span><b class="${rateCls(a.W,a.R)}">${rate(a.W,a.R)}</b><small>record ${a.W}-${a.L}-${a.T}</small></div>
@@ -155,7 +156,7 @@ function render(){
     </div>`)}
     ${sec('players', `<div class="panel"><h3>Giocatori e liste <span class="meta">mazzo più giocato da ognuno, nel periodo scelto</span></h3>${playersTable(members, tournaments)}</div>`)}
     ${sec('tours', `<div class="panel"><h3>Tornei del gruppo <span class="meta">${realT(ts).length} nei filtri scelti</span></h3>${F.src==='live'?'<p class="src">Hai scelto solo le partite TCG Live: qui compaiono solo i tornei veri.</p>':recent(realT(ts))}</div>`
-      + (F.src==='tour' ? '' : `<div class="panel"><h3>Sessioni TCG Live <span class="meta">partite importate o veloci, raggruppate per giorno</span></h3>${recent(ts.filter(isLive))}</div>`))}`);
+      + (F.src==='tour' ? '' : `<div class="panel"><h3>Sessioni TCG Live <span class="meta">partite importate o veloci, raggruppate per giorno</span></h3>${recent(ts.filter(isLive))}</div>`))}`, top);
   moveTabInd(false);
   drawSub();
 }
@@ -182,8 +183,8 @@ function overview(rs, ts){
   const rank = byP.slice().sort((x,y)=>wr(y.a)-wr(x.a) || y.a.R-x.a.R), me = App.Store.user && App.Store.user.id;
   const nTour = id => realT(ts).filter(t=>t.user_id===id).length;
   const plain = App.plain ? App.plain(`${topP?`Il più in forma del gruppo è <b>${esc(nameOf(topP.k))}</b>. `:''}${most?`Il mazzo più giocato è <b>${esc(most.k)}</b>. `:''}${bad?`L’avversario che vi mette più in difficoltà è <b>${esc(bad.k)}</b>.`:''}${good?` Quello che battete più spesso è <b>${esc(good.k)}</b>.`:''}`) : '';
-  return plain + `<div class="panel"><h3>In evidenza <span class="meta">nei filtri scelti · tocca per i dettagli</span></h3><div class="hls">${H.join('')}</div></div>
-    <div class="panel"><h3>Classifica del gruppo <span class="meta">round vinti, BYE e ID esclusi</span></h3><div class="grank">${rank.map((x,i)=>`<button type="button" class="grk${x.k===me?' me':''}" data-hl="players">
+  return plain + `<div class="panel g-hl"><h3>In evidenza <span class="meta">nei filtri scelti · tocca per i dettagli</span></h3><div class="hls">${H.join('')}</div></div>
+    <div class="panel g-rank"><h3>Classifica del gruppo <span class="meta">round vinti, BYE e ID esclusi</span></h3><div class="grank">${rank.map((x,i)=>`<button type="button" class="grk${x.k===me?' me':''}" data-hl="players">
       <span class="grk-p num">${i+1}</span><span class="arch">${av(x.k)}<span class="t"><b>${esc(nameOf(x.k))}</b><small class="src">${nTour(x.k)} ${nTour(x.k)===1?'torneo':'tornei'} · ${x.a.W}-${x.a.L}-${x.a.T}</small></span></span>
       <b class="num ${wrCls(x.a)}">${wrPct(x.a)}%</b><span class="grk-bar"><i style="width:${wrPct(x.a)}%"></i></span></button>`).join('')}</div></div>`;
 }
@@ -328,7 +329,7 @@ $('#pg-gruppo').addEventListener('click',e=>{
   const gh=e.target.closest('.gtl-h'); if(gh){ gh.parentNode.classList.toggle('open'); return; }
   if(e.target.closest('[data-acct]')){ App.accountDialog(); return; }
   const tb=e.target.closest('[data-gtab]'); if(tb){ showTab(tb.dataset.gtab); return; }
-  const fb=e.target.closest('[data-gfilters]'); if(fb){ F.fopen=!F.fopen; fb.setAttribute('aria-expanded',F.fopen); $('#gBody .gfilters').classList.toggle('open',F.fopen); return; }
+  const fb=e.target.closest('[data-gfilters]'); if(fb){ F.fopen=!F.fopen; fb.setAttribute('aria-expanded',F.fopen); $('#gTop .gfilters').classList.toggle('open',F.fopen); return; }
   const sd=e.target.closest('[data-side]'); if(sd){ F.side=sd.dataset.side; render(); return; }
   if(e.target.closest('[data-tiles]')){ F.tilesAll=!F.tilesAll; render(); return; }
   if(e.target.closest('[data-arch-clear]')){ F.arch=''; render(); $('#gExplorer').scrollIntoView({behavior:'smooth',block:'start'}); return; }

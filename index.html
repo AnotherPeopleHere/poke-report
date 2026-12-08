@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Press+Start+2P&display=swap">
-<link rel="stylesheet" href="assets/style.css?v=2026-12-08.29">
+<link rel="stylesheet" href="assets/style.css?v=2026-12-08.30">
 </head>
 <body>
 <!-- opening animation: an original Pokédex-style device (drawn in CSS) that opens while the data loads, then zooms into its screen -->
@@ -311,9 +311,13 @@
 </section>
 
 <section class="page" id="pg-gruppo" data-page="gruppo">
+  <div class="mhead g-head" style="--fc:#e0652a">
   <div class="pg-head">
-    <div><h2>Il gruppo</h2><p>L’archivio condiviso delle partite del gruppo: filtra per giocatore, mazzo, periodo e formato, esplora i matchup di ogni archetipo e guarda le liste più giocate.</p></div>
+    <svg class="i mh-deco" aria-hidden="true"><use href="#i-group"/></svg>
+    <div><span class="mh-kicker">Le partite tra amici</span><h2>Il gruppo</h2><p>L’archivio condiviso delle partite del gruppo: filtra per giocatore, mazzo, periodo e formato, esplora i matchup di ogni archetipo e guarda le liste più giocate.</p></div>
     <div class="acts"><button class="btn" type="button" id="gProfile"><svg class="i"><use href="#i-group"/></svg>Profilo<span class="lbl-x"> e codice gruppo</span></button></div>
+  </div>
+  <div id="gTop"></div>
   </div>
   <div id="gBody"></div>
 </section>
@@ -394,7 +398,7 @@ function dexOpen(){
 /* Load the data files, expose them to the app as JSON script blocks, then start the app scripts in order. */
 (async function(){
   const files = {cardData:'cards.json', sampleData:'sample.json', metaData:'meta.json', tourData:'tourneys.json', newsData:'news.json', coachData:'coaches.json', recoData:'reco.json', snapData:'snap.json', namesData:'names.json', dexData:'pokedex.json'};
-  const BUILD='2026-12-08.29'; window.PR_BUILD=BUILD;               // bump on every change to assets/ so browsers load the new files
+  const BUILD='2026-12-08.30'; window.PR_BUILD=BUILD;               // bump on every change to assets/ so browsers load the new files
   const v = Math.floor(Date.now()/36e5);
   try{
     const texts = await Promise.all(Object.values(files).map(f=>fetch('data/'+f+'?v='+v).then(r=>{ if(!r.ok) throw new Error(f); return r.text(); })));
