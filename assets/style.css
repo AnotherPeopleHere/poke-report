@@ -2692,3 +2692,39 @@ svg.mh-deco{position:absolute;right:-10px;bottom:-26px;width:150px;height:150px;
   nav.tabs > button[data-t="deck"] .pill,nav.tabs > button[data-t="deck"][aria-selected="true"] .pill{position:absolute;top:-9px;right:-4px;min-width:24px;padding:1px 6px;border-radius:999px;
     font:800 10.5px/1.5 var(--mono);text-align:center;background:var(--yel);color:#2a2200;border:2px solid var(--panel);box-shadow:0 2px 0 rgba(0,0,0,.18);z-index:2}
 }
+
+/* ===== Home: "Torneo live" card, shown only while a tournament is in progress ===== */
+#homeLive[hidden]{display:none}
+#homeLive{margin-bottom:14px}
+.hlive-card{position:relative;overflow:hidden;border-radius:var(--r);border:2px solid var(--line);box-shadow:var(--shadow);background:var(--panel)}
+.hlive-top,.hlive-main,.hlive-rounds{position:relative;color:#fff}
+.hlive-card::before{content:'';position:absolute;left:0;right:0;top:0;height:calc(100% - 64px);pointer-events:none;
+  background:radial-gradient(circle at 85% 0,#ff6b78 0,transparent 55%),linear-gradient(135deg,#e3263a,#a8172a)}
+.hlive-top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 18px 0}
+.hlive-badge{display:inline-flex;align-items:center;gap:7px;padding:4px 10px;border-radius:999px;background:#fff;color:#c01d2e;font:800 11px var(--body);letter-spacing:.08em;text-transform:uppercase;box-shadow:0 2px 0 rgba(0,0,0,.18)}
+.hlive-badge i{width:8px;height:8px;border-radius:50%;background:#e3263a;animation:tourDot 1.4s ease-in-out infinite}
+.hlive-when{font-size:12.5px;opacity:.85}
+.hlive-main{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;padding:10px 18px 4px}
+.hlive-id{display:flex;flex-direction:column;gap:4px;min-width:0}
+.hlive-name{font:900 24px/1.1 var(--display);letter-spacing:-.01em}
+.hlive-deck{display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:14px;opacity:.95}
+.hlive-deck .dsp img{image-rendering:pixelated;filter:drop-shadow(0 1px 0 rgba(0,0,0,.3))}
+.hlive-rec{display:flex;flex-direction:column;align-items:flex-end;flex:none}
+.hlive-rec b{font:900 38px/1 var(--display);text-shadow:0 3px 0 rgba(0,0,0,.18)}
+.hlive-rec small{font-size:12px;opacity:.85}
+.hlive-rounds{display:flex;flex-wrap:wrap;gap:6px;padding:10px 18px 16px}
+.hlive-rounds .res-pill{width:30px;height:30px;border-radius:50%;font-size:12px;border:2px solid #fff;box-shadow:0 2px 0 rgba(0,0,0,.2)}
+.hlive-rounds .res-pill.next{width:auto;padding:0 9px;border-radius:999px;background:rgba(255,255,255,.2);border-style:dashed;color:#fff}
+.hlive-foot{position:relative;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:64px;padding:10px 14px 10px 18px}
+.hlive-tm{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:12px;background:var(--sunk);font-size:15px}
+.hlive-tm b{font:800 20px var(--mono)} .hlive-tm.run b{color:var(--bad)}
+.hlive-last{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hlive-foot .btn.primary{flex:none;box-shadow:0 3px 0 var(--yel-2)}
+@media (max-width:760px){
+  .hlive-name{font-size:20px} .hlive-rec b{font-size:30px}
+  .hlive-main{padding-top:8px}
+  .hlive-foot .btn.primary{padding-left:12px;padding-right:12px}
+}
+@media (prefers-reduced-motion:reduce){ .hlive-badge i{animation:none} }
+.hlive-rounds .res-pill.W{background:#dff5e6;color:#1d7a3a} .hlive-rounds .res-pill.L{background:#ffe1e4;color:#c01d2e} .hlive-rounds .res-pill.T,.hlive-rounds .res-pill.id{background:#eef0f4;color:#4a5160}
+.hlive-deck .dsp{width:auto;min-width:0;height:30px} .hlive-deck .dsp .spr{width:30px;height:30px} .hlive-deck .dsp:empty{display:none}
