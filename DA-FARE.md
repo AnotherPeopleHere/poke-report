@@ -13,7 +13,6 @@ Ultimo aggiornamento: 2026-12-08
 
 | # | Cosa | Stato | Prossimo passo |
 |---|---|---|---|
-| 4 | **I tuoi risultati del gruppo nel Laboratorio.** Nei matchup, accanto ai dati online, il record del gruppo con quel mazzo contro ogni avversario (per esempio "nel gruppo 3-1 (75%)"), e in alto la percentuale del gruppo con quel mazzo. | serve una prova | Aprire il Laboratorio sull'archetipo che il gruppo gioca di più e controllare che i record tornino con la pagina Gruppo. |
 | 5 | **App Android vera** (stesso codice, impacchettato con Capacitor): timer che scorre nella notifica e allarme di fine round garantito anche offline. | da decidere | Dipende da quanti nel gruppo usano Android. |
 | 6 | **Torneo live: round previsti e record per il top cut.** | in pausa | Messo da parte: il numero di round cambia da torneo a torneo. |
 | 7 | **Versione alternativa di una carta non selezionabile** (la illustrazione alternativa SVP 189). Potrebbe riguardare anche altre carte. | in pausa | Lasciato per il momento, su tua scelta. |
@@ -32,6 +31,7 @@ In pausa dal 2026-12-08: per ora si lavora su Poke Report.
 
 ## Fatti
 
+- 2026-12-08 · Laboratorio: i risultati del gruppo accanto ai dati online (record per matchup e percentuale del gruppo con il mazzo).
 - 2026-12-08 · Contatore di utilizzo anonimo: aperture, pagine e azioni, con la sezione Statistiche nel profilo (solo per l'amministratore).
 - 2026-12-08 · Controllo automatico del sito: a ogni modifica apre tutte le pagine su un telefono simulato; i dati nuovi vengono salvati solo se il sito si apre ancora (altrimenti arriva un'email da GitHub).
 - 2026-12-08 · Notifiche con l'app chiusa: arrivano la prova e la fine del timer (avviato dall'app o dalla notifica). La vibrazione la decide il telefono, nelle impostazioni delle notifiche del sito.
