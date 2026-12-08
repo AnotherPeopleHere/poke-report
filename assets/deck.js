@@ -657,6 +657,9 @@ function openDeck(x, v, isNew){
   deck=clean({id:x.id||App.uid(), name:x.name, cards:(x.cards||[]).slice()});
   $('#deckName').value=deck.name; closeDrawer(); view='grid';
   if(isNew) persist(true); else setSaved('saved');
+  // an existing deck opens on its summary (Mazzo); a new or empty one on the cards to add (Carte)
+  const tab = deck.cards.length ? 'deck' : 'pool';
+  document.querySelectorAll('#tabs button[data-t]').forEach(b=>b.setAttribute('aria-selected', b.dataset.t===tab));
   changed(); showView(v||'edit');
 }
 function openSaved(x){ openDeck(x,'edit'); }
