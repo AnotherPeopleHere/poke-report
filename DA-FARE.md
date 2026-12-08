@@ -15,7 +15,7 @@ Ultimo aggiornamento: 2026-12-08
 |---|---|---|---|
 | 5 | **App Android vera** (stesso codice, impacchettato con Capacitor): timer che scorre nella notifica e allarme di fine round garantito anche offline. | da decidere | Dipende da quanti nel gruppo usano Android. |
 | 6 | **Torneo live: round previsti e record per il top cut.** | in pausa | Messo da parte: il numero di round cambia da torneo a torneo. |
-| 7 | **Versione alternativa di una carta non selezionabile** (la illustrazione alternativa SVP 189). Potrebbe riguardare anche altre carte. | in pausa | Lasciato per il momento, su tua scelta. |
+| 7 | **Versioni alternative delle carte.** Le 67 promo SVP e MEP senza immagine ora hanno la scansione e si scelgono con le freccette; importando una lista con "SVP 189" il mazzo mostra proprio quella versione. | serve una prova | Importare una lista con N's Zorua SVP 189 e controllare la carta nel mazzo e le freccette delle versioni. |
 
 ## Simulatore e bot
 

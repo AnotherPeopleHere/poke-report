@@ -548,8 +548,11 @@ function byAnyName(raw){
   }
   return null;
 }
+// the print a list line names ("SVP 189", "PR-SV 189", "ASC 136"): its picture becomes the card's chosen version
+function printOf(c, code, num){ code=code.toUpperCase(); num=String(num).toUpperCase(); const n0=num.replace(/^0+(?=\d)/,'');
+  return c.prints.find(p=>{ const k=String(p[0]).toUpperCase(), n=String(p[1]).toUpperCase(); return (n===num||n===n0) && (k===code || (k==='PR-SV'&&code==='SVP') || (k==='MEP'&&code==='PR-ME')); }); }
 function parseList(text){
-  const out=[], unknown=[];
+  const out=[], unknown=[], arts={};
   text.split(/\r?\n/).forEach(line=>{
     const l=line.trim().replace(/^[*•\-–]+\s*/,''); if(!l) return;
     if(/^(pok[eé]mon|trainers?|allenatori|allenatore|energ\w*|total cards|carte totali|totale)\s*[:(]?\s*\d*\s*\)?$/i.test(l)) return;
@@ -562,11 +565,12 @@ function parseList(text){
       const byPrint=PRINT_IDX.get((pm[2]+' '+pm[3].replace(/^0+(?=\d)/,'')).toUpperCase()) || PRINT_IDX.get((pm[2]+' '+pm[3]).toUpperCase());
       const byName=byAnyName(pm[1]);
       c = (byPrint && (!byName || byName.name===byPrint.name)) ? byPrint : (byName || byPrint);
+      if(c && c===byPrint){ const pr=printOf(c, pm[2], pm[3]); if(pr && pr[6]) arts[c.key]=pr; }
     }
     if(!c) c=byAnyName(rest);
     if(c) for(let i=0;i<q;i++) out.push(c.key); else unknown.push(l);
   });
-  return {out,unknown};
+  return {out,unknown,arts};
 }
 const dlg=$('#dlg'), body=$('#dlgBody');
 function openDlg(html,bind){ body.innerHTML=html; bind&&bind(); dlg.showModal(); }
@@ -605,7 +609,7 @@ $('#bImport').addEventListener('click',()=>{
     let confirmed=false;
     $('#lIn').addEventListener('input',()=>{ confirmed=false; $('#doImp').textContent='Importa'; $('#impList').innerHTML=''; });
     $('#doImp').addEventListener('click',()=>{
-      const {out,unknown}=parseList($('#lIn').value);
+      const {out,unknown,arts}=parseList($('#lIn').value);
       if(!out.length){ $('#impMsg').textContent='Non ho riconosciuto nessuna carta legale in Standard.'; return; }
       if(unknown.length && !confirmed){
         confirmed=true; $('#impMsg').textContent='';
@@ -613,6 +617,7 @@ $('#bImport').addEventListener('click',()=>{
         $('#doImp').textContent=`Importa le altre ${out.length} carte`; return;
       }
       dlg.close();
+      Object.entries(arts).forEach(([k,p])=>{ const c=BY_KEY.get(k); if(c) setArt(c,p); });   // the versions named in the list
       if(dview==='edit' && deck.id){ snapshot('importazione'); deck.cards=out; if(fname) deck.name=fname; $('#deckName').value=deck.name; changed(); }
       else openDeck({id:App.uid(), name:fname||'Mazzo importato', cards:out}, 'edit', true);
       App.count && App.count('importa_mazzo'); toast(unknown.length?`Importato. ${unknown.length} righe non riconosciute (carte fuori Standard o scritte diversamente).`:'Mazzo importato', true);
