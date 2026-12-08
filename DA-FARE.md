@@ -13,7 +13,6 @@ Ultimo aggiornamento: 2026-12-08
 
 | # | Cosa | Stato | Prossimo passo |
 |---|---|---|---|
-| 2 | **Test automatici del sito.** Un controllo che a ogni modifica e a ogni aggiornamento dei dati apre le pagine principali (Home, Mazzi, Meta, Laboratorio, Tornei, Gruppo) e segnala errori, come la schermata nera di qualche settimana fa. | da fare | Il riepilogo mattutino fa già un controllo simile ogni giorno; questo lo farebbe a ogni modifica, prima che il sito venga aggiornato. |
 | 3 | **Contatore di utilizzo anonimo.** Quante persone aprono il sito e quali sezioni usano davvero, senza nomi né dati personali. | da fare | Decidere se serve: aiuta a capire dove conviene lavorare. |
 | 4 | **I tornei del gruppo nel Laboratorio.** Accanto ai dati online, i risultati del gruppo (per esempio "contro Dragapult online si vince il 45%, nel gruppo il 60%"). | da fare | — |
 | 5 | **App Android vera** (stesso codice, impacchettato con Capacitor): timer che scorre nella notifica e allarme di fine round garantito anche offline. | da decidere | Dipende da quanti nel gruppo usano Android. |
@@ -34,6 +33,7 @@ In pausa dal 2026-12-08: per ora si lavora su Poke Report.
 
 ## Fatti
 
+- 2026-12-08 · Controllo automatico del sito: a ogni modifica apre tutte le pagine su un telefono simulato; i dati nuovi vengono salvati solo se il sito si apre ancora (altrimenti arriva un'email da GitHub).
 - 2026-12-08 · Notifiche con l'app chiusa: arrivano la prova e la fine del timer (avviato dall'app o dalla notifica). La vibrazione la decide il telefono, nelle impostazioni delle notifiche del sito.
 - 2026-12-07 · Zoroark: energie per due attaccanti a turno (N's PP Up sul secondo Zoroark).
 - 2026-12-07 · Bot circa 3 volte più veloce; il bot pensa in un Web Worker.

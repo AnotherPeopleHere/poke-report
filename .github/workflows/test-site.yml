@@ -1,0 +1,25 @@
+name: Controllo del sito
+
+# Opens the main pages on a simulated phone (tests/smoke.cjs) at every change to the site.
+# If something breaks, the run turns red and GitHub sends an email to the repository owner.
+on:
+  push:
+    branches: [main]
+    paths: ["index.html", "sw.js", "assets/**", "data/**", "tests/**", ".github/workflows/test-site.yml"]
+  workflow_dispatch: {}
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Playwright (Chromium)
+        run: |
+          npm install --no-save --no-audit --no-fund --prefix tests playwright@1.63.0
+          npx --prefix tests playwright install --with-deps chromium
+      - name: Pagine principali
+        run: node tests/smoke.cjs

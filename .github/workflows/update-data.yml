@@ -62,6 +62,17 @@ jobs:
           python scripts/fetch_online.py .cache/online
           python scripts/analyze.py .cache/online data/cards.json data/reco.json
 
+      # the new data are saved only if the site still opens with them (otherwise this run turns red and GitHub sends an email)
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Site check with the new data
+        run: |
+          npm install --no-save --no-audit --no-fund --prefix tests playwright@1.63.0
+          npx --prefix tests playwright install --with-deps chromium
+          node tests/smoke.cjs
+
       - name: Commit changes
         run: |
           git config user.name "poke-report-bot"
