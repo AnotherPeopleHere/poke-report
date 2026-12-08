@@ -2383,3 +2383,41 @@ header.site .tour-btn.new::after{background:var(--yel);box-shadow:0 0 0 2px var(
   #dvEdit .ed-band .deckname input{flex:1 1 100%}
   .ed-sum{margin-top:0}
 }
+
+/* ===== deck editor, list mode: the Pokédex "screen" with one card in big, and a compact list ===== */
+.dscreen{position:sticky;top:0;z-index:4;margin:10px 12px 4px;padding:10px;border-radius:20px;background:var(--accent);box-shadow:0 4px 0 var(--accent-2)}
+.ds-in{position:relative;display:grid;grid-template-columns:118px 1fr;gap:14px;align-items:start;padding:12px;border-radius:12px;border:5px solid #e9ecf2;background:#1f2a2a;color:#d8f5e0}
+.ds-img{padding:0;border:0;background:none;cursor:zoom-in;border-radius:7px;overflow:hidden;line-height:0;box-shadow:0 4px 12px rgba(0,0,0,.45)}
+.ds-img img{width:100%;aspect-ratio:63/88;object-fit:cover;display:block}
+.ds-img .card{width:100%;margin:0}
+.ds-info{min-width:0;display:flex;flex-direction:column;gap:4px;padding-right:22px}
+.ds-name{font:900 21px/1.1 var(--display);color:#fff;letter-spacing:-.01em}
+.ds-meta{font:500 11.5px var(--mono);opacity:.75}
+.ds-txt{margin:4px 0 2px;font-size:12.5px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.ds-txt b{color:#fff}
+.ds-ctl{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:6px}
+.ds-step{display:inline-flex;align-items:center;border:2px solid #3d4d4d;border-radius:10px;background:#2b3838;overflow:hidden}
+.ds-step button{width:32px;height:30px;border:0;background:none;color:#fff;font:700 17px var(--body);cursor:pointer}
+.ds-step button:disabled{opacity:.35}
+.ds-step b{min-width:24px;text-align:center;color:#fff;font-size:14px}
+.ds-q{font-size:12px;opacity:.7}
+.ds-more{margin-left:auto;border:0;border-radius:9px;padding:6px 11px;background:var(--yel);color:var(--yel-fg);font:700 12.5px var(--body);box-shadow:0 2px 0 var(--yel-2);cursor:pointer}
+.ds-x{position:absolute;top:6px;right:6px;width:26px;height:26px;border:0;border-radius:50%;background:rgba(255,255,255,.1);color:#d8f5e0;cursor:pointer;font-size:12px}
+.ds-open{display:flex;align-items:center;gap:8px;margin:10px 12px 4px;padding:8px 12px;border:2px dashed var(--line);border-radius:12px;background:none;color:var(--muted);font:600 13px var(--body);cursor:pointer}
+/* compact list, like the exported text: red count, name, print */
+#deckScroll .dlist{gap:0}
+#deckScroll .dlist li{grid-template-columns:22px 1fr auto;gap:10px;padding:7px 8px;border-radius:9px}
+#deckScroll .dlist li .cbar{display:none}
+#deckScroll .dlist li .q{font:800 14px var(--mono);color:var(--accent);text-align:left}
+#deckScroll .dlist li .nm{font-weight:600;display:flex;align-items:baseline;gap:8px}
+#deckScroll .dlist li .nm small{margin-left:auto;flex:none}
+#deckScroll .dlist li.on{background:var(--sunk);box-shadow:inset 3px 0 0 var(--accent)}
+#deckScroll .dlist li .ctl{opacity:.35;transition:opacity .15s}
+#deckScroll .dlist li:hover .ctl,#deckScroll .dlist li.on .ctl{opacity:1}
+@media (hover:none){ #deckScroll .dlist li .ctl{opacity:1} }
+@media (max-width:760px){
+  .dscreen{position:static;margin:8px 8px 4px;padding:8px}
+  .ds-in{grid-template-columns:92px 1fr;gap:10px;padding:10px}
+  .ds-name{font-size:18px}
+  .ds-txt{-webkit-line-clamp:2;font-size:12px}
+}

@@ -15,7 +15,7 @@ Ultimo aggiornamento: 2026-12-08
 |---|---|---|---|
 | 5 | **App Android vera** (stesso codice, impacchettato con Capacitor): timer che scorre nella notifica e allarme di fine round garantito anche offline. | da decidere | Dipende da quanti nel gruppo usano Android. |
 | 6 | **Torneo live: round previsti e record per il top cut.** | in pausa | Messo da parte: il numero di round cambia da torneo a torneo. |
-| 13 | **Nuovo look del sito** (direzione "Pokédex"), con le stesse funzioni di adesso. | in corso | Fatti il passo 1 (colori, caratteri, riquadri, pulsanti) e il passo 2 (barra rossa in alto, barra in basso sul telefono con la lente del Pokémon preferito). Pagine: fatta la Home; I miei mazzi in rifacimento (bozza scelta: libreria a vetrina B, editor lista C + griglia B): fatte la libreria a vetrina (colori delle cartelle, copertina con le carte) e l'intestazione dell'editor con la griglia; prossima la modalità lista con lo schermo. Prossime: le altre pagine una per una. |
+| 13 | **Nuovo look del sito** (direzione "Pokédex"), con le stesse funzioni di adesso. | in corso | Fatti il passo 1 (colori, caratteri, riquadri, pulsanti) e il passo 2 (barra rossa in alto, barra in basso sul telefono con la lente del Pokémon preferito). Pagine: fatta la Home; I miei mazzi in rifacimento (bozza scelta: libreria a vetrina B, editor lista C + griglia B): fatte la libreria a vetrina (colori delle cartelle, copertina con le carte), l'intestazione dell'editor, la griglia e la modalità lista con lo schermo. Prossime: le altre pagine una per una. |
 
 ## Simulatore e bot
 
