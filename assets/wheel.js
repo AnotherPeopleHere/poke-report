@@ -1,6 +1,6 @@
 /* ===== Phone navigation: a Poké Ball wheel. One Home button at the bottom; pressing it raises a ring of sections.
    Tap a section to go there; the centre (X) or a tap outside closes it. Home is the bottom slice.
-   The button hides while scrolling down and comes back when scrolling up.
+   The button sits in the middle of a red bar with the main sections; both hide while scrolling down and come back when scrolling up.
    To go back to the previous bottom bar, remove this file from the list of scripts in index.html. */
 (function(){
 "use strict";
@@ -20,7 +20,11 @@ function arc(a0,a1){ const [x0,y0]=pt(a0,R),[x1,y1]=pt(a1,R),[x2,y2]=pt(a1,RI),[
 
 document.body.classList.add('wheelnav');
 const fab=document.createElement('button'); fab.type='button'; fab.id='wfab'; fab.className='wfab'; fab.setAttribute('aria-label','Menu delle sezioni'); fab.setAttribute('aria-expanded','false');
-fab.innerHTML='<svg class="i"><use href="#i-home"/></svg>';
+fab.innerHTML='<span class="wf-mon"></span><svg class="i"><use href="#i-home"/></svg>';
+// the red bar behind the button: the four most used sections; all the others are on the wheel
+const bar=document.createElement('nav'); bar.className='wbar'; bar.setAttribute('aria-label','Sezioni principali');
+bar.innerHTML=[['home','i-home','Home'],['deck','i-deck','Mazzi'],null,['meta','i-chart','Meta'],['tornei','i-trophy','Tornei']]
+  .map(x=>x?`<a href="#${x[0]}" data-p="${x[0]}"><svg class="i"><use href="#${x[1]}"/></svg><span>${x[2]}</span></a>`:'<span class="wb-gap"></span>').join('');
 const ov=document.createElement('div'); ov.id='wheel'; ov.className='wheel'; ov.hidden=true;
 ov.innerHTML=`<div class="wh-sub" id="whSub"></div>
   <div class="wh-ring" role="menu" aria-label="Sezioni">
@@ -33,7 +37,7 @@ ov.innerHTML=`<div class="wh-sub" id="whSub"></div>
     </svg>
     <button type="button" class="wh-c" aria-label="Chiudi il menu"><span class="wh-mon" id="whMon"></span><span class="wh-x">✕</span><span class="wh-sel"></span></button>
   </div>`;
-document.body.append(ov, fab);
+document.body.append(bar, ov, fab);
 
 /* favourite Pokémon (chosen in the profile): shown animated in the centre of the open wheel, above the X */
 // full Pokédex (data/pokedex.json, built from PokeAPI): [english, italian, showdown id, PokeAPI id]
@@ -45,19 +49,22 @@ function monImg(m){ const id=m.sd || String(m.n).toLowerCase().replace(/[^a-z0-9
 // rebuilt only when the favourite changes: the animated sprite is not reloaded and decoded at every opening
 let monKey=null;
 function drawMon(){ const m=App.prefs().favMon, k=m?(m.sd||m.n):''; ov.classList.toggle('has-mon', !!m); if(k===monKey) return; monKey=k; document.getElementById('whMon').innerHTML = m ? monImg(m) : ''; }
-// desktop: the favourite Pokémon next to each page title; remembered for the opening animation too
-function mascots(){ const m=App.prefs().favMon;
+// the favourite Pokémon lives in the lenses: the one in the top bar (computer) and the round button at the bottom (phone);
+// remembered for the opening animation too
+let lensKey=null;
+function mascots(){ const m=App.prefs().favMon, k=m?(m.sd||m.n):'';
   // remember it for the opening animation (only set here: prefs may not be loaded yet; the profile's "Togli" clears it)
   try{ if(m && m.sd) localStorage.setItem('pr.mon', JSON.stringify({sd:m.sd, id:m.id||m.dex})); }catch(_){}
-  document.querySelectorAll('.page .pg-head h2, #greet').forEach(h=>{ let s=h.querySelector('.mascot'); if(!m){ if(s) s.remove(); return; }
-    if(!s){ s=document.createElement('span'); s.className='mascot'; s.setAttribute('aria-hidden','true'); h.appendChild(s); }
-    if(s.dataset.sd!==m.sd){ s.dataset.sd=m.sd; s.innerHTML=monImg(m); } }); }
+  fab.classList.toggle('has-mon', !!m);
+  if(k===lensKey) return; lensKey=k;
+  const hd=document.getElementById('hdLens'); if(hd) hd.innerHTML = m ? monImg(m) : '';
+  fab.querySelector('.wf-mon').innerHTML = m ? monImg(m) : ''; }
 App.drawMascots=mascots;
 App.monList=monList; App.monImg=monImg; App.drawMon=drawMon;
 const ring=ov.querySelector('.wh-ring'), sel=ov.querySelector('.wh-sel');
 let open=false, hot=-1;
 
-function show(){ if(open) return; open=true; pend=null; lock(true); fab.classList.remove('away'); drawSub(); drawMon(); mark(); ov.hidden=false; fab.classList.add('on'); fab.setAttribute('aria-expanded','true');
+function show(){ if(open) return; open=true; pend=null; lock(true); fab.classList.remove('away'); bar.classList.remove('away'); drawSub(); drawMon(); mark(); ov.hidden=false; fab.classList.add('on'); fab.setAttribute('aria-expanded','true');
   requestAnimationFrame(()=>requestAnimationFrame(()=>ov.classList.add('on'))); }   // contents ready before the first frame of the animation
 function hide(){ if(!open) return; open=false; pend=null; lock(false); ov.classList.remove('on'); fab.classList.remove('on'); fab.setAttribute('aria-expanded','false'); light(-1); setTimeout(()=>{ if(!open) ov.hidden=true; },260); }
 function light(i){ if(i===hot) return; hot=i; ov.querySelectorAll('.wh-s').forEach((g,k)=>g.classList.toggle('hot',k===i));
@@ -88,7 +95,7 @@ fab.addEventListener('contextmenu',e=>e.preventDefault()); ring.addEventListener
 // the button hides while scrolling down and comes back when scrolling up
 let lastY=scrollY;
 addEventListener('scroll',()=>{ const y=scrollY, d=y-lastY; if(Math.abs(d)<6) return;
-  fab.classList.toggle('away', d>0 && y>80 && !open); lastY=y; },{passive:true});
+  const away=d>0 && y>80 && !open; fab.classList.toggle('away', away); bar.classList.toggle('away', away); lastY=y; },{passive:true});
 ov.querySelector('.wh-c').addEventListener('click',hide);
 ov.addEventListener('click',e=>{ if(e.target===ov) hide(); });
 document.addEventListener('keydown',e=>{ if(e.key==='Escape') hide(); });
@@ -114,7 +121,8 @@ document.getElementById('whSub').addEventListener('click',e=>{ const b=e.target.
   SUB[pg].fn()(b.dataset.gtab); hide(); if(go2) location.hash=pg; else window.scrollTo({top:0,behavior:'smooth'}); });
 // closed button: the icon of the section you are on
 const ICON={home:'i-home',deck:'i-deck',lab:'i-lab',meta:'i-chart',consigli:'i-chart',news:'i-news',tornei:'i-trophy',gruppo:'i-group',metafy:'i-coach'};
-const setIcon=()=>fab.querySelector('use').setAttribute('href','#'+(ICON[App.page]||'i-home'));
+const setIcon=()=>{ fab.querySelector('use').setAttribute('href','#'+(ICON[App.page]||'i-home'));
+  const p=App.page==='consigli'?'meta':App.page; bar.querySelectorAll('a').forEach(a=>{ if(a.dataset.p===p) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current'); }); };
 setIcon();
 mascots();
 App.on(w=>{ if(w==='data') mascots(); if(w==='page'){ setIcon(); mark(); if(keep){ keep=false; setTimeout(drawSub,50); } else hide(); } });

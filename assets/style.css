@@ -1215,14 +1215,9 @@ button.sync.has-av .av{width:26px;height:26px;border-radius:50%;display:grid;pla
 }
 @media (max-width:760px){ .wfab{border:2px solid var(--accent)} }
 
-/* favourite Pokémon on the opening screen and next to page titles (desktop) */
+/* favourite Pokémon on the opening screen */
 .dex-logo.mon{background:none;display:grid;place-items:center}
 .dex-logo.mon img{width:100%;height:100%;image-rendering:pixelated;object-fit:contain;min-height:0}
-.mascot{display:none}
-@media (min-width:761px){
-  .mascot{display:inline-grid;place-items:end center;width:56px;height:56px;margin-left:10px;vertical-align:bottom;position:relative;top:4px}
-  .mascot img{max-width:56px;max-height:56px;image-rendering:pixelated;object-fit:contain;filter:drop-shadow(0 3px 3px rgba(0,0,0,.25))}
-}
 
 /* phone held upright: the device opens downwards like a flip phone and fills the screen */
 @media (max-width:760px) and (orientation:portrait){
@@ -2130,3 +2125,75 @@ input[type=search],.sbox{border-radius:12px}
 /* switches: yellow when on */
 .switch input:checked + .track{background:var(--yel)}
 .switch input:checked + .track::after{background:#fff}
+
+/* ===== New look, step 2: the red device bar and the navigation =====
+   The top bar is the red body of a Pokédex: the blue lens (with your favourite Pokémon on the computer) and three lights.
+   On the phone the sections are in a red bar at the bottom; the lens in its middle holds the favourite Pokémon and opens the wheel. */
+header.site{position:relative;background:var(--accent);color:#fff;
+  margin:calc(-1*max(12px,env(safe-area-inset-top,0px))) calc(-1*max(16px,env(safe-area-inset-right,0px))) 18px calc(-1*max(16px,env(safe-area-inset-left,0px)));
+  padding:calc(max(12px,env(safe-area-inset-top,0px)) + 8px) max(16px,env(safe-area-inset-right,0px)) 18px max(16px,env(safe-area-inset-left,0px));
+  border-radius:0 0 26px 26px;box-shadow:inset 0 -6px 0 var(--accent-2)}
+header.site .brand{gap:12px}
+header.site .brand h1{color:#fff;font-weight:900;letter-spacing:-.02em}
+header.site .brand small{color:rgba(255,255,255,.82)}
+.lens{width:50px;height:50px;flex:none;border-radius:50%;display:grid;place-items:center;overflow:hidden;
+  background:radial-gradient(circle at 34% 28%,#e4f5ff 0,#7cc2f5 22%,#2b8fe0 52%,#14589c 100%);border:3px solid #fff;box-shadow:0 0 0 2px var(--accent-2),0 3px 0 2px var(--accent-2)}
+.lens img{width:46px;height:46px;image-rendering:pixelated;object-fit:contain;filter:drop-shadow(0 2px 0 rgba(0,0,0,.28))}
+.dots{display:flex;gap:5px;align-self:flex-start;margin-top:2px}
+.dots i{width:10px;height:10px;border-radius:50%;background:#ff8a8a;box-shadow:inset 0 -2px 0 rgba(0,0,0,.18),0 0 0 1.5px var(--accent-2)}
+.dots i:nth-child(2){background:#ffd23f} .dots i:nth-child(3){background:#5fd16b}
+/* sections on the computer: white pill on a darker red track */
+header.site .sitenav{background:var(--accent-2);border:0;box-shadow:none;border-radius:14px}
+header.site .sitenav a{color:#ffe3e6}
+header.site .sitenav a:hover{background:rgba(255,255,255,.12)}
+header.site .sitenav .ind{background:#fff;border-radius:10px;box-shadow:0 2px 0 rgba(0,0,0,.18)}
+header.site .sitenav a[aria-current="page"]{color:#c01d2e}
+header.site .sitenav:not(.ready) a[aria-current="page"]{background:#fff}
+/* account and round buttons: darker red, white icons */
+header.site button.sync{background:var(--accent-2);border:0;box-shadow:none;color:#fff}
+header.site button.sync:hover{background:color-mix(in srgb,var(--accent-2) 80%,#000)}
+header.site .sync i{background:rgba(255,255,255,.6)} header.site .sync.cloud i{background:#7be495}
+header.site .tour-btn{background:var(--accent-2);border:0;box-shadow:none;color:#fff}
+header.site .tour-btn:hover{color:#fff;background:color-mix(in srgb,var(--accent-2) 80%,#000)}
+header.site .news-btn{color:var(--yel)}
+header.site .tour-btn.new::after{background:var(--yel);box-shadow:0 0 0 2px var(--accent)}
+@media (max-width:760px){
+  header.site{flex-wrap:nowrap;gap:8px;padding-bottom:16px;margin-bottom:16px}
+  header.site .brand{gap:9px;min-width:0;flex:1}
+  header.site .brand h1{font-size:21px;white-space:nowrap}
+  header.site .brand small{display:none}
+  header.site .lens{width:38px;height:38px}
+  header.site .lens img{display:none}
+  header.site .dots{gap:4px} header.site .dots i{width:8px;height:8px}
+  header.site button.sync{max-width:110px;padding:6px 10px}
+  header.site .news-btn{margin-left:0}
+}
+/* phone: red bottom bar with the lens in the middle */
+.wbar{display:none}
+@media (max-width:760px){
+  body.wheelnav{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}
+  body.wheelnav .wbar{display:grid;grid-template-columns:1fr 1fr 78px 1fr 1fr;align-items:center;position:fixed;z-index:58;left:12px;right:12px;
+    bottom:calc(14px + env(safe-area-inset-bottom,0px));height:62px;padding:0 4px;border-radius:24px;background:var(--accent);
+    box-shadow:0 6px 0 var(--accent-2),0 12px 26px rgba(0,0,0,.28);transition:transform .3s cubic-bezier(.3,1.4,.5,1),opacity .2s}
+  .wbar a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:50px;margin:0 2px;border-radius:16px;
+    color:#ffdde1;font:600 11px var(--body);text-decoration:none;-webkit-tap-highlight-color:transparent;transition:background .2s,color .2s}
+  .wbar a .i{width:21px;height:21px}
+  .wbar a[aria-current="page"]{background:#fff;color:#c01d2e;box-shadow:0 2px 0 rgba(0,0,0,.18)}
+  .wbar a:active{transform:scale(.94)}
+  .wbar.away{transform:translateY(160%);opacity:0;pointer-events:none}
+  .wfab{bottom:calc(36px + env(safe-area-inset-bottom,0px));width:68px;height:68px;margin-left:-34px;overflow:hidden;
+    background:radial-gradient(circle at 34% 28%,#e4f5ff 0,#7cc2f5 22%,#2b8fe0 52%,#14589c 100%);border:4px solid #fff;
+    box-shadow:0 0 0 3px var(--accent-2),0 8px 18px rgba(0,0,0,.3)}
+  .wfab .i{color:#fff;filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))}
+  .wf-mon{display:none}
+  .wfab.has-mon .wf-mon{display:grid;place-items:center;width:100%;height:100%}
+  .wfab.has-mon .wf-mon img{width:58px;height:58px;image-rendering:pixelated;object-fit:contain;filter:drop-shadow(0 2px 0 rgba(0,0,0,.28))}
+  .wfab.has-mon > .i{display:none}
+  .toast,.toast[popover]{bottom:calc(104px + env(safe-area-inset-bottom,0px))}
+}
+@media (max-width:760px) and (prefers-reduced-motion:reduce){ .wbar{transition:none} }
+@media (min-width:761px) and (max-width:1499px){ header.site .brand small{display:none} }
+@media (min-width:761px) and (max-width:1199px){
+  header.site .sitenav{order:3;width:100%;margin-right:0}
+  header.site #acct{margin-left:auto}
+}
