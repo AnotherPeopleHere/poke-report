@@ -33,6 +33,31 @@ function rows(L, id){
 const tag = x => x.mirror ? ['mir','Mirror'] : x.g<20 ? ['few','Pochi dati'] : x.adj<.47 ? ['bad','Debole'] : x.adj>.53 ? ['good','Favorevole'] : ['even','Pari'];
 const spr = n => `<span class="sprs">${DL.archSprites ? DL.archSprites(n) : ''}</span>`;
 
+/* ---------- the group's own results, next to the online ones: the rounds of the tournaments your friends share (same group
+   code, the database decides what is visible), yours included. Live tournaments still in progress, byes and IDs are left out. */
+let GR = null, grBusy = false;
+function groupRounds(){
+  const p = App.Store && App.Store.profile;
+  if(GR || grBusy || !App.Store.user || !p || !p.group_code) return GR;
+  grBusy = true;
+  App.Store.group().then(g => { const out = [];
+    ((g && g.tournaments) || []).filter(t => !t.ongoing).forEach(t => (t.rounds || []).forEach(x => {
+      if(x.bye || x.id || !x.opp || !t.deckName) return; const r = App.T.roundRes(x); if(!r) return;
+      out.push({me:key(t.deckName), opp:key(x.opp), r}); }));
+    GR = out; grBusy = false; if(App.page === 'lab' && tab === 'weak' && SRC !== 'card') drawWeak(); })
+  .catch(() => { GR = []; grBusy = false; });
+  return null;
+}
+App.on(w => { if(w === 'group' || w === 'data') GR = null; });   // a round saved or a new group: read again next time
+function groupRec(me, opp){
+  if(!GR) return null; const m = key(me), o = opp ? key(opp) : null, a = {W:0, L:0, T:0, n:0};
+  GR.forEach(x => { if(x.me === m && (!o || x.opp === o)){ a[x.r]++; a.n++; } });
+  return a.n ? a : null;
+}
+const gRate = a => (a.W + .5*a.T) / a.n;
+const gCls = a => a.n < 3 ? '' : gRate(a) >= .55 ? 'good' : gRate(a) < .45 ? 'bad' : '';
+const gTxt = (a, simple) => !a ? '' : ` · <span class="lr-grp ${gCls(a)}" title="Risultati del tuo gruppo con questo matchup">nel gruppo ${a.W}-${a.L}${a.T?'-'+a.T:''}${!simple && a.n>=3 ? ` (${pct(gRate(a))})` : ''}</span>`;
+
 function draw(){ if(SRC==='card') return drawCard(); if(tab==='tech') return drawTech(); if(tab==='ideas') return drawIdeas(); drawWeak(); }
 // "in parole semplici": the conclusion first (shown with the Semplice language; Esperto goes straight to the numbers)
 const names = L => L.map(x=>`<b>${esc(x)}</b>`).join(L.length>2?', ':' e ').replace(/, ([^,]*)$/,' e $1');
@@ -88,22 +113,25 @@ function drawWeak(){
   const list=R.list.filter(x=>x.o.share>=.004 || x.g>=20).sort(sortBy==='risk' ? (a,b)=>b.risk-a.risk : (a,b)=>b.o.share-a.o.share);
   const fc = R.field>=.52 ? 'good' : R.field<.48 ? 'bad' : '';
   const W=LAB.window||{};
+  groupRounds(); const GA = groupRec(R.me.name);
+  const gTile = GA ? `<div><span>Nel tuo gruppo</span><b class="num ${gCls(GA)}">${GA.n>=3?pct(gRate(GA),0):GA.W+'-'+GA.L+(GA.T?'-'+GA.T:'')}</b><small>${GA.W}-${GA.L}-${GA.T} in ${GA.n} ${GA.n===1?'round':'round'} con questo mazzo</small></div>` : '';
+  const gFoot = GA ? ' “Nel gruppo” sono i round dei tornei che tu e i tuoi amici condividete nel Gruppo (vittorie-sconfitte-pareggi).' : '';
   if(S()){ const L=R.list.filter(x=>!x.mirror && x.o.share>=.01).sort((a,b)=>b.o.share-a.o.share).slice(0,12);
     box.innerHTML = `<div class="lab-who">${spr(R.me.name)}<div><b>${esc(R.me.name)}</b><small class="src">il tuo ${App.gl('archetipo','archetipo')}</small></div>${pick}</div>${plainWeak(R, weak)}
       <div class="lab-h"><h3>Contro chi giocherai più spesso</h3></div>
       <div class="sw-list">${L.map(x=>{ const [c,t]= x.g<20?['few','Pochi dati']:x.adj<.47?['bad','Difficile']:x.adj>.53?['good','Favorevole']:['even','Alla pari'];
-        return `<div class="sw-r">${spr(x.o.name)}<div><b>${esc(x.o.name)}</b><small class="src">${freq(x.o.share)}</small></div><span class="sw-t ${c}">${t}</span>${trainBtn(x.o.id, '')}</div>`; }).join('')}</div>${tradeBox(weak)}${toExpert}`;
+        return `<div class="sw-r">${spr(x.o.name)}<div><b>${esc(x.o.name)}</b><small class="src">${freq(x.o.share)}${gTxt(groupRec(R.me.name, x.o.name), true)}</small></div><span class="sw-t ${c}">${t}</span>${trainBtn(x.o.id, '')}</div>`; }).join('')}</div>${tradeBox(weak)}${toExpert}`;
     return; }
   box.innerHTML = `<div class="lab-who">${spr(R.me.name)}<div><b>${esc(R.me.name)}</b><small class="src">${pct(R.me.share,1)} dei giocatori · ${R.me.players.toLocaleString('it-IT')} liste</small></div>${pick}</div>
     ${plainWeak(R, weak)}
-    <div class="lab-sum"><div><span>Contro il ${App.gl("meta","meta")}</span><b class="num ${fc}">${pct(R.field,1)}</b><small>vittorie attese, pesate su quanto è giocato ogni mazzo</small></div>
-      <div><span>I tuoi punti deboli</span>${weak.length?`<div class="lab-weak">${weak.map(x=>`<span class="lw">${spr(x.o.name)}<b>${esc(x.o.name)}</b><em class="num">${pct(x.adj)}</em></span>`).join('')}</div>`:'<b class="good" style="font-size:16px">Nessun matchup davvero sfavorevole</b>'}</div></div>
+    <div class="lab-sum${GA?' g3':''}"><div><span>Contro il ${App.gl("meta","meta")}</span><b class="num ${fc}">${pct(R.field,1)}</b><small>vittorie attese, pesate su quanto è giocato ogni mazzo</small></div>
+      ${gTile}<div><span>I tuoi punti deboli</span>${weak.length?`<div class="lab-weak">${weak.map(x=>`<span class="lw">${spr(x.o.name)}<b>${esc(x.o.name)}</b><em class="num">${pct(x.adj)}</em></span>`).join('')}</div>`:'<b class="good" style="font-size:16px">Nessun matchup davvero sfavorevole</b>'}</div></div>
     ${tradeBox(weak)}
     <div class="lab-h"><h3>${App.gl('matchup','Matchup')} contro il meta</h3><div class="seg" id="labSort"><button type="button" data-s="risk" aria-pressed="${sortBy==='risk'}">Per impatto</button><button type="button" data-s="share" aria-pressed="${sortBy==='share'}">Più giocati</button></div></div>
     <div class="lab-rows">${list.map(x=>{ const [tc,tl]=tag(x), v=x.mirror?.5:x.adj, w=Math.min(50,Math.abs(v-.5)*200);
-      return `<div class="lab-r ${tc}">${spr(x.o.name)}<div class="lr-n"><b>${esc(x.o.name)}</b><small class="src">lo incontri nel ${pct(x.o.share,1)}${x.g?` · ${x.r[0]}-${x.r[1]}-${x.r[2]} in ${x.g} partite`:' · nessuna partita'}</small></div>
+      return `<div class="lab-r ${tc}">${spr(x.o.name)}<div class="lr-n"><b>${esc(x.o.name)}</b><small class="src">lo incontri nel ${pct(x.o.share,1)}${x.g?` · ${x.r[0]}-${x.r[1]}-${x.r[2]} in ${x.g} partite`:' · nessuna partita'}${gTxt(groupRec(R.me.name, x.o.name))}</small></div>
         <div class="lr-bar" title="${tl}"><i class="${v>=.5?'up':'dn'}" style="width:${w}%"></i></div><b class="lr-w num">${x.mirror?'—':x.g?pct(v):'—'}</b><span class="lr-t">${tl}</span>${trainBtn(x.o.id, '')}</div>`; }).join('')}</div>
-    <p class="src lab-foot">Dati dei tornei online di Limitless: ${W.tournaments||'?'} tornei, ${(W.players||0).toLocaleString('it-IT')} giocatori, ${esc(W.from||'')} – ${esc(W.to||'')}. Le percentuali sono “smussate” verso il 50% quando le partite sono poche. Ordinando per impatto, in alto trovi i matchup che ti costano di più: sfavorevoli e frequenti.</p>`;
+    <p class="src lab-foot">Dati dei tornei online di Limitless: ${W.tournaments||'?'} tornei, ${(W.players||0).toLocaleString('it-IT')} giocatori, ${esc(W.from||'')} – ${esc(W.to||'')}. Le percentuali sono “smussate” verso il 50% quando le partite sono poche. Ordinando per impatto, in alto trovi i matchup che ti costano di più: sfavorevoli e frequenti.${gFoot}</p>`;
 }
 
 /* ---------- Tech: cards that, inside your archetype, go with better results against the opponents you choose ---------- */

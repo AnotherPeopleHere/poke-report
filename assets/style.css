@@ -2069,3 +2069,8 @@ dialog.stdlg #dlgBody{flex:1;min-height:0;overflow:hidden;overflow:clip;display:
 .st-table table{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}
 .st-table td,.st-table th{padding:4px 6px;border-bottom:1px solid var(--line);text-align:left}
 .st-table td:last-child,.st-table th:last-child{text-align:right;font-variant-numeric:tabular-nums}
+/* Lab: the group's own results next to the online ones */
+.lab-sum.g3{grid-template-columns:auto auto}
+.lab-sum.g3 > div:last-child{grid-column:1 / -1}
+.lr-grp{white-space:nowrap;font-weight:600;color:var(--fg)}
+.lr-grp.good{color:var(--ok)} .lr-grp.bad{color:var(--bad)}

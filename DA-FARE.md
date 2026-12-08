@@ -13,7 +13,7 @@ Ultimo aggiornamento: 2026-12-08
 
 | # | Cosa | Stato | Prossimo passo |
 |---|---|---|---|
-| 4 | **I tornei del gruppo nel Laboratorio.** Accanto ai dati online, i risultati del gruppo (per esempio "contro Dragapult online si vince il 45%, nel gruppo il 60%"). | da fare | — |
+| 4 | **I tuoi risultati del gruppo nel Laboratorio.** Nei matchup, accanto ai dati online, il record del gruppo con quel mazzo contro ogni avversario (per esempio "nel gruppo 3-1 (75%)"), e in alto la percentuale del gruppo con quel mazzo. | serve una prova | Aprire il Laboratorio sull'archetipo che il gruppo gioca di più e controllare che i record tornino con la pagina Gruppo. |
 | 5 | **App Android vera** (stesso codice, impacchettato con Capacitor): timer che scorre nella notifica e allarme di fine round garantito anche offline. | da decidere | Dipende da quanti nel gruppo usano Android. |
 | 6 | **Torneo live: round previsti e record per il top cut.** | in pausa | Messo da parte: il numero di round cambia da torneo a torneo. |
 | 7 | **Versione alternativa di una carta non selezionabile** (la illustrazione alternativa SVP 189). Potrebbe riguardare anche altre carte. | in pausa | Lasciato per il momento, su tua scelta. |
