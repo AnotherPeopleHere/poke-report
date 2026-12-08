@@ -20,7 +20,7 @@ function arc(a0,a1){ const [x0,y0]=pt(a0,R),[x1,y1]=pt(a1,R),[x2,y2]=pt(a1,RI),[
 
 document.body.classList.add('wheelnav');
 const fab=document.createElement('button'); fab.type='button'; fab.id='wfab'; fab.className='wfab'; fab.setAttribute('aria-label','Menu delle sezioni'); fab.setAttribute('aria-expanded','false');
-fab.innerHTML='<span class="wf-mon"></span><svg class="i"><use href="#i-home"/></svg><span class="wf-badge" aria-hidden="true"><i></i><i></i><i></i></span>';
+fab.innerHTML='<span class="wf-mon"></span><svg class="i"><use href="#i-home"/></svg>';
 // the red bar behind the button: the four most used sections; all the others are on the wheel
 const bar=document.createElement('nav'); bar.className='wbar'; bar.setAttribute('aria-label','Sezioni principali');
 // the four shortcuts around the Menu button can be chosen in the settings (saved on this device)
@@ -140,7 +140,6 @@ const setIcon=()=>{
   const extra=!bar.querySelector('a[aria-current]'), lbl=document.getElementById('wbLbl');
   fab.querySelector('use').setAttribute('href','#'+(extra ? (ICON[p]||'i-grid') : 'i-grid'));   // in the bar: a neutral menu icon
   lbl.textContent = extra ? ((SECT[p]||[])[1]||'Menu') : 'Menu'; bar.classList.toggle('extra', extra); fab.classList.toggle('extra', extra);
-  fab.querySelector('.wf-badge').innerHTML = extra ? `<svg class="i"><use href="#${ICON[p]||'i-home'}"/></svg>` : '<i></i><i></i><i></i>';
   fab.setAttribute('aria-label', extra ? `Menu delle sezioni (sei in ${(SECT[p]||[])[1]||p})` : 'Menu delle sezioni'); };
 setIcon();
 mascots();
