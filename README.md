@@ -42,6 +42,7 @@ Si usa dal browser o dal telefono, anche aggiunto alla schermata Home come un'ap
    - crea un token *fine-grained* (*GitHub → Settings → Developer settings → Fine-grained tokens*) con accesso **solo** a quel repository e permessi *Contents* e *Issues* in lettura e scrittura;
    - in Supabase esegui `supabase/segnala.sql`; in *Edge Functions → Secrets* aggiungi `FEEDBACK_GITHUB_TOKEN` (il token) e `FEEDBACK_REPO` (es. `AnotherPeopleHere/poke-feedback`);
    - crea la Edge Function `segnala` con il codice di `supabase/functions/segnala/index.ts` e, nelle sue impostazioni, disattiva *Verify JWT* (si può segnalare anche senza account).
+   - **contatore di utilizzo anonimo** (facoltativo): in Supabase esegui `supabase/stats.sql`, dopo aver scritto in fondo l'email del tuo account; nel tuo profilo compare la sezione *Statistiche*.
    Al massimo 6 segnalazioni all’ora per connessione; se GitHub non risponde la segnalazione resta intera nella tabella `bug_reports`.
 
 Il link per entrare via email usa il servizio di posta integrato di Supabase, che invia un numero limitato di email all'ora: per un gruppo di amici basta. Per volumi maggiori si può collegare un proprio SMTP in *Authentication → Emails*.

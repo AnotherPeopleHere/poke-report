@@ -70,7 +70,7 @@ function startForm(){
     const type=$('#lvType').value, d=decks.find(x=>x.id===$('#lvDeck').value);
     const t={id:App.uid(), name, date:$('#lvDate').value||today(), type, players:'', deckId:'', deckName:'', placement:'', topcut:false, rounds:[], manual:null, notes:'', created:Date.now(), ongoing:true, bo:T.BIG_EVENTS.includes(type)?'bo3':'bo1'};
     setDeck(t.id, {deckId:d?d.id:'', deckName:$('#lvArch').value.trim()||(d?d.name:'')});
-    await save(t); view(t.id); notify();
+    await save(t); view(t.id); notify(); App.count && App.count('torneo_live');
   });
 }
 

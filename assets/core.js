@@ -203,6 +203,7 @@ const App = window.App = {
 /* ---------- the simulator (../poke-sim/, same site): “Allenati” opens it with the two decks already chosen ----------
    me / opp: {kind:'arch', id} (the typical list of an archetype of the meta) or {name, cards:[card keys]}; opp may be null */
 App.train = (me, opp) => {
+  App.count && App.count('allenati');
   try{ localStorage.setItem('pokesim.start', JSON.stringify({me, opp:opp||null, at:Date.now()})); }catch(_){}
   location.href = '../poke-sim/#allenati';
 };
@@ -364,6 +365,7 @@ function settingsHtml(){
     <div class="pf-row"><div><b>Glossario</b><span class="hint">Le parole da giocatore spiegate in breve.</span></div><button type="button" class="btn small" id="pfGloss">Apri</button></div>
     <div class="pf-row"><div><b>Guide delle pagine</b><span class="hint">Segna di nuovo tutte le guide come da vedere.</span></div><button type="button" class="btn small" id="pfTours">Mostra di nuovo</button></div>
     <div class="pf-row"><div><b>Segnala un problema</b><span class="hint">Qualcosa non funziona? Raccontacelo, con una schermata.</span></div><button type="button" class="btn small" id="pfBug">Segnala</button></div>
+    <p class="hint" style="margin:0">Per capire dove migliorare il sito contiamo, in forma anonima, quante volte vengono aperte le pagine: solo totali per giorno, nessun dato su chi le apre.</p>
   </section>`;
 }
 function bindSettings(){
@@ -428,6 +430,10 @@ function accountDialog(){
   d.classList.add('sheet','pfdlg'); d.addEventListener('close',()=>d.classList.remove('pfdlg'),{once:true});
   d.classList.add('sheet'); d.addEventListener('close',()=>d.classList.remove('sheet'),{once:true}); bindSettings();
   d.showModal();
+  // the usage counter (assets/stats.js): only the accounts in stats_admins see this section
+  if(App.statsAdmin) App.statsAdmin().then(ok=>{ if(!ok || !d.open || !$('.pf-body')) return;
+    $('.pf-body').insertAdjacentHTML('afterbegin', `<section class="pf-sec"><h3>Statistiche</h3><div class="pf-row"><div><b>Uso del sito</b><span class="hint">Aperture e pagine viste negli ultimi 30 giorni. Conteggi anonimi, li vedi solo tu.</span></div><button type="button" class="btn small" id="pfStats">Apri</button></div></section>`);
+    $('#pfStats').addEventListener('click',()=>{ d.close(); setTimeout(()=>App.openStats(),280); }); }).catch(()=>{});
   $('#pfSave').addEventListener('click', async ()=>{
     const group=$('#pfGroup').value.trim().toLowerCase().replace(/\s+/g,'-');
     const ok = await Store.saveProfile({display_name:$('#pfName').value.trim()||null, group_code:group||null, share_stats:$('#pfShare').checked});

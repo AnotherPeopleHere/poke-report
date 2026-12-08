@@ -598,7 +598,7 @@ $('#bImport').addEventListener('click',()=>{
   ()=>{
     const read=f=>{ if(!f) return; fname=f.name.replace(/\.txt$/i,''); const r=new FileReader(); r.onload=()=>{ $('#lIn').value=r.result; }; r.readAsText(f); };
     $('#lFile').addEventListener('change',e=>read(e.target.files[0]));
-    const img=f=>{ if(!f) return; dlg.close(); DeckLab.fromImage(f); };
+    const img=f=>{ if(!f) return; dlg.close(); App.count && App.count('importa_foto'); DeckLab.fromImage(f); };
     $('#iFile').addEventListener('change',e=>img(e.target.files[0]));
     const di=$('#dropI'); di.addEventListener('dragover',e=>{ e.preventDefault(); di.classList.add('over'); }); di.addEventListener('dragleave',()=>di.classList.remove('over')); di.addEventListener('drop',e=>{ e.preventDefault(); di.classList.remove('over'); img(e.dataTransfer.files[0]); });
     const d=$('#dropF'); d.addEventListener('dragover',e=>{ e.preventDefault(); d.classList.add('over'); }); d.addEventListener('dragleave',()=>d.classList.remove('over')); d.addEventListener('drop',e=>{ e.preventDefault(); d.classList.remove('over'); read(e.dataTransfer.files[0]); });
@@ -615,7 +615,7 @@ $('#bImport').addEventListener('click',()=>{
       dlg.close();
       if(dview==='edit' && deck.id){ snapshot('importazione'); deck.cards=out; if(fname) deck.name=fname; $('#deckName').value=deck.name; changed(); }
       else openDeck({id:App.uid(), name:fname||'Mazzo importato', cards:out}, 'edit', true);
-      toast(unknown.length?`Importato. ${unknown.length} righe non riconosciute (carte fuori Standard o scritte diversamente).`:'Mazzo importato', true);
+      App.count && App.count('importa_mazzo'); toast(unknown.length?`Importato. ${unknown.length} righe non riconosciute (carte fuori Standard o scritte diversamente).`:'Mazzo importato', true);
     });
   });
 });
