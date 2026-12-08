@@ -2375,3 +2375,11 @@ header.site .tour-btn.new::after{background:var(--yel);box-shadow:0 0 0 2px var(
 }
 .ed-band .back{width:42px;height:42px;padding:0;justify-content:center} .ed-band .back .lbl{display:none}
 @media (max-width:760px){ .ed-id{padding-right:72px} .ed-cover{width:82px;right:4px} .ed-cover .lb-c{width:62%} }
+@media (max-width:760px){
+  /* phone: the name gets the whole line; "Legale" and 60/60 go on the line below */
+  .ed-id{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+  .ed-fold{flex:1 1 100%}
+  #dvEdit .ed-band .deckname{display:contents}
+  #dvEdit .ed-band .deckname input{flex:1 1 100%}
+  .ed-sum{margin-top:0}
+}
