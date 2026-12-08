@@ -482,7 +482,14 @@ function wHtml(w,i,L,cols){ const def=W[w.id]; let inner; try{ inner=def.render(
   const same = cols>1 ? L.map((x,k)=>[x,k]).filter(([x])=>x.col===w.col).map(([,k])=>k) : L.map((x,k)=>k), pos=same.indexOf(i);
   return `<section class="widget${w.wide&&cols===1?' wide':''}" data-w="${i}" data-wid="${w.id}"><header><span class="wgrip" aria-hidden="true" title="Trascina per spostare">⋮⋮</span><h3>${esc(def.title)}</h3>${def.go?`<a class="link go" href="${def.go}">Apri →</a>`:''}
       <span class="wctl"><button type="button" data-wa="up" aria-label="Sposta su" ${pos===0?'disabled':''}>↑</button><button type="button" data-wa="down" aria-label="Sposta giù" ${pos===same.length-1?'disabled':''}>↓</button>${cols===1?'<button type="button" data-wa="wide" aria-label="Allarga o stringi">⇔</button>':''}<button type="button" class="rm" data-wa="rm" aria-label="Togli il widget">✕</button></span></header>${inner}</section>`; }
+// the greeting at the top of the Home: your name when signed in, and today's date
+function greet(){ const P=App.Store.user && App.Store.profile, n=P && P.display_name;
+  const d=new Date().toLocaleDateString('it-IT',{weekday:'long', day:'numeric', month:'long'});
+  $('#greet').textContent = n ? `Ciao, ${n}` : 'Ciao!';
+  $('#heroSub').textContent = d.charAt(0).toUpperCase() + d.slice(1) + ' · la tua plancia'; }
+App.on(w=>{ if(w==='data' || w==='group') greet(); });
 function renderHome(){
+  greet();
   const L = layout(), cols = homeCols(); lastCols=cols;
   const g=$('#wgrid'); g.classList.toggle('wcols', cols>1); g.style.setProperty('--wc', cols);
   if(!L.length){ g.innerHTML='<div class="empty-state"><b>La plancia è vuota</b>Premi “Personalizza” e aggiungi i widget che ti servono.</div>'; }

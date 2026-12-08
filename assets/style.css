@@ -2213,3 +2213,34 @@ header.site .tour-btn.new::after{background:var(--yel);box-shadow:0 0 0 2px var(
   header.site .brand > div:last-child{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
   header.site .dots{gap:6px;align-self:center;margin-top:-14px} header.site .dots i{width:10px;height:10px}
 }
+
+/* ===== New look, step 3: the Home =====
+   A greeting with the date; each widget has a coloured strip on top and a small uppercase title, like the draft. */
+#pg-home .hero > div:first-child{min-width:0}
+#greet{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#wgrid .widget{padding-top:18px}
+#wgrid .widget::before{content:'';position:absolute;top:0;left:20px;right:20px;height:6px;border-radius:0 0 6px 6px;background:var(--wstrip,var(--accent));pointer-events:none}
+#wgrid .widget[data-wid="perf"]{--wstrip:#2f9e4f}
+#wgrid .widget[data-wid="meta"],#wgrid .widget[data-wid="regionals"]{--wstrip:#7c5cff}
+#wgrid .widget[data-wid="cp"],#wgrid .widget[data-wid="reco"]{--wstrip:var(--yel)}
+#wgrid .widget[data-wid="recent"],#wgrid .widget[data-wid="matchups"],#wgrid .widget[data-wid="start"]{--wstrip:#2b8fe0}
+#wgrid .widget[data-wid="news"]{--wstrip:#f08a24}
+#wgrid .widget[data-wid="notes"]{--wstrip:#14a39a}
+#wgrid .widget[data-wid="metafy"]{--wstrip:#d6409f}
+#wgrid .widget > header h3{font:700 12.5px var(--body);text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+#wgrid .widget > header .go{font-weight:600}
+/* quick links: raised tiles, each with its own colour */
+.qlinks a{background:var(--panel);border:2px solid var(--line);border-radius:14px;box-shadow:0 3px 0 var(--edge);transition:transform .1s,box-shadow .1s}
+.qlinks a:hover{background:var(--sunk)}
+.qlinks a:active{transform:translateY(2px);box-shadow:0 1px 0 var(--edge)}
+.qlinks a svg{color:var(--accent)}
+.qlinks a:nth-child(2) svg{color:#e0a800} .qlinks a:nth-child(3) svg{color:#f08a24} .qlinks a:nth-child(4) svg{color:#7c5cff}
+/* small numbers: bigger and bolder */
+.mini-stats div{border-radius:14px;padding:10px 12px}
+.mini-stats b{font-size:24px;font-weight:900;letter-spacing:-.02em}
+@media (max-width:760px){
+  #pg-home .hero p{display:block;font-size:13.5px}
+  /* "Personalizza" is only the pencil (the name stays for screen readers); while editing it reads "Fatto" */
+  body:not(.editing) #bEditHome span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  body:not(.editing) #bEditHome{width:42px;height:42px;padding:0;justify-content:center}
+}
