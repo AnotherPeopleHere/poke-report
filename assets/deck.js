@@ -46,7 +46,7 @@ const sampleDeck = () => ({name:SAMPLE.name, cards:SAMPLE.cards.slice()});
 let deck = clean(store.get('sdl.current', null) || sampleDeck());
 let selected = BY_KEY.get(deck.cards.find(k=>BY_KEY.get(k).name.endsWith(' ex'))||deck.cards[0]) || CARDS[0];
 let starters = new Set(store.get('sdl.starters', []));
-let view = store.get('sdl.view','grid');
+let view = 'grid';   // the editor always opens on the grid with the scans
 let kind = '', typeSel = new Set(), shown = 120, lastHand = null, dview = 'lib', pendingView = null;
 const history = [];
 
@@ -374,7 +374,19 @@ $('#deckScroll').addEventListener('keydown',e=>{ const t=e.target.closest('.card
   if(e.key==='Enter'||e.key===' '){ e.preventDefault(); select(BY_KEY.get(t.dataset.key)); }
   if(e.key==='Delete'||e.key==='Backspace'||e.key==='-'){ e.preventDefault(); removeOne(t.dataset.key); }
   if(e.key==='+'){ e.preventDefault(); addCard(t.dataset.key); } });
-$('#deck .pane-h').addEventListener('click',e=>{ const b=e.target.closest('[data-view]'); if(!b) return; view=b.dataset.view; store.set('sdl.view',view); renderDeck(); });
+/* grid <-> list: a short fade with a small sideways slide (list is the button on the right, so it comes in from the right) */
+let viewAnim=null;
+$('#deck .pane-h').addEventListener('click',e=>{ const b=e.target.closest('[data-view]'); if(!b || b.dataset.view===view || viewAnim) return;
+  const sc=$('#deckScroll'), dir = b.dataset.view==='list' ? 1 : -1;
+  view=b.dataset.view;
+  if(!sc.animate || matchMedia('(prefers-reduced-motion: reduce)').matches){ renderDeck(); return; }
+  document.querySelectorAll('[data-view]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.view===view));
+  viewAnim=sc.animate([{opacity:1,transform:'none'},{opacity:0,transform:`translateX(${-14*dir}px)`}],{duration:110,easing:'ease-in'});
+  viewAnim.onfinish=()=>{ renderDeck(); sc.scrollTop=0;
+    viewAnim=sc.animate([{opacity:0,transform:`translateX(${14*dir}px)`},{opacity:1,transform:'none'}],{duration:190,easing:'cubic-bezier(.2,.8,.2,1)'});
+    viewAnim.onfinish=viewAnim.oncancel=()=>{ viewAnim=null; }; };
+  viewAnim.oncancel=()=>{ viewAnim=null; renderDeck(); };
+});
 
 /* drag & drop */
 let drag=null;
@@ -643,7 +655,7 @@ const savedDecks=()=>App.data.decks;
 function openDeck(x, v, isNew){
   history.length=0; $('#bUndo').disabled=true; lastHand=null;
   deck=clean({id:x.id||App.uid(), name:x.name, cards:(x.cards||[]).slice()});
-  $('#deckName').value=deck.name; closeDrawer();
+  $('#deckName').value=deck.name; closeDrawer(); view='grid';
   if(isNew) persist(true); else setSaved('saved');
   changed(); showView(v||'edit');
 }
