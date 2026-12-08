@@ -327,22 +327,6 @@ function drawHealth(){
     <ul>${H.filter(x=>simple||x[0]!=='ok').map(([k,t])=>`<li class="h-${k}"><span class="hd">${k==='ok'?'✓':k==='tip'?'i':'!'}</span><span>${t}</span></li>`).join('')}</ul>`;
   box.open=open;
 }
-/* list mode: the "screen" on top shows one card of the deck in big (tap a row to change it); tap the card to zoom it,
-   "Dettagli" opens the usual panel with the prints, the attacks and Limitless */
-let scr=null, scrHide=false;
-function screenHtml(g){
-  if(!scr || !g.some(x=>x.c.key===scr.key) && !countKey(scr.key)) scr=(g.find(x=>x.c.sup==='P' && / ex$/.test(x.c.name))||g[0]).c;
-  if(scrHide) return `<button type="button" class="ds-open" data-ds="show"><svg class="i"><use href="#i-grid"/></svg>Mostra la carta in grande</button>`;
-  const c=scr, q=countKey(c.key), p=artOf(c);
-  const meta = c.sup==='P' ? `${SUB_IT[stageOf(c)]||''} · ${c.hp} PS · ${p[0]} ${p[1]}` : c.sup==='T' ? `${c.sub.map(x=>SUB_IT[x]||x).join(' · ')} · ${p[0]} ${p[1]}` : (c.isBasicEnergy?'Energia base':'Energia speciale');
-  const a = c.abilities[0] ? `<b>${esc(c.abilities[0][0])}</b> — ${esc(c.abilities[0][1])}` : c.attacks[0] ? `<b>${esc(c.attacks[0][0])}${c.attacks[0][2]?' · '+esc(c.attacks[0][2]):''}</b>${c.attacks[0][3]?' — '+esc(c.attacks[0][3]):''}` : c.rules[0] ? esc(c.rules[0]) : '';
-  return `<div class="dscreen"><div class="ds-in">
-    <button type="button" class="ds-img" data-ds="zoom" aria-label="Ingrandisci ${esc(c.name)}">${imOf(c) ? `<img src="${imgUrl(c,false)}" alt="" loading="lazy">` : cardFace(c,'')}</button>
-    <div class="ds-info"><b class="ds-name">${esc(c.name)}</b><span class="ds-meta">${esc(meta)}</span>${a?`<p class="ds-txt">${a}</p>`:''}
-      <div class="ds-ctl"><span class="ds-step"><button type="button" data-minus="${esc(c.key)}" aria-label="Togli una copia" ${q?'':'disabled'}>−</button><b class="num">${q}</b><button type="button" data-plus="${esc(c.key)}" aria-label="Aggiungi una copia">+</button></span><span class="ds-q">nel mazzo</span>
-      <button type="button" class="ds-more" data-ds="info">Dettagli</button></div></div>
-    <button type="button" class="ds-x" data-ds="hide" aria-label="Nascondi la carta in grande">✕</button></div></div>`;
-}
 function renderDeck(){
   const {issues,bad}=validate(), n=deck.cards.length;
   const st=$('#status'); st.className='status '+(issues.length?'bad':'ok');
@@ -356,16 +340,17 @@ function renderDeck(){
   let html = `<div class="deckhead"><span class="meter"><span class="cnt${ok?'':' bad'}">${n}</span><span class="track"><b class="${ok?'':'bad'}" style="width:${Math.min(100,n/60*100)}%"></b></span><span class="lim">/ 60</span></span>
     <span class="breakdown"><span>Pokémon <b>${p}</b></span><span>Allenatori <b>${t}</b></span><span>Energie <b>${e}</b></span></span></div>`;
   const g=grouped();
-  if(view==='list' && n) html += screenHtml(g);
+  if(view==='list' && n) html += '<div class="dcols">';
   if(!n) html += `<div class="section"><div class="empty">Il mazzo è vuoto. Trascina qui le carte o usa <b>+</b> nell'elenco.<br>Un mazzo Standard ha esattamente 60 carte.</div></div>`;
   [['P','Pokémon'],['T','Allenatori'],['E','Energie']].forEach(([s,label])=>{
     const items=g.filter(x=>x.c.sup===s); if(!items.length) return;
     const tot=items.reduce((a,x)=>a+x.q,0);
     let body;
     if(view==='grid') body=`<div class="grid">${items.map(({c,q})=>cardFace(c,`data-key="${esc(c.key)}" tabindex="0" role="button" draggable="true"`,{cls:bad.has(c.key)?'illegal':'',inner:`<span class="q">${q}</span><span class="ctl"><button type="button" data-minus="${esc(c.key)}" aria-label="Togli una copia di ${esc(c.name)}">−</button><button type="button" data-plus="${esc(c.key)}" aria-label="Aggiungi una copia di ${esc(c.name)}">+</button></span>`})).join('')}</div>`;
-    else body=`<ul class="dlist">${items.map(({c,q})=>`<li data-key="${esc(c.key)}" class="${bad.has(c.key)?'illegal':''}${scr && scr.key===c.key?' on':''}" draggable="true"><span class="q">${q}</span><span class="cbar ty-${c.color}"></span><span class="nm">${esc(c.name)}<small>${esc(artOf(c)[0]+' '+artOf(c)[1])}</small></span><span class="ctl"><button type="button" data-minus="${esc(c.key)}" aria-label="Togli una copia di ${esc(c.name)}">−</button><button type="button" data-plus="${esc(c.key)}" aria-label="Aggiungi una copia di ${esc(c.name)}">+</button></span></li>`).join('')}</ul>`;
+    else body=`<ul class="dlist">${items.map(({c,q})=>`<li data-key="${esc(c.key)}" class="${bad.has(c.key)?'illegal':''}" draggable="true" title="Clic: dettagli · Tasto destro: ingrandisci"><span class="q">${q}</span><span class="cbar ty-${c.color}"></span><span class="nm"><span class="nt">${esc(c.name)}</span><small>${esc(artOf(c)[0]+' '+artOf(c)[1])}</small></span><span class="ctl"><button type="button" data-minus="${esc(c.key)}" aria-label="Togli una copia di ${esc(c.name)}">−</button><button type="button" data-plus="${esc(c.key)}" aria-label="Aggiungi una copia di ${esc(c.name)}">+</button></span></li>`).join('')}</ul>`;
     html += `<div class="section"><div class="sec-h"><h3>${label}</h3><span class="num">${tot}</span></div>${body}</div>`;
   });
+  if(view==='list' && n) html += '</div>';
   const sc=$('#deckScroll'), top=sc.scrollTop; sc.innerHTML=html; sc.scrollTop=top;
   edHead();
 }
@@ -382,11 +367,7 @@ function edHead(){ if(!edReady) return;
 $('#deckScroll').addEventListener('click',e=>{
   const mi=e.target.closest('[data-minus]'); if(mi){ e.stopPropagation(); removeOne(mi.dataset.minus); return; }
   const pl=e.target.closest('[data-plus]'); if(pl){ e.stopPropagation(); addCard(pl.dataset.plus); return; }
-  const ds=e.target.closest('[data-ds]'); if(ds){ const a=ds.dataset.ds;
-    if(a==='zoom') zoomCard(scr); else if(a==='info') select(scr); else { scrHide = a==='hide'; renderDeck(); } return; }
   const t=e.target.closest('[data-key]'); if(!t) return; const c=BY_KEY.get(t.dataset.key);
-  // list mode: the row goes on the screen (the screen comes back if it was hidden)
-  if(view==='list' && t.closest('.dlist')){ scr=c; scrHide=false; renderDeck(); const sc=document.querySelector('#deckScroll .dscreen'); if(sc && sc.getBoundingClientRect().top<0) sc.scrollIntoView({behavior:'smooth',block:'start'}); return; }   // on PC the screen is sticky; on the phone we scroll back up to it
   select(c);
 });
 $('#deckScroll').addEventListener('keydown',e=>{ const t=e.target.closest('.card[data-key]'); if(!t) return;
@@ -662,7 +643,7 @@ const savedDecks=()=>App.data.decks;
 function openDeck(x, v, isNew){
   history.length=0; $('#bUndo').disabled=true; lastHand=null;
   deck=clean({id:x.id||App.uid(), name:x.name, cards:(x.cards||[]).slice()});
-  $('#deckName').value=deck.name; closeDrawer(); scr=null;
+  $('#deckName').value=deck.name; closeDrawer();
   if(isNew) persist(true); else setSaved('saved');
   changed(); showView(v||'edit');
 }
