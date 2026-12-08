@@ -2469,8 +2469,8 @@ header.site .tour-btn.new::after{background:var(--yel);box-shadow:0 0 0 2px var(
 .mhead .mc-sw button{border-radius:10px;padding:8px 16px;font-weight:700}
 .mhead .mc-sw button[aria-pressed="true"]{background:var(--accent);color:var(--accent-fg);box-shadow:0 3px 0 var(--accent-2)}
 /* "in parole semplici": a yellow note */
-:is(#pg-meta,#pg-consigli) .lab-plain{background:color-mix(in srgb,var(--yel) 14%,var(--panel));border:1px solid color-mix(in srgb,var(--yel) 45%,var(--line));border-left:6px solid var(--yel);color:var(--fg)}
-:is(#pg-meta,#pg-consigli) .lab-plain .lp-k{color:inherit;opacity:.7}
+.lab-plain{background:color-mix(in srgb,var(--yel) 14%,var(--panel));border:1px solid color-mix(in srgb,var(--yel) 45%,var(--line));border-left:6px solid var(--yel);color:var(--fg)}
+.lab-plain .lp-k{color:inherit;opacity:.7}
 /* key numbers */
 #metaKpis > div{position:relative;padding-top:16px;overflow:hidden}
 #metaKpis > div::before{content:'';position:absolute;top:0;left:16px;right:16px;height:6px;border-radius:0 0 6px 6px;background:var(--ks,var(--accent))}
@@ -2542,4 +2542,30 @@ header.site .tour-btn.new::after{background:var(--yel);box-shadow:0 0 0 2px var(
     padding:8px 14px;border:0;border-radius:999px;background:rgba(255,255,255,.95);color:#1b1e28;font:600 13px var(--body);box-shadow:0 4px 12px rgba(0,0,0,.25);cursor:pointer;opacity:0;transition:opacity .2s}
   .wh-edit .i{width:15px;height:15px}
   .wheel.on .wh-edit{opacity:1}
+}
+
+/* ===== Laboratorio in the Pokédex look: teal band with a big flask, the source switch attached below,
+   raised tabs, the panel with its strip and section titles with a dot ===== */
+svg.mh-deco{position:absolute;right:-10px;bottom:-26px;width:150px;height:150px;color:#fff;opacity:.18;transform:rotate(-12deg);pointer-events:none}
+.lab-head .pg-head{align-items:flex-start}
+.lab-head .lab-lang{position:relative;z-index:1;background:rgba(255,255,255,.22);border-color:transparent}
+.lab-head .lab-lang button{color:#fff}
+.lab-head .lab-lang button[aria-pressed="true"]{background:#fff;color:#0d6f69}
+.lab-head .lab-src{padding:8px 10px;gap:6px 12px}
+.lab-head .lab-src .seg{background:none;border:0;padding:0;gap:6px}
+.lab-head .lab-src .seg button{border-radius:10px;padding:8px 14px;font-weight:700}
+.lab-head .lab-src .seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-fg);box-shadow:0 3px 0 var(--accent-2)}
+.lab-page .lab-tabs{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:5px;gap:6px;box-shadow:var(--shadow)}
+.lab-page .lab-tabs button{border-radius:10px;padding:9px 10px;font-weight:700}
+.lab-page .lab-tabs button[aria-pressed="true"]{background:#14a39a;color:#fff;box-shadow:0 3px 0 #0d6f69}
+.lab-page #labBody{position:relative;padding-top:20px;border-width:2px}
+.lab-page #labBody::before{content:'';position:absolute;top:0;left:20px;right:20px;height:6px;border-radius:0 0 6px 6px;background:#14a39a;pointer-events:none}
+.lab-page .lab-h{margin-top:6px}
+.lab-page .lab-h h3{display:flex;align-items:center;gap:8px;font:700 12.5px var(--body);text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+.lab-page .lab-h h3::before{content:'';width:10px;height:10px;border-radius:50%;background:#14a39a;flex:none}
+@media (max-width:760px){
+  .lab-head .lab-src .seg{width:100%} .lab-head .lab-src .seg button{flex:1;padding:8px 4px}
+  svg.mh-deco{width:110px;height:110px;bottom:-18px}
+  .lab-head .pg-head{flex-wrap:wrap}
+  .lab-head .lab-lang{margin:4px 0 0}
 }

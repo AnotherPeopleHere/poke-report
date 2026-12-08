@@ -534,9 +534,9 @@ function srcBar(){
 let mounted=false;
 function mount(){
   const host=$('#labPage'); if(!host) return;
-  host.innerHTML = `<div class="pg-head"><div><h2>Laboratorio del Prof.</h2><p>Studia un mazzo: contro chi fatica, quali carte lo aiutano, idee per sorprendere il meta. Dai tornei online di Limitless, aggiornati ogni giorno.</p></div>
+  host.innerHTML = `<div class="mhead lab-head" style="--fc:#14a39a"><div class="pg-head"><svg class="i mh-deco" aria-hidden="true"><use href="#i-lab"/></svg><div><span class="mh-kicker">Formato Standard</span><h2>Laboratorio del Prof.</h2><p>Studia un mazzo: contro chi fatica, quali carte lo aiutano, idee per sorprendere il meta. Dai tornei online di Limitless, aggiornati ogni giorno.</p></div>
       <span class="seg lab-lang" id="labLang" title="Linguaggio">${[['simple','Semplice'],['expert','Esperto']].map(([k,l])=>`<button type="button" data-lang-set="${k}" aria-pressed="${App.lang()===k}">${l}</button>`).join('')}</span></div>
-    <div id="labSrcBox">${srcBar()}</div>
+    <div id="labSrcBox">${srcBar()}</div></div>
     <div class="seg lab-tabs" role="tablist"${SRC==='card'?' hidden':''}><button type="button" data-tab="weak" aria-pressed="${tab==='weak'}">Punti deboli</button><button type="button" data-tab="tech" aria-pressed="${tab==='tech'}">Tech</button><button type="button" data-tab="ideas" aria-pressed="${tab==='ideas'}">Idee</button></div>
     <div id="labBody" class="panel"><p class="src">Carico i dati del meta…</p></div>`;
   host.classList.toggle('lab-arch', !deckOn()); host.classList.toggle('lab-card', SRC==='card');
