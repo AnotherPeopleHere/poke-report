@@ -670,7 +670,8 @@ function autoSprites(cards){
   return out.slice(0,2);
 }
 const chosenSprites = d => { const v=((App.prefs().sprites)||{})[d.id]; return Array.isArray(v) ? v : null; };
-function deckSprites(d){ return (chosenSprites(d) || autoSprites(d.cards)).map(n=>BY_NAME.get(String(n).toLowerCase())).filter(Boolean).slice(0,2); }
+function deckSprites(d){ const get=L=>(L||[]).map(n=>BY_NAME.get(String(n).toLowerCase())).filter(Boolean).slice(0,2);
+  const c=get(chosenSprites(d)); return c.length ? c : get(autoSprites(d.cards)); }   // chosen ones no longer in the card list: the automatic ones
 function pickSprites(d){
   const mons=[...new Map(d.cards.map(k=>BY_KEY.get(k)).filter(c=>c&&c.sup==='P').map(c=>[c.name,c])).values()];
   let sel=(chosenSprites(d)||deckSprites(d).map(c=>c.name)).slice(0,2);
@@ -691,25 +692,34 @@ let libQ='', libF='';   // search text; folder shown ('' all, '_none' decks with
 const folders = () => App.prefs().folders || [];
 const folderOf = d => { const f=(App.prefs().deckFolder||{})[d.id]; return folders().some(x=>x.id===f) ? f : ''; };
 const fHue = id => { let h=0; for(const ch of String(id)) h=(h*31+ch.charCodeAt(0))%360; return h; };
+// folder colours: chosen when creating or renaming a folder; older folders keep the colour made from their id
+const FCOL = [['#dc2a3a','Rosso'],['#f08a24','Arancione'],['#e0a800','Giallo'],['#2f9e4f','Verde'],['#14a39a','Verde acqua'],['#2b8fe0','Blu'],['#7c5cff','Viola'],['#d6409f','Rosa']];
+const NOFOLD = '#8a8f9c';   // decks without a folder
+const fCol = id => { const f=folders().find(x=>x.id===id); return f ? (f.color || `hsl(${fHue(f.id)} 65% 55%)`) : NOFOLD; };
 function setFolder(d, f){ const pr=App.prefs(), m=pr.deckFolder||(pr.deckFolder={}); if(f) m[d.id]=f; else delete m[d.id]; App.Store.savePrefs(); renderLib(); }
 // cards of the deck whose name (english or italian) contains the search
 function cardHits(d, q){ const m=new Map(); d.cards.forEach(k=>{ const c=BY_KEY.get(k); if(c && c.lsearch && c.lsearch.includes(q)) m.set(c.name,(m.get(c.name)||0)+1); }); return [...m]; }
 function drawFolders(all){
   const F=folders(), cnt=id=>all.filter(d=>id==='_none'?!folderOf(d):folderOf(d)===id).length;
   if(libF && libF!=='_none' && !F.some(f=>f.id===libF)) libF='';
-  const chip=(id,label,n,dot)=>`<button type="button" class="lf${libF===id?' on':''}" data-f="${esc(id)}" role="tab" aria-selected="${libF===id}">${dot?`<i style="background:hsl(${fHue(id)} 65% 55%)"></i>`:''}${label}<span class="num">${n}</span></button>`;
+  const chip=(id,label,n,dot)=>`<button type="button" class="lf${libF===id?' on':''}" data-f="${esc(id)}" role="tab" aria-selected="${libF===id}"${dot?` data-c style="--c:${fCol(id)}"`:''}>${dot?`<i style="background:${fCol(id)}"></i>`:''}${label}<span class="num">${n}</span></button>`;
   $('#libFolders').innerHTML = chip('','Tutti',all.length) + F.map(f=>chip(f.id, esc(f.name), cnt(f.id), true)).join('')
     + (F.length?chip('_none','Senza cartella',cnt('_none')):'')
     + (libF && libF!=='_none' ? '<button type="button" class="lf lf-ed" data-fedit title="Rinomina o elimina la cartella" aria-label="Rinomina o elimina la cartella">✎</button>' : '')
     + '<button type="button" class="lf lf-add" data-fnew><svg class="i"><use href="#i-plus"/></svg>Cartella</button>';
 }
 function folderDlg(f, after){
-  openDlg(`<h2>${f?'Cartella':'Nuova cartella'}</h2><p class="hint">${f?'Cambia il nome oppure elimina la cartella: i mazzi restano, senza cartella.':'Per esempio “Da testare”, “Per la Cup”, “Archivio”.'}</p>
+  // a new folder starts from the first colour no other folder has
+  const used=folders().map(x=>x.color); let col = f ? (f.color||'') : ((FCOL.find(([c])=>!used.includes(c))||FCOL[0])[0]);
+  openDlg(`<h2>${f?'Cartella':'Nuova cartella'}</h2><p class="hint">${f?'Cambia il nome o il colore, oppure elimina la cartella: i mazzi restano, senza cartella.':'Per esempio “Da testare”, “Per la Cup”, “Archivio”. Il colore si vede sui mazzi della cartella.'}</p>
     <div class="form"><label class="full">Nome<input id="fName" maxlength="30" value="${f?esc(f.name):''}" placeholder="Nome della cartella"></label></div>
+    <div class="fcols" role="radiogroup" aria-label="Colore della cartella">${FCOL.map(([c,n])=>`<button type="button" role="radio" data-col="${c}" aria-checked="${c===col}" title="${n}" aria-label="${n}" style="--c:${c}"></button>`).join('')}</div>
     <div class="row">${f?'<button type="button" class="btn" id="fDel">Elimina cartella</button>':''}<span></span><button type="button" class="btn" value="close">Annulla</button><button type="button" class="btn primary" id="fOk">${f?'Salva':'Crea'}</button></div>`,
   ()=>{ const inp=$('#fName'); setTimeout(()=>inp.focus(),60);
+    $('#dlgBody .fcols').addEventListener('click',e=>{ const b=e.target.closest('[data-col]'); if(!b) return; col=b.dataset.col;
+      $('#dlgBody .fcols').querySelectorAll('[data-col]').forEach(x=>x.setAttribute('aria-checked', x===b)); });
     const ok=()=>{ const n=inp.value.trim(); if(!n){ inp.focus(); return; } const pr=App.prefs(); pr.folders=pr.folders||[];
-      if(f) f.name=n; else { f={id:App.uid(), name:n}; pr.folders.push(f); } App.Store.savePrefs(); dlg.close(); if(after) after(f); renderLib(); };
+      if(f){ f.name=n; if(col) f.color=col; } else { f={id:App.uid(), name:n, color:col}; pr.folders.push(f); } App.Store.savePrefs(); dlg.close(); if(after) after(f); renderLib(); };
     $('#fOk').addEventListener('click',ok); inp.addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); ok(); } });
     const del=$('#fDel'); if(del) del.addEventListener('click',()=>{ if(!del.dataset.c){ del.dataset.c=1; del.textContent='Confermi?'; del.classList.add('danger'); return; }
       const pr=App.prefs(); pr.folders=(pr.folders||[]).filter(x=>x.id!==f.id); Object.keys(pr.deckFolder||{}).forEach(k=>{ if(pr.deckFolder[k]===f.id) delete pr.deckFolder[k]; });
@@ -717,7 +727,7 @@ function folderDlg(f, after){
 }
 function moveDlg(d){ const F=folders(), cur=folderOf(d);
   openDlg(`<h2>Sposta “${esc(d.name)}”</h2><p class="hint">Scegli la cartella del mazzo.</p>
-    <div class="fmove">${F.map(f=>`<button type="button" data-mv="${esc(f.id)}" aria-pressed="${cur===f.id}"><i style="background:hsl(${fHue(f.id)} 65% 55%)"></i>${esc(f.name)}</button>`).join('')}
+    <div class="fmove">${F.map(f=>`<button type="button" data-mv="${esc(f.id)}" aria-pressed="${cur===f.id}"><i style="background:${fCol(f.id)}"></i>${esc(f.name)}</button>`).join('')}
       <button type="button" data-mv="" aria-pressed="${!cur}"><i class="none"></i>Nessuna cartella</button><button type="button" data-mvnew><svg class="i"><use href="#i-plus"/></svg>Nuova cartella…</button></div>`,
   ()=>{ $('#dlgBody .fmove').addEventListener('click',e=>{ const b=e.target.closest('[data-mv],[data-mvnew]'); if(!b) return;
     if(b.hasAttribute('data-mvnew')){ dlg.close(); setTimeout(()=>folderDlg(null, f=>setFolder(d,f.id)),250); return; }
@@ -733,35 +743,62 @@ function renderLib(){
   list=list.sort((a,b)=>(b.d.id===fav)-(a.d.id===fav) || (b.d.updated||0)-(a.d.updated||0));
   const hitsOf=new Map(list.map(x=>[x.d.id,x.hits])); list=list.map(x=>x.d);
   const fname=id=>(folders().find(f=>f.id===id)||{}).name;
-  if(!list.length && all.length){ $('#libGrid').innerHTML=`<div class="empty-state lib-empty"><b>Nessun mazzo trovato</b>${q.length>=2?`Nessun mazzo${libF?' in questa cartella':''} contiene “${esc(libQ)}”, né nel nome né tra le carte.`:'Questa cartella è vuota: sposta qui un mazzo con il pulsante della cartella sulla sua scheda.'}</div>`; return; }
-  $('#libGrid').innerHTML = list.length ? list.map(d=>{ const s=deckSummary(d), ok=!s.issues.length, fo=folderOf(d), hits=hitsOf.get(d.id)||[];
-    return `<article class="libcard${d.id===fav?' fav':''}" data-id="${esc(d.id)}" draggable="true">
-      <div class="lc-top"><button type="button" class="lc-spr" data-lib="sprite" title="Scegli gli sprite del mazzo" aria-label="Scegli gli sprite di ${esc(d.name)}">${deckSprites(d).map(spriteImg).join('')||'<span class="lc-spr-add">+</span>'}</button><h3>${esc(d.name||'Senza nome')}</h3><button type="button" class="lc-star" data-lib="fav" aria-pressed="${d.id===fav}" title="${d.id===fav?'Togli dai preferiti':'Imposta come mazzo preferito'}" aria-label="${d.id===fav?'Togli':'Imposta'} ${esc(d.name)} ${d.id===fav?'dai preferiti':'come preferito'}"><svg class="i"><use href="#i-star"/></svg></button></div>
-      <div class="lc-sub"><span class="status ${ok?'ok':'bad'}">${ok?'Legale':s.issues.length+(s.issues.length===1?' problema':' problemi')}</span><span>${s.n}/60 carte${d.updated?' · modificato il '+fmtDay(d.updated):''}</span>${fo && libF!==fo?`<span class="lc-fold"><i style="background:hsl(${fHue(fo)} 65% 55%)"></i>${esc(fname(fo))}</span>`:''}</div>
-      ${hits.length?`<div class="lc-hit">Contiene: ${hits.slice(0,3).map(([n,q])=>`<b>${q}× ${esc(n)}</b>`).join(', ')}${hits.length>3?` e altre ${hits.length-3}`:''}</div>`:''}
-      <div class="split" title="Pokémon ${s.p} · Allenatori ${s.t} · Energie ${s.e}">${s.p?`<span style="width:${s.p/Math.max(1,s.n)*100}%;background:var(--t-Fire)"></span>`:''}${s.t?`<span style="width:${s.t/Math.max(1,s.n)*100}%;background:var(--tr-Item)"></span>`:''}${s.e?`<span style="width:${s.e/Math.max(1,s.n)*100}%;background:var(--t-Lightning)"></span>`:''}</div>
-      <div class="lc-counts"><span><i style="background:var(--t-Fire)"></i>Pokémon <b>${s.p}</b></span><span><i style="background:var(--tr-Item)"></i>Allenatori <b>${s.t}</b></span><span><i style="background:var(--t-Lightning)"></i>Energie <b>${s.e}</b></span></div>
-      <div class="lc-acts"><button class="btn small primary" type="button" data-lib="edit">Modifica</button><button class="btn small" type="button" data-lib="stats"><svg class="i"><use href="#i-chart"/></svg>Statistiche</button><button class="btn small" type="button" data-lib="train" title="Allenati con questo mazzo nel simulatore"><svg class="i"><use href="#i-play"/></svg>Allenati</button>
-        <span class="lc-more"><button class="btn small icon" type="button" data-lib="folder" title="Sposta in una cartella" aria-label="Sposta ${esc(d.name)} in una cartella"><svg class="i"><use href="#i-folder"/></svg></button><button class="btn small icon" type="button" data-lib="export" title="Esporta lista" aria-label="Esporta la lista di ${esc(d.name)}"><svg class="i"><use href="#i-out"/></svg></button><button class="btn small icon" type="button" data-lib="dup" title="Duplica" aria-label="Duplica ${esc(d.name)}">⧉</button><button class="btn small icon" type="button" data-lib="del" title="Elimina" aria-label="Elimina ${esc(d.name)}">✕</button></span></div>
-    </article>`; }).join('')
-    : `<div class="empty-state lib-empty"><b>Nessun mazzo ancora</b>Crea il tuo primo mazzo, importa una lista da TCG Live oppure parti dal mazzo di esempio.<br><br><button class="btn primary" type="button" id="libNew2">Crea il primo mazzo</button></div>`;
+  if(!list.length && all.length){ $('#libGrid').innerHTML=`<div class="empty-state lib-empty"><b>Nessun mazzo trovato</b>${q.length>=2?`Nessun mazzo${libF?' in questa cartella':''} contiene “${esc(libQ)}”, né nel nome né tra le carte.`:'Questa cartella è vuota: sposta qui un mazzo dal menu “…” sul suo riquadro.'}</div>`; return; }
+  if(!list.length){ $('#libGrid').innerHTML=`<div class="empty-state lib-empty"><b>Nessun mazzo ancora</b>Crea il tuo primo mazzo, importa una lista da TCG Live oppure parti dal mazzo di esempio.<br><br><button class="btn primary" type="button" id="libNew2">Crea il primo mazzo</button></div>`; return; }
+  // a showcase: big sprites on the colour of the deck's folder; the actions are in the "…" menu
+  const box=d=>{ const s=deckSummary(d), ok=!s.issues.length, fo=folderOf(d), hits=hitsOf.get(d.id)||[], spr=deckSprites(d);
+    return `<article class="libcard lbox${d.id===fav?' fav':''}" data-id="${esc(d.id)}" draggable="true" style="--fc:${fCol(fo)}">
+      <div class="lb-art">${fo?`<span class="lb-fold">${esc(fname(fo))}</span>`:''}
+        <span class="lb-spr${spr.length>1?' two':''}">${spr.map(spriteImg).join('')||'<span class="lb-none">?</span>'}</span></div>
+      <button type="button" class="lc-star" data-lib="fav" aria-pressed="${d.id===fav}" title="${d.id===fav?'Togli dai preferiti':'Imposta come mazzo preferito'}" aria-label="${d.id===fav?'Togli':'Imposta'} ${esc(d.name)} ${d.id===fav?'dai preferiti':'come preferito'}"><svg class="i"><use href="#i-star"/></svg></button>
+      <div class="lb-body"><h3>${esc(d.name||'Senza nome')}</h3>
+        <div class="lb-sub"><span class="status ${ok?'ok':'bad'}">${ok?'Legale':s.issues.length+(s.issues.length===1?' problema':' problemi')}</span><span class="num">${s.n}/60</span>${d.updated?`<span class="lb-day">${fmtDay(d.updated)}</span>`:''}</div>
+        ${hits.length?`<div class="lc-hit">Contiene: ${hits.slice(0,3).map(([n,q])=>`<b>${q}× ${esc(n)}</b>`).join(', ')}${hits.length>3?` e altre ${hits.length-3}`:''}</div>`:''}</div>
+      <button type="button" class="lb-more" data-lib="menu" title="Altre azioni" aria-label="Altre azioni per ${esc(d.name)}"><svg class="i"><use href="#i-more"/></svg></button>
+    </article>`; };
+  const addTile=`<button type="button" class="lbox-add" id="libNew2"><svg class="i"><use href="#i-plus"/></svg>Nuovo mazzo</button>`;
+  // all decks, no search: one section per folder (in your order), then the decks without a folder
+  const F=folders();
+  if(!libF && q.length<2 && F.length){
+    const secs=F.map(f=>[f.id, f.name, list.filter(d=>folderOf(d)===f.id)]).concat([['', 'Senza cartella', list.filter(d=>!folderOf(d))]]).filter(x=>x[2].length);
+    $('#libGrid').innerHTML = secs.map(([id,n,L],i)=>`<section class="lsec" style="--fc:${fCol(id)}"><h3 class="lsec-h"><i></i>${esc(n)}<span class="num">${L.length}</span></h3>
+      <div class="lgrid">${L.map(box).join('')}${i===secs.length-1?addTile:''}</div></section>`).join('');
+  } else $('#libGrid').innerHTML = `<div class="lgrid">${list.map(box).join('')}${q.length<2?addTile:''}</div>`;
 }
-$('#libGrid').addEventListener('click',async e=>{
-  if(e.target.closest('#libNew2')){ $('#libNew').click(); return; }
-  const b=e.target.closest('[data-lib]'), card=e.target.closest('.libcard'); if(!card) return;
-  const d=savedDecks().find(x=>x.id===card.dataset.id); if(!d) return;
-  const act=b?b.dataset.lib:'edit';
+// the "…" menu of a deck: everything that was on the old card
+function deckMenu(d, card){
+  openDlg(`<div class="dlg-h"><h2>${esc(d.name||'Senza nome')}</h2><button class="xclose" type="button" value="close" aria-label="Chiudi">✕</button></div>
+    <div class="fmove dmenu">
+      <button type="button" data-m="edit"><svg class="i"><use href="#i-edit"/></svg>Modifica</button>
+      <button type="button" data-m="stats"><svg class="i"><use href="#i-chart"/></svg>Statistiche</button>
+      <button type="button" data-m="train"><svg class="i"><use href="#i-play"/></svg>Allenati nel simulatore</button>
+      <button type="button" data-m="export"><svg class="i"><use href="#i-out"/></svg>Esporta lista</button>
+      <button type="button" data-m="sprite"><svg class="i"><use href="#i-image"/></svg>Scegli gli sprite</button>
+      <button type="button" data-m="folder"><svg class="i"><use href="#i-folder"/></svg>Sposta in una cartella</button>
+      <button type="button" data-m="dup">⧉ Duplica</button>
+      <button type="button" data-m="del" class="dm-del">✕ Elimina</button></div>`,
+  ()=>{ $('#dlgBody .dmenu').addEventListener('click',async e=>{ const b=e.target.closest('[data-m]'); if(!b) return; const m=b.dataset.m;
+    if(m==='del'){ if(!b.dataset.c){ b.dataset.c=1; b.textContent='Confermi? Il mazzo viene eliminato'; b.classList.add('danger'); return; }
+      dlg.close(); if(card) card.classList.add('leaving');
+      setTimeout(async ()=>{ App.data.decks=App.data.decks.filter(x=>x.id!==d.id); if(deck.id===d.id) deck.id=null; renderLib(); App.emit('decks'); await App.Store.del('decks',d.id); toast('Mazzo eliminato'); },220); return; }
+    dlg.close(); setTimeout(()=>libAction(m, d), m==='sprite'||m==='folder'?250:0); }); });
+}
+async function libAction(act, d){
   if(act==='sprite'){ pickSprites(d); return; }
   if(act==='folder'){ moveDlg(d); return; }
-  if(act==='fav'){ const pr=App.prefs(), on=pr.favDeck!==d.id; pr.favDeck = on ? d.id : ''; App.Store.savePrefs(); renderLib(); App.emit('decks'); toast(on?`${d.name}: mazzo preferito`:'Nessun mazzo preferito'); return; }
   if(act==='edit'||act==='stats'){ openDeck(d, act); return; }
   if(act==='export'){ openDeck(d,'lib'); $('#bExport').click(); return; }
   if(act==='train'){ App.train({name:d.name, cards:d.cards.slice()}); return; }
   if(act==='dup'){ const rec={id:App.uid(), name:d.name+' (copia)', cards:d.cards.slice(), updated:Date.now()}; App.data.decks.push(rec); renderLib(); App.emit('decks'); await App.Store.put('decks',rec); toast('Mazzo duplicato'); return; }
-  if(act==='del'){
-    if(!b.dataset.confirm){ b.dataset.confirm='1'; b.textContent='Elimina?'; b.classList.add('danger'); setTimeout(()=>{ if(b.isConnected){ delete b.dataset.confirm; b.textContent='✕'; b.classList.remove('danger'); } },4000); return; }
-    card.classList.add('leaving'); setTimeout(async ()=>{ App.data.decks=App.data.decks.filter(x=>x.id!==d.id); if(deck.id===d.id) deck.id=null; renderLib(); App.emit('decks'); await App.Store.del('decks',d.id); toast('Mazzo eliminato'); },220);
-  }
+}
+$('#libGrid').addEventListener('click',e=>{
+  if(e.target.closest('#libNew2')){ $('#libNew').click(); return; }
+  const b=e.target.closest('[data-lib]'), card=e.target.closest('.libcard'); if(!card) return;
+  const d=savedDecks().find(x=>x.id===card.dataset.id); if(!d) return;
+  const act=b?b.dataset.lib:'edit';
+  if(act==='menu'){ deckMenu(d, card); return; }
+  if(act==='fav'){ const pr=App.prefs(), on=pr.favDeck!==d.id; pr.favDeck = on ? d.id : ''; App.Store.savePrefs(); renderLib(); App.emit('decks'); toast(on?`${d.name}: mazzo preferito`:'Nessun mazzo preferito'); return; }
+  libAction(act, d);
 });
 $('#libQ').addEventListener('input',e=>{ libQ=e.target.value; renderLib(); });
 $('#libFolders').addEventListener('click',e=>{

@@ -2261,3 +2261,54 @@ header.site .tour-btn.new::after{background:var(--yel);box-shadow:0 0 0 2px var(
   #deckTools .tb.primary{background:var(--yel);color:var(--yel-fg);box-shadow:0 2px 0 var(--yel-2);font-weight:700}
   #deckTools .tb.primary:active{transform:translateY(2px);box-shadow:none}
 }
+
+/* ===== "I miei mazzi", the showcase: decks as big tiles on the colour of their folder, grouped by folder ===== */
+#libGrid{display:block}
+.lsec{margin-top:22px} .lsec:first-child{margin-top:4px}
+.lsec-h{display:flex;align-items:center;gap:9px;margin:0 0 10px;font:800 18px var(--display);letter-spacing:-.01em}
+.lsec-h i{width:6px;height:22px;border-radius:3px;background:var(--fc);flex:none}
+.lsec-h .num{font-size:13px;font-weight:600;color:var(--muted)}
+.lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;align-items:start}
+.libcard.lbox{padding:0;gap:0;overflow:hidden;position:relative;cursor:pointer}
+.libcard.lbox::before{display:none}
+.lb-art{height:150px;position:relative;display:flex;align-items:flex-end;justify-content:center;
+  background:radial-gradient(circle at 50% 78%,color-mix(in srgb,var(--fc) 45%,#fff) 0,var(--fc) 75%)}
+.lb-spr{display:flex;align-items:flex-end;justify-content:center;margin-bottom:-2px}
+.lb-spr .spr{width:112px;height:112px;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 3px 0 rgba(0,0,0,.2))}
+.lb-spr.two .spr:nth-child(2){width:66px;height:66px;order:-1;margin-right:-10px}
+.lb-none{font:900 44px var(--display);color:rgba(255,255,255,.75);margin-bottom:46px}
+.lb-fold{position:absolute;left:10px;top:10px;max-width:calc(100% - 58px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  background:rgba(0,0,0,.28);color:#fff;font:700 10.5px var(--body);letter-spacing:.06em;text-transform:uppercase;padding:3px 9px;border-radius:99px}
+.lbox .lc-star{position:absolute;right:6px;top:6px;color:#fff}
+.lbox .lc-star .i{filter:drop-shadow(0 1px 1px rgba(0,0,0,.45))}
+.lbox .lc-star:hover{background:rgba(0,0,0,.15);color:#fff}
+.lbox .lc-star[aria-pressed="true"]{color:var(--yel)}
+.lb-body{padding:10px 44px 12px 12px;min-width:0}
+.lb-body h3{margin:0;font:800 16px/1.2 var(--display);letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lb-sub{display:flex;align-items:center;gap:6px 8px;flex-wrap:wrap;margin-top:6px;font-size:12px;color:var(--muted)}
+.lb-sub .status{font-size:11px;padding:1px 8px}
+.lbox .lc-hit{font-size:11.5px;margin-top:6px}
+.lb-more{position:absolute;right:6px;bottom:8px;width:34px;height:34px;border-radius:10px;border:0;background:transparent;color:var(--muted);display:grid;place-items:center;cursor:pointer}
+.lb-more:hover{background:var(--sunk);color:var(--fg)}
+.lb-more .i{width:20px;height:20px}
+.lbox-add{min-height:220px;border:2px dashed var(--line);border-radius:var(--r);background:transparent;color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font:700 14px var(--body);cursor:pointer}
+.lbox-add .i{width:28px;height:28px}
+.lbox-add:hover{border-color:var(--accent);color:var(--accent)}
+.lf.on[data-c]{background:var(--c);border-color:var(--c);color:#fff}
+/* colour of a folder */
+.fcols{display:flex;flex-wrap:wrap;gap:10px;margin:2px 0 14px}
+.fcols button{width:34px;height:34px;border-radius:50%;border:0;background:var(--c);cursor:pointer;transition:transform .15s}
+.fcols button[aria-checked="true"]{box-shadow:0 0 0 3px var(--panel),0 0 0 5px var(--c);transform:scale(1.05)}
+.dmenu .dm-del{color:var(--bad)}
+.dmenu button{font-size:14.5px}
+@media (max-width:760px){
+  .lgrid{grid-template-columns:1fr 1fr;gap:10px}
+  .lb-art{height:118px}
+  .lb-spr .spr{width:88px;height:88px}
+  .lb-spr.two .spr:nth-child(2){width:52px;height:52px}
+  .lb-body{padding:9px 38px 11px 11px}
+  .lb-body h3{font-size:15px}
+  .lb-more{right:3px;bottom:6px}
+  .lbox-add{min-height:180px}
+  .lsec-h{font-size:17px}
+}
