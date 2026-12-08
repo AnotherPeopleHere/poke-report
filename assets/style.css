@@ -2546,7 +2546,8 @@ header.site .tour-btn.new::after{background:var(--yel);box-shadow:0 0 0 2px var(
 
 /* ===== Laboratorio in the Pokédex look: teal band with a big flask, the source switch attached below,
    raised tabs, the panel with its strip and section titles with a dot ===== */
-svg.mh-deco{position:absolute;right:-10px;bottom:-26px;width:150px;height:150px;color:#fff;opacity:.18;transform:rotate(-12deg);pointer-events:none}
+/* the big faded icon of a page band: always in the same place, the bottom right corner, on every page */
+svg.mh-deco{position:absolute;right:-10px;bottom:-26px;width:150px;height:150px;z-index:0;color:#fff;opacity:.18;transform:rotate(-12deg);pointer-events:none}
 .lab-head .pg-head{align-items:flex-start}
 .lab-head .lab-lang{position:relative;z-index:1;background:rgba(255,255,255,.22);border-color:transparent}
 .lab-head .lab-lang button{color:#fff}
@@ -2577,7 +2578,6 @@ svg.mh-deco{position:absolute;right:-10px;bottom:-26px;width:150px;height:150px;
 .t-head .pg-head .acts{position:relative;z-index:1}
 .t-head .pg-head .acts .btn:not(.primary){background:rgba(255,255,255,.95);border-color:transparent;color:#1b1e28}
 .t-head .pg-head .acts .btn.primary{box-shadow:0 3px 0 var(--yel-2)}
-.t-head svg.mh-deco{right:auto;left:52%;bottom:-34px;width:170px;height:170px}
 .t-head .filterbar{padding:8px 12px}
 .t-head .filterbar select{border-width:2px;font-weight:600}
 .t-head .tmbar{padding:8px 10px}
@@ -2613,7 +2613,6 @@ svg.mh-deco{position:absolute;right:-10px;bottom:-26px;width:150px;height:150px;
 .trow .ops .btn{box-shadow:0 2px 0 var(--line)}
 @media (max-width:760px){
   .t-head .pg-head p{font-size:13px}
-  .t-head svg.mh-deco{left:auto;right:-14px;bottom:-22px;width:120px;height:120px}
   .t-head .tmbar .btn:not(.primary){background:var(--panel)}
   #tSum{border-width:2px;position:relative;padding-top:18px}
   #tSum::before{content:'';position:absolute;top:0;left:20px;right:20px;height:6px;border-radius:0 0 6px 6px;background:#2b8fe0}
@@ -2639,7 +2638,6 @@ svg.mh-deco{position:absolute;right:-10px;bottom:-26px;width:150px;height:150px;
 /* ===== Gruppo in the Pokédex look =====
    Orange band with the group icon, the group code and the filters attached below; key numbers and panels with their strip;
    the ranking with medals and bars in the colour of the result. */
-.g-head svg.mh-deco{right:auto;left:46%;bottom:-36px;width:170px;height:170px}
 .g-head .pg-head > .acts{position:relative;z-index:1;margin-left:auto;flex:none}
 .g-head svg.mh-deco{z-index:0}
 #gBody .gtiles{grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr))}
@@ -2678,7 +2676,6 @@ svg.mh-deco{position:absolute;right:-10px;bottom:-26px;width:150px;height:150px;
 @media (prefers-color-scheme:dark){ :root:not([data-theme="light"]) #gTop .gcode{color:#ffb489} }
 :root[data-theme="dark"] #gTop .gcode{color:#ffb489}
 @media (max-width:760px){
-  .g-head svg.mh-deco{left:auto;right:-14px;bottom:-22px;width:120px;height:120px}
   .g-head .pg-head{flex-wrap:nowrap}
   #gTop .gtop{padding:8px 10px}
   #gTop .gfilters.open{border-top:2px solid var(--line)}
