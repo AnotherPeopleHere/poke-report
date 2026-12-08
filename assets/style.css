@@ -2396,23 +2396,30 @@ header.site .tour-btn.new::after{background:var(--yel);box-shadow:0 0 0 2px var(
 #deckScroll .dlist li:hover .ctl{opacity:1}
 @media (hover:none){ #deckScroll .dlist li .ctl{opacity:1} }
 
-/* on PC the whole list fits in one screen: the three sections flow in columns, with short rows */
+/* on PC the list is three even columns, each category in its own box: Pokémon with Energie below in the first,
+   Allenatori (the longest group) split over the other two */
 @media (min-width:761px){
-  #deckScroll .dcols{columns:4 210px;column-gap:20px;padding:2px 14px 12px}
-  #deckScroll .dcols .section{display:contents}
-  #deckScroll .dcols .sec-h{break-after:avoid;break-inside:avoid;padding:8px 6px 2px;margin:0}
-  #deckScroll .dcols .sec-h h3{font-size:14px}
+  #deckScroll .dcols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:12px;align-items:start;grid-template-areas:'p t t' 'e t t';grid-template-rows:auto 1fr}
+  #deckScroll .dcols [data-s=P]{grid-area:p}
+  #deckScroll .dcols [data-s=E]{grid-area:e}
+  #deckScroll .dcols [data-s=T]{grid-area:t}
+  #deckScroll .dcols [data-s=T] .dlist{columns:2;column-gap:12px}
+  #deckScroll .dcols [data-s=T] .dlist li{break-inside:avoid}
+  #deckScroll .dcols .section{padding:6px 6px 8px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+  #deckScroll .dcols .sec-h{padding:6px 8px 8px;margin:0 0 4px;border-bottom:1px solid var(--line)}
+  #deckScroll .dcols .sec-h h3{font-size:14px;text-transform:uppercase;letter-spacing:.06em}
+  #deckScroll .dcols .sec-h .num{margin-left:auto;font-weight:800;color:var(--accent)}
   #deckScroll .dcols .dlist{display:block;margin:0;padding:0}
-  #deckScroll .dcols .dlist li{display:grid;break-inside:avoid;padding:2px 6px;font-size:13.5px;min-height:26px;align-items:center}
+  #deckScroll .dcols .dlist li{display:grid;grid-template-columns:20px minmax(0,1fr) auto;padding:4px 8px;font-size:14px;min-height:31px;align-items:center}
   #deckScroll .dcols .dlist li:hover{background:var(--sunk)}
   #deckScroll .dcols .dlist li .nm{min-width:0;white-space:nowrap}
   #deckScroll .dcols .dlist li .nt{min-width:0;overflow:hidden;text-overflow:ellipsis}
-  #pg-deck .issues.ok{display:none}
   #deckScroll .dcols .dlist li .nm small{font-size:10.5px}
   #deckScroll .dcols .dlist li .ctl{display:none}
   #deckScroll .dcols .dlist li:hover .ctl{display:flex}
   #deckScroll .dcols .dlist li:hover .nm small{display:none}
-  #deckScroll .dcols .dlist li .ctl button{width:22px;height:22px}
+  #deckScroll .dcols .dlist li .ctl button{width:24px;height:24px}
+  #pg-deck .issues.ok{display:none}
 }
 /* PC: the deck takes the whole left column from the top; the header with the name and the tools sits on the right, above the search */
 @media (min-width:761px){

@@ -348,7 +348,7 @@ function renderDeck(){
     let body;
     if(view==='grid') body=`<div class="grid">${items.map(({c,q})=>cardFace(c,`data-key="${esc(c.key)}" tabindex="0" role="button" draggable="true"`,{cls:bad.has(c.key)?'illegal':'',inner:`<span class="q">${q}</span><span class="ctl"><button type="button" data-minus="${esc(c.key)}" aria-label="Togli una copia di ${esc(c.name)}">−</button><button type="button" data-plus="${esc(c.key)}" aria-label="Aggiungi una copia di ${esc(c.name)}">+</button></span>`})).join('')}</div>`;
     else body=`<ul class="dlist">${items.map(({c,q})=>`<li data-key="${esc(c.key)}" class="${bad.has(c.key)?'illegal':''}" draggable="true" title="Clic: dettagli · Tasto destro: ingrandisci"><span class="q">${q}</span><span class="cbar ty-${c.color}"></span><span class="nm"><span class="nt">${esc(c.name)}</span><small>${esc(artOf(c)[0]+' '+artOf(c)[1])}</small></span><span class="ctl"><button type="button" data-minus="${esc(c.key)}" aria-label="Togli una copia di ${esc(c.name)}">−</button><button type="button" data-plus="${esc(c.key)}" aria-label="Aggiungi una copia di ${esc(c.name)}">+</button></span></li>`).join('')}</ul>`;
-    html += `<div class="section"><div class="sec-h"><h3>${label}</h3><span class="num">${tot}</span></div>${body}</div>`;
+    html += `<div class="section" data-s="${s}"><div class="sec-h"><h3>${label}</h3><span class="num">${tot}</span></div>${body}</div>`;
   });
   if(view==='list' && n) html += '</div>';
   const sc=$('#deckScroll'), top=sc.scrollTop; sc.innerHTML=html; sc.scrollTop=top;
