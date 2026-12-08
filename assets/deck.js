@@ -672,12 +672,16 @@ function autoSprites(cards){
 const chosenSprites = d => { const v=((App.prefs().sprites)||{})[d.id]; return Array.isArray(v) ? v : null; };
 function deckSprites(d){ const get=L=>(L||[]).map(n=>BY_NAME.get(String(n).toLowerCase())).filter(Boolean).slice(0,2);
   const c=get(chosenSprites(d)); return c.length ? c : get(autoSprites(d.cards)); }   // chosen ones no longer in the card list: the automatic ones
+// cover of a deck in the library: the top half of up to two of its cards (the same ones chosen for the sprites),
+// in the print the deck uses; a card without a scan shows its sprite instead
+function coverCards(d){ return deckSprites(d).map(c=>d.cards.map(k=>BY_KEY.get(k)).find(x=>x && x.name===c.name && imOf(x)) || c); }
+const coverImg = c => imOf(c) ? `<span class="lb-c">${scan(c,false,'lb-cimg')}</span>` : spriteImg(c);
 function pickSprites(d){
   const mons=[...new Map(d.cards.map(k=>BY_KEY.get(k)).filter(c=>c&&c.sup==='P').map(c=>[c.name,c])).values()];
   let sel=(chosenSprites(d)||deckSprites(d).map(c=>c.name)).slice(0,2);
   const draw=()=>{ $('#sprGrid').innerHTML = mons.map(c=>`<button type="button" class="spr-opt" data-spr="${esc(c.name)}" aria-pressed="${sel.includes(c.name)}">${spriteImg(c)}<span>${esc(c.name)}</span></button>`).join('');
     $('#sprMsg').textContent = sel.length ? `Scelti: ${sel.join(' e ')}` : 'Nessuno scelto: il mazzo resta senza sprite'; };
-  openDlg(`<h2>Sprite del mazzo</h2><p class="hint">Scegli fino a due Pokémon da mostrare sulla scheda di “${esc(d.name)}”.</p>
+  openDlg(`<h2>Copertina del mazzo</h2><p class="hint">Scegli fino a due Pokémon: sul riquadro di “${esc(d.name)}” si vede la parte alta delle loro carte.</p>
     <div class="spr-grid" id="sprGrid"></div>
     <div class="row"><span class="hint" id="sprMsg"></span><button type="button" class="btn" id="sprAuto">Automatico</button><button type="button" class="btn primary" id="sprOk">Salva</button></div>`,
   ()=>{ draw();
@@ -746,10 +750,10 @@ function renderLib(){
   if(!list.length && all.length){ $('#libGrid').innerHTML=`<div class="empty-state lib-empty"><b>Nessun mazzo trovato</b>${q.length>=2?`Nessun mazzo${libF?' in questa cartella':''} contiene “${esc(libQ)}”, né nel nome né tra le carte.`:'Questa cartella è vuota: sposta qui un mazzo dal menu “…” sul suo riquadro.'}</div>`; return; }
   if(!list.length){ $('#libGrid').innerHTML=`<div class="empty-state lib-empty"><b>Nessun mazzo ancora</b>Crea il tuo primo mazzo, importa una lista da TCG Live oppure parti dal mazzo di esempio.<br><br><button class="btn primary" type="button" id="libNew2">Crea il primo mazzo</button></div>`; return; }
   // a showcase: big sprites on the colour of the deck's folder; the actions are in the "…" menu
-  const box=d=>{ const s=deckSummary(d), ok=!s.issues.length, fo=folderOf(d), hits=hitsOf.get(d.id)||[], spr=deckSprites(d);
+  const box=d=>{ const s=deckSummary(d), ok=!s.issues.length, fo=folderOf(d), hits=hitsOf.get(d.id)||[], spr=coverCards(d);
     return `<article class="libcard lbox${d.id===fav?' fav':''}" data-id="${esc(d.id)}" draggable="true" style="--fc:${fCol(fo)}">
       <div class="lb-art">${fo?`<span class="lb-fold">${esc(fname(fo))}</span>`:''}
-        <span class="lb-spr${spr.length>1?' two':''}">${spr.map(spriteImg).join('')||'<span class="lb-none">?</span>'}</span></div>
+        <span class="lb-spr${spr.length>1?' two':''}">${spr.map(coverImg).join('')||'<span class="lb-none">?</span>'}</span></div>
       <button type="button" class="lc-star" data-lib="fav" aria-pressed="${d.id===fav}" title="${d.id===fav?'Togli dai preferiti':'Imposta come mazzo preferito'}" aria-label="${d.id===fav?'Togli':'Imposta'} ${esc(d.name)} ${d.id===fav?'dai preferiti':'come preferito'}"><svg class="i"><use href="#i-star"/></svg></button>
       <div class="lb-body"><h3>${esc(d.name||'Senza nome')}</h3>
         <div class="lb-sub"><span class="status ${ok?'ok':'bad'}">${ok?'Legale':s.issues.length+(s.issues.length===1?' problema':' problemi')}</span><span class="num">${s.n}/60</span>${d.updated?`<span class="lb-day">${fmtDay(d.updated)}</span>`:''}</div>
@@ -773,7 +777,7 @@ function deckMenu(d, card){
       <button type="button" data-m="stats"><svg class="i"><use href="#i-chart"/></svg>Statistiche</button>
       <button type="button" data-m="train"><svg class="i"><use href="#i-play"/></svg>Allenati nel simulatore</button>
       <button type="button" data-m="export"><svg class="i"><use href="#i-out"/></svg>Esporta lista</button>
-      <button type="button" data-m="sprite"><svg class="i"><use href="#i-image"/></svg>Scegli gli sprite</button>
+      <button type="button" data-m="sprite"><svg class="i"><use href="#i-image"/></svg>Scegli le carte in copertina</button>
       <button type="button" data-m="folder"><svg class="i"><use href="#i-folder"/></svg>Sposta in una cartella</button>
       <button type="button" data-m="dup">⧉ Duplica</button>
       <button type="button" data-m="del" class="dm-del">✕ Elimina</button></div>`,
