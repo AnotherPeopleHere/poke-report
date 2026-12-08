@@ -264,6 +264,8 @@ dialog::backdrop{background:rgba(8,10,18,.55)}
 .decklist li{display:flex;gap:8px;align-items:center;padding:8px 10px;background:var(--sunk);border-radius:9px}
 .decklist li span{margin-right:auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:8px 8px 8px 14px;border-radius:10px;font-size:13px;z-index:50;display:flex;gap:10px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.3);max-width:calc(100vw - 32px)}
+.toast[popover]{inset:auto;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));margin:0;border:0;overflow:visible}   /* on top of open pop-ups */
+.toast[popover]:not(:popover-open){display:none}
 .toast button{border:0;background:rgba(127,127,127,.25);color:inherit;border-radius:6px;padding:4px 10px;font-weight:600}
 .toast:not(:has(button)){padding-right:14px}
 
@@ -885,7 +887,7 @@ button.sync.has-av .av{width:26px;height:26px;border-radius:50%;display:grid;pla
 @media (max-width:760px){
   header.site .sitenav{display:none}
   body{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}
-  .toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+  .toast,.toast[popover]{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
   .bnav{display:grid;grid-template-columns:repeat(5,1fr);align-items:end;position:fixed;z-index:40;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));
     height:66px;padding:0 4px 8px;border-radius:22px;background:color-mix(in srgb,var(--panel) 88%,transparent);border:1px solid var(--line);box-shadow:0 10px 32px rgba(0,0,0,.28);
     -webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3)}

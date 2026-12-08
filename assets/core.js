@@ -192,7 +192,10 @@ const App = window.App = {
   ls, Store, sb, archKey, archCanon, canonT, bmoreOpen, data:{prefs:null, decks:[], tournaments:[]}, page:'home', ready:false,
   _subs:[], on(fn){ this._subs.push(fn); }, emit(what){ this._subs.forEach(f=>{ try{ f(what); }catch(e){ console.error(e); } }); },
   uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,8); },
-  toast(msg){ const t=$('#toast'); if(!t) return; t.innerHTML=''; const s=document.createElement('span'); s.textContent=msg; t.appendChild(s); t.hidden=false; clearTimeout(App._tt); App._tt=setTimeout(()=>t.hidden=true,3600); },
+  toast(msg){ const t=$('#toast'); if(!t) return; t.innerHTML=''; const s=document.createElement('span'); s.textContent=msg; t.appendChild(s); t.hidden=false;
+    // over an open pop-up too (the profile, the live tournament): a popover goes on top of it, otherwise it stayed hidden behind
+    if(t.showPopover){ try{ t.setAttribute('popover','manual'); if(t.matches(':popover-open')) t.hidePopover(); t.showPopover(); }catch(_){} }
+    clearTimeout(App._tt); App._tt=setTimeout(()=>{ t.hidden=true; try{ if(t.matches(':popover-open')) t.hidePopover(); }catch(_){} },3600); },
   prefs(){ if(!this.data.prefs) this.data.prefs={}; return this.data.prefs; },
   esc
 };
