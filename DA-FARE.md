@@ -35,6 +35,7 @@ In pausa dal 2026-12-08: per ora si lavora su Poke Report.
 - 2026-12-08 · Laboratorio: i risultati del gruppo accanto ai dati online (record per matchup e percentuale del gruppo con il mazzo).
 - 2026-12-08 · Contatore di utilizzo anonimo: aperture, pagine e azioni, con la sezione Statistiche nel profilo (solo per l'amministratore).
 - 2026-12-08 · Controllo automatico del sito: a ogni modifica apre tutte le pagine su un telefono simulato; i dati nuovi vengono salvati solo se il sito si apre ancora (altrimenti arriva un'email da GitHub).
+- 2026-12-08 · Home: riquadro «Torneo live» in cima mentre un torneo è in corso (record, round, timer, pulsante per segnare il prossimo round).
 - 2026-12-08 · Notifiche con l'app chiusa: arrivano la prova e la fine del timer (avviato dall'app o dalla notifica). La vibrazione la decide il telefono, nelle impostazioni delle notifiche del sito.
 - 2026-12-07 · Zoroark: energie per due attaccanti a turno (N's PP Up sul secondo Zoroark).
 - 2026-12-07 · Bot circa 3 volte più veloce; il bot pensa in un Web Worker.

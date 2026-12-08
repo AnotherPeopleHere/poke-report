@@ -233,11 +233,39 @@ pov.addEventListener('click',e=>{ if(e.target===pov) showPrev(false); });
 document.addEventListener('keydown',e=>{ if(e.key==='Escape') showPrev(false); });
 App.on(w=>{ if(w==='page') showPrev(false); });
 function drawPill(){ const t=live()[0], open=dlg.open && dlg.classList.contains('livedlg');
-  pillEl.hidden=!t || open; if(!t || open) showPrev(false); if(!t) return;
+  const home=App.page==='home';   // on the Home the live card does the same job
+  pillEl.hidden=!t || open || home; if(!t || open || home) showPrev(false); if(!t || home) return;
   pillEl.innerHTML=`<span class="dot"></span><b>Live</b><span>${esc(t.name)}</span><span class="num">R${t.rounds.length+1} · ${T.recStr(T.record(t))}</span>`; }
 App.on(w=>{ if(w==='data'||w==='page') drawPill(); });
 dlg.addEventListener('close',()=>setTimeout(drawPill,260)); new MutationObserver(drawPill).observe(dlg,{attributes:true,attributeFilter:['open','class']});
 drawPill();
+
+/* ---------- "Torneo live" card on the Home: only while a tournament is in progress ---------- */
+// the deck shows here (it is your own Home); friends still see it only when the tournament closes
+let homeT=0;
+function drawHome(){
+  const box=document.getElementById('homeLive'); if(!box) return; const t=live()[0];
+  clearInterval(homeT); box.hidden=!t; if(!t){ box.innerHTML=''; return; }
+  const r=T.record(t), dk=getDeck(t.id), d=App.data.decks.find(x=>x.id===dk.deckId), dn=dk.deckName||(d?d.name:'');
+  const n=t.rounds.length, tm=t.timer, last=t.rounds[n-1];
+  const lastTxt = last ? `Ultimo: ${last.bye?'BYE':last.id?'ID':(T.roundRes(last)==='W'?'vinto':T.roundRes(last)==='L'?'perso':'pareggio')}${last.opp&&!last.bye?' contro '+esc(last.opp):''}` : 'Nessun round ancora';
+  box.innerHTML = `<div class="hlive-card">
+    <div class="hlive-top"><span class="hlive-badge"><i></i>In diretta</span><span class="hlive-when">${esc(T.fmtDate?T.fmtDate(t.date):t.date)} · ${esc(t.type||'')}</span></div>
+    <div class="hlive-main">
+      <div class="hlive-id"><b class="hlive-name">${esc(t.name)}</b>${dn?`<span class="hlive-deck"><span class="dsp">${deckSpr(dk)}</span>${esc(dn)}</span>`:''}</div>
+      <div class="hlive-rec"><b class="num">${T.recStr(r)}</b><small>${n} ${n===1?'round giocato':'round giocati'}</small></div>
+    </div>
+    <div class="hlive-rounds">${t.rounds.map(pill).join('')}<span class="res-pill next">R${n+1}</span></div>
+    <div class="hlive-foot">
+      ${tm?`<span class="hlive-tm${tm.run?' run':''}"><span aria-hidden="true">⏱</span><b class="num" id="homeLiveTm">${lpTime(tm)}</b></span>`:`<span class="src hlive-last">${lastTxt}</span>`}
+      <button type="button" class="btn primary" data-homelive="${esc(t.id)}"><svg class="i"><use href="#i-plus"/></svg>Segna il round ${n+1}</button>
+    </div>
+  </div>`;
+  if(tm && tm.run) homeT=setInterval(()=>{ const e=document.getElementById('homeLiveTm'); const tt=live()[0]; if(!e||!tt||!tt.timer){ clearInterval(homeT); return; } e.textContent=lpTime(tt.timer); },1000);
+}
+document.getElementById('homeLive')?.addEventListener('click',e=>{ const b=e.target.closest('[data-homelive]'); if(b) App.liveView(b.dataset.homelive); });
+App.on(w=>{ if(w==='data'||w==='page') drawHome(); });
+drawHome();
 
 /* ---------- notifications: the round in progress, updated after every round ---------- */
 const canNotify = () => 'Notification' in window && 'serviceWorker' in navigator;
