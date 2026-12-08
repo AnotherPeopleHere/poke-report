@@ -2684,3 +2684,11 @@ svg.mh-deco{position:absolute;right:-10px;bottom:-26px;width:150px;height:150px;
   #gTop .gfilters.open{border-top:2px solid var(--line)}
   #gTop .gfilters label{flex:1 1 140px}
 }
+
+/* editor tabs on the phone: the deck count is a little badge on the corner of "Mazzo", so the label keeps its room */
+@media (max-width:760px){
+  nav.tabs{overflow:visible}
+  nav.tabs > button[data-t="deck"]{overflow:visible}
+  nav.tabs > button[data-t="deck"] .pill,nav.tabs > button[data-t="deck"][aria-selected="true"] .pill{position:absolute;top:-9px;right:-4px;min-width:24px;padding:1px 6px;border-radius:999px;
+    font:800 10.5px/1.5 var(--mono);text-align:center;background:var(--yel);color:#2a2200;border:2px solid var(--panel);box-shadow:0 2px 0 rgba(0,0,0,.18);z-index:2}
+}
