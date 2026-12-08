@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Press+Start+2P&display=swap">
-<link rel="stylesheet" href="assets/style.css?v=2026-12-08.14">
+<link rel="stylesheet" href="assets/style.css?v=2026-12-08.15">
 </head>
 <body>
 <!-- opening animation: an original Pokédex-style device (drawn in CSS) that opens while the data loads, then zooms into its screen -->
@@ -141,12 +141,20 @@
   </div>
 
   <div class="dview" id="dvEdit" hidden>
-  <div class="decktools">
+  <div class="decktools ed-head" id="edHead">
+   <div class="ed-band">
     <button class="btn back" type="button" data-goto="lib"><svg class="i"><use href="#i-back"/></svg><span class="lbl">I miei mazzi</span></button>
-    <div class="deckname">
-      <input id="deckName" aria-label="Nome del mazzo" placeholder="Nome del mazzo">
-      <button class="status" id="status" type="button" title="Vai al mazzo"></button>
+    <div class="ed-id">
+      <span class="ed-fold" id="edFold"></span>
+      <div class="deckname">
+        <input id="deckName" aria-label="Nome del mazzo" placeholder="Nome del mazzo">
+        <button class="status" id="status" type="button" title="Vai al mazzo"></button>
+      </div>
+      <span class="ed-sum" id="edSum"></span>
     </div>
+    <span class="ed-cover" id="edCover" aria-hidden="true"></span>
+   </div>
+   <div class="ed-tools" id="edTools">
     <div class="group" id="deckTools">
       <button class="tb icon" id="bUndo" title="Annulla (Ctrl+Z)" aria-label="Annulla" disabled><svg class="i"><use href="#i-undo"/></svg></button>
       <button class="tb" id="bStats" title="Statistiche del mazzo"><svg class="i"><use href="#i-chart"/></svg><span class="lbl">Statistiche</span></button>
@@ -156,6 +164,7 @@
     </div>
     <span class="saved" id="savedState" aria-live="polite"></span>
     <span class="src">Regulation mark H, I, J · <span class="num" id="poolCount"></span> carte legali</span>
+   </div>
   </div>
   <nav class="tabs" id="tabs">
   <button data-t="pool" aria-selected="true">Carte</button>
@@ -163,7 +172,7 @@
 </nav>
   <main>
   <section class="pane on" id="pool">
-    <div class="pane-h"><h2>Card pool</h2><span class="meta">Trascina le carte nel mazzo</span></div>
+    <div class="pane-h"><h2>Cerca e aggiungi</h2><span class="meta">Trascina le carte nel mazzo</span></div>
     <div class="search">
       <div class="srow"><div class="sbox"><svg class="i"><use href="#i-search"/></svg><input id="q" type="search" placeholder="Cerca una carta…" aria-label="Cerca per nome" autocomplete="off"><kbd>/</kbd></div>
         <button class="btn small pfbtn" type="button" id="poolFilt" aria-expanded="false" aria-label="Filtri"><svg class="i"><use href="#i-filter"/></svg>Filtri <span class="cnt" id="poolFiltCnt" hidden></span></button></div>
@@ -198,8 +207,8 @@
   <section class="pane" id="deck">
     <div class="pane-h"><h2>Mazzo</h2>
       <div class="group" style="margin-left:auto;box-shadow:none" role="radiogroup" aria-label="Vista del mazzo">
-        <button class="tb icon" data-view="grid" title="Vista a carte" aria-label="Vista a carte"><svg class="i"><use href="#i-grid"/></svg></button>
-        <button class="tb icon" data-view="list" title="Vista a lista" aria-label="Vista a lista"><svg class="i"><use href="#i-list"/></svg></button>
+        <button class="tb icon" data-view="grid" title="Vista a griglia, con le carte" aria-label="Vista a griglia"><svg class="i"><use href="#i-grid"/></svg><span class="lbl">Griglia</span></button>
+        <button class="tb icon" data-view="list" title="Vista a lista" aria-label="Vista a lista"><svg class="i"><use href="#i-list"/></svg><span class="lbl">Lista</span></button>
       </div>
     </div>
     <div class="issues" id="issues"></div>
@@ -377,7 +386,7 @@ function dexOpen(){
 /* Load the data files, expose them to the app as JSON script blocks, then start the app scripts in order. */
 (async function(){
   const files = {cardData:'cards.json', sampleData:'sample.json', metaData:'meta.json', tourData:'tourneys.json', newsData:'news.json', coachData:'coaches.json', recoData:'reco.json', snapData:'snap.json', namesData:'names.json', dexData:'pokedex.json'};
-  const BUILD='2026-12-08.14'; window.PR_BUILD=BUILD;               // bump on every change to assets/ so browsers load the new files
+  const BUILD='2026-12-08.15'; window.PR_BUILD=BUILD;               // bump on every change to assets/ so browsers load the new files
   const v = Math.floor(Date.now()/36e5);
   try{
     const texts = await Promise.all(Object.values(files).map(f=>fetch('data/'+f+'?v='+v).then(r=>{ if(!r.ok) throw new Error(f); return r.text(); })));

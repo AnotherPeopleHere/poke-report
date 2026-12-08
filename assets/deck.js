@@ -350,7 +350,18 @@ function renderDeck(){
     html += `<div class="section"><div class="sec-h"><h3>${label}</h3><span class="num">${tot}</span></div>${body}</div>`;
   });
   const sc=$('#deckScroll'), top=sc.scrollTop; sc.innerHTML=html; sc.scrollTop=top;
+  edHead();
 }
+/* editor header: a band in the colour of the deck's folder, with the folder, the name, the counts and the cover cards */
+let edReady=false, edCov=null;   // ready once the whole file has run (the cover needs the sprite helpers further down)
+function edHead(){ if(!edReady) return;
+  const fo=folderOf(deck), F=folders().find(f=>f.id===fo), n=deck.cards.length;
+  $('#edHead .ed-band').style.setProperty('--fc', fCol(fo));
+  $('#edFold').textContent = F ? F.name : 'Senza cartella';
+  const cs=deck.cards.map(k=>BY_KEY.get(k)).filter(Boolean), p=cs.filter(c=>c.sup==='P').length, t=cs.filter(c=>c.sup==='T').length;
+  $('#edSum').innerHTML = `<b class="num">${n}/60</b> carte<span class="ed-split"> · Pokémon ${p} · Allenatori ${t} · Energie ${n-p-t}</span>`;
+  const cov=coverCards(deck), k=cov.map(c=>c.key+imOf(c)).join('|');
+  if(k!==edCov){ edCov=k; $('#edCover').innerHTML = cov.length ? `<span class="lb-spr${cov.length>1?' two':''}">${cov.map(coverImg).join('')}</span>` : ''; } }
 $('#deckScroll').addEventListener('click',e=>{
   const mi=e.target.closest('[data-minus]'); if(mi){ e.stopPropagation(); removeOne(mi.dataset.minus); return; }
   const pl=e.target.closest('[data-plus]'); if(pl){ e.stopPropagation(); addCard(pl.dataset.plus); return; }
@@ -693,13 +704,13 @@ function pickSprites(d){
 const fmtDay = ms => ms ? new Date(ms).toLocaleDateString('it-IT',{day:'numeric',month:'short'}) : '';
 /* ---------- folders (yours, saved in the preferences) and search by deck name or by card ---------- */
 let libQ='', libF='';   // search text; folder shown ('' all, '_none' decks without a folder, or a folder id)
-const folders = () => App.prefs().folders || [];
-const folderOf = d => { const f=(App.prefs().deckFolder||{})[d.id]; return folders().some(x=>x.id===f) ? f : ''; };
-const fHue = id => { let h=0; for(const ch of String(id)) h=(h*31+ch.charCodeAt(0))%360; return h; };
+function folders(){ return App.prefs().folders || []; }
+function folderOf(d){ const f=(App.prefs().deckFolder||{})[d.id]; return folders().some(x=>x.id===f) ? f : ''; }
+function fHue(id){ let h=0; for(const ch of String(id)) h=(h*31+ch.charCodeAt(0))%360; return h; }
 // folder colours: chosen when creating or renaming a folder; older folders keep the colour made from their id
 const FCOL = [['#dc2a3a','Rosso'],['#f08a24','Arancione'],['#e0a800','Giallo'],['#2f9e4f','Verde'],['#14a39a','Verde acqua'],['#2b8fe0','Blu'],['#7c5cff','Viola'],['#d6409f','Rosa']];
 const NOFOLD = '#8a8f9c';   // decks without a folder
-const fCol = id => { const f=folders().find(x=>x.id===id); return f ? (f.color || `hsl(${fHue(f.id)} 65% 55%)`) : NOFOLD; };
+function fCol(id){ const f=folders().find(x=>x.id===id); return f ? (f.color || `hsl(${fHue(f.id)} 65% 55%)`) : '#8a8f9c'; }
 function setFolder(d, f){ const pr=App.prefs(), m=pr.deckFolder||(pr.deckFolder={}); if(f) m[d.id]=f; else delete m[d.id]; App.Store.savePrefs(); renderLib(); }
 // cards of the deck whose name (english or italian) contains the search
 function cardHits(d, q){ const m=new Map(); d.cards.forEach(k=>{ const c=BY_KEY.get(k); if(c && c.lsearch && c.lsearch.includes(q)) m.set(c.name,(m.get(c.name)||0)+1); }); return [...m]; }
@@ -840,7 +851,7 @@ const mq=window.matchMedia('(max-width:760px)');
 function showTab(t){ if(t!=='pool' && t!=='deck') return; document.querySelectorAll('#tabs button[data-t]').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t)); ['pool','deck'].forEach(id=>$('#'+id).classList.toggle('on',id===t)); if(mq.matches) window.scrollTo({top:0}); }
 $('#tabs').addEventListener('click',e=>{ const b=e.target.closest('button[data-t]'); if(b) showTab(b.dataset.t); });   // only Carte / Mazzo: the tools that sit in this bar on phones are not tabs
 // phone: the deck tools (undo, statistics, export) sit in the sticky bar next to Carte / Mazzo
-function placeTools(){ const g=$('#deckTools'); if(mq.matches){ if(g.parentNode.id!=='tabs') $('#tabs').append(g); } else if(g.parentNode.id==='tabs') $('#dvEdit .deckname').after(g); }
+function placeTools(){ const g=$('#deckTools'); if(mq.matches){ if(g.parentNode.id!=='tabs') $('#tabs').append(g); } else if(g.parentNode.id==='tabs') $('#edTools').prepend(g); }
 function syncTabs(){ placeTools(); if(mq.matches) showTab(document.querySelector('#tabs [data-t][aria-selected="true"]')?.dataset.t||'pool'); else ['pool','deck'].forEach(id=>$('#'+id).classList.add('on')); }
 mq.addEventListener?mq.addEventListener('change',syncTabs):mq.addListener(syncTabs); syncTabs();
 
@@ -930,4 +941,5 @@ window.DeckLab = { NAMES, sprite:c=>spriteImg(c), zoomCard, byPrint:k=>PRINT_IDX
   onData:()=>{ if(dview==='lib') renderLib(); } };
 renderResults(); changed(); showView('lib');
 document.addEventListener('keydown',e=>{ if(e.key==='Escape' && $('#inspect').classList.contains('open') && !document.querySelector('dialog[open]')) closeDrawer(); });
+edReady=true; edHead(); App.on(w=>{ if(w==='data') edHead(); });
 })();
