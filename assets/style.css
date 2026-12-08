@@ -600,7 +600,8 @@ dialog[open]::backdrop{animation:fadeIn .26s ease}
 /* toggle switch */
 .switch{margin-left:auto;display:inline-flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px 14px 6px 6px;box-shadow:var(--shadow);cursor:pointer;user-select:none;font-weight:600;font-size:13.5px;color:var(--fg);transition:border-color .2s}
 .switch:hover{border-color:var(--accent)}
-.switch input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.switch{position:relative}   /* the hidden box stays on the switch: focusing it must not scroll the page or a list */
+.switch input{position:absolute;left:6px;top:50%;opacity:0;width:1px;height:1px;pointer-events:none}
 .switch .track{position:relative;width:40px;height:24px;border-radius:999px;background:var(--sunk);box-shadow:inset 0 0 0 1px var(--line);transition:background .25s ease,box-shadow .25s ease;flex:none}
 .switch .track::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.35);transition:transform .28s cubic-bezier(.65,0,.25,1)}
 .switch input:checked + .track{background:var(--accent);box-shadow:none}
@@ -1296,9 +1297,9 @@ button,a,label,summary,select,[role="button"],[data-key],.card,.res,.libcard,.gt
 #dlg2Body{position:relative}
 
 /* profile: name and buttons stay put, only the sections scroll */
-dialog.pfdlg{overflow:hidden;display:flex;flex-direction:column;max-height:min(88vh,860px)}
+dialog.pfdlg{overflow:hidden;overflow:clip;display:flex;flex-direction:column;max-height:min(88vh,860px)}
 dialog.pfdlg[open]{display:flex}
-dialog.pfdlg #dlg2Body{flex:1;min-height:0;overflow:hidden}
+dialog.pfdlg #dlg2Body{flex:1;min-height:0;overflow:hidden;overflow:clip}   /* clip: a focused switch must not scroll the box and leave it half empty */
 dialog.pfdlg .pf-body{flex:1;min-height:0;max-height:none;overflow:auto;overscroll-behavior:contain;margin:0 -4px;padding:0 4px 2px}
 .pf-foot{flex:none;padding-top:10px;border-top:1px solid var(--line);margin-top:0}
 .pf-out{display:inline-flex;align-items:center;gap:6px}
