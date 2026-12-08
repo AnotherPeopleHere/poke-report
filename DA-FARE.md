@@ -15,7 +15,7 @@ Ultimo aggiornamento: 2026-12-08
 |---|---|---|---|
 | 5 | **App Android vera** (stesso codice, impacchettato con Capacitor): timer che scorre nella notifica e allarme di fine round garantito anche offline. | da decidere | Dipende da quanti nel gruppo usano Android. |
 | 6 | **Torneo live: round previsti e record per il top cut.** | in pausa | Messo da parte: il numero di round cambia da torneo a torneo. |
-| 7 | **Versioni alternative delle carte.** Le 67 promo SVP e MEP senza immagine ora hanno la scansione e si scelgono con le freccette; importando una lista con "SVP 189" il mazzo mostra proprio quella versione. | serve una prova | Importare una lista con N's Zorua SVP 189 e controllare la carta nel mazzo e le freccette delle versioni. |
+| 13 | **Nuovo look del sito**, con le stesse funzioni di adesso. | in corso | Scegliere una direzione tra le bozze, poi applicarla pagina per pagina. |
 
 ## Simulatore e bot
 
@@ -31,6 +31,7 @@ In pausa dal 2026-12-08: per ora si lavora su Poke Report.
 
 ## Fatti
 
+- 2026-12-08 · Versioni alternative: le 67 promo senza immagine ora si scelgono, e l'import usa la versione scritta nella lista (es. SVP 189).
 - 2026-12-08 · Laboratorio: i risultati del gruppo accanto ai dati online (record per matchup e percentuale del gruppo con il mazzo).
 - 2026-12-08 · Contatore di utilizzo anonimo: aperture, pagine e azioni, con la sezione Statistiche nel profilo (solo per l'amministratore).
 - 2026-12-08 · Controllo automatico del sito: a ogni modifica apre tutte le pagine su un telefono simulato; i dati nuovi vengono salvati solo se il sito si apre ancora (altrimenti arriva un'email da GitHub).
