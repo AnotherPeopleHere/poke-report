@@ -358,6 +358,8 @@ function settingsHtml(){
     ${App.pushAvailable&&App.pushAvailable()?`<label class="switch inline pf-sw" for="pfPush"><input type="checkbox" id="pfPush" role="switch"${App.pushOn()&&Notification.permission==='granted'?' checked':''}><span class="track" aria-hidden="true"></span><span><b>Notifiche con l’app chiusa</b><small class="hint">I round degli amici in torneo e la fine del timer del tuo round</small></span></label>
       <div class="pf-row"><div><b>Prova le notifiche</b><span class="hint">Ti manda subito una notifica di prova.</span></div><button type="button" class="btn small" id="pfPushTest">Prova</button></div>`:''}
     <label class="switch inline pf-sw" for="pfDot"><input type="checkbox" id="pfDot" role="switch"${ls.get('pr.noTourDot',false)!==true?' checked':''}><span class="track" aria-hidden="true"></span><span><b>Segnala le guide da vedere</b><small class="hint">Il puntino colorato sul “?” delle pagine</small></span></label>
+    ${App.barItems?`<div class="pf-row" id="pfBarRow"><div><b>Barra in basso</b><span class="hint">Sul telefono: le quattro scorciatoie ai lati del Menu. Vale su questo dispositivo.</span></div><button type="button" class="btn small" id="pfBarReset">Ripristina</button></div>
+      <div class="pf-bar" id="pfBar">${App.barItems().map((k,i)=>`${i===2?'<span class="pf-bar-menu">Menu</span>':''}<select data-slot="${i}" aria-label="Scorciatoia ${i+1}">${Object.entries(App.barSections).map(([v,[,l]])=>`<option value="${v}"${v===k?' selected':''}>${l}</option>`).join('')}</select>`).join('')}</div>`:''}
     <div class="pf-row"><div><b>Quanto giochi</b><span class="hint">Adatta il linguaggio del sito (e le guide automatiche per chi inizia).</span></div>
       <span class="seg" id="pfLevel">${[['new','Inizio'],['friends','Con amici'],['pro','Tornei']].map(([k,l])=>`<button type="button" data-lv-set="${k}" aria-pressed="${(App.level?App.level():'')===k}">${l}</button>`).join('')}</span></div>
     <div class="pf-row"><div><b>Linguaggio</b><span class="hint">Semplice: termini spiegati e conclusioni in parole semplici. Esperto: dritto ai numeri.</span></div>
@@ -375,6 +377,11 @@ function bindSettings(){
   $('#pfLevel').addEventListener('click',e=>{ const b=e.target.closest('[data-lv-set]'); if(!b||!App.setLevel) return; App.setLevel(b.dataset.lvSet, false);
     $('#pfLevel').querySelectorAll('[data-lv-set]').forEach(x=>x.setAttribute('aria-pressed',x===b)); $('#pfLang').querySelectorAll('[data-lang-set]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.langSet===App.lang()));
     App.toast('Fatto: linguaggio aggiornato. La Home la cambi da “Personalizza”.'); });
+  if($('#pfBar')){ const sels=()=>[...$('#pfBar').querySelectorAll('select')];
+    $('#pfBar').addEventListener('change',e=>{ const t=e.target, list=App.barItems(), i=+t.dataset.slot, j=list.indexOf(t.value);
+      if(j>=0 && j!==i) list[j]=list[i];   // already in another place: the two swap
+      list[i]=t.value; App.setBar(list); sels().forEach((x,k)=>x.value=list[k]); });
+    $('#pfBarReset').addEventListener('click',()=>{ App.setBar(null); const d=App.barDefault; sels().forEach((x,k)=>x.value=d[k]); App.toast('Barra ripristinata'); }); }
   $('#pfGloss').addEventListener('click',()=>{ $('#dlg2').close(); setTimeout(()=>App.glossary&&App.glossary(),280); });
   if($('#pfNotify')) $('#pfNotify').addEventListener('change',async e=>{ const ok=App.enableLiveNotify ? await App.enableLiveNotify(e.target.checked) : false; if(e.target.checked && !ok) e.target.checked=false; });
   if($('#pfPushTest')) $('#pfPushTest').addEventListener('click',async()=>{ await App.pushTest(); if($('#pfPush')) $('#pfPush').checked=App.pushOn(); });

@@ -23,11 +23,21 @@ const fab=document.createElement('button'); fab.type='button'; fab.id='wfab'; fa
 fab.innerHTML='<span class="wf-mon"></span><svg class="i"><use href="#i-home"/></svg><span class="wf-badge" aria-hidden="true"><i></i><i></i><i></i></span>';
 // the red bar behind the button: the four most used sections; all the others are on the wheel
 const bar=document.createElement('nav'); bar.className='wbar'; bar.setAttribute('aria-label','Sezioni principali');
-bar.innerHTML=[['home','i-home','Home'],['deck','i-deck','Mazzi'],null,['meta','i-chart','Meta'],['tornei','i-trophy','Tornei']]
-  .map(x=>x?`<a href="#${x[0]}" data-p="${x[0]}"><svg class="i"><use href="#${x[1]}"/></svg><span>${x[2]}</span></a>`:'<span class="wb-gap"><span class="wb-lbl" id="wbLbl">Menu</span></span>').join('');
+// the four shortcuts around the Menu button can be chosen in the settings (saved on this device)
+const SECT={home:['i-home','Home'],deck:['i-deck','Mazzi'],meta:['i-chart','Meta'],consigli:['i-star','Consigli'],lab:['i-lab','Lab'],tornei:['i-trophy','Tornei'],
+  gruppo:['i-group','Gruppo'],news:['i-news','Notizie'],metafy:['i-coach','Metafy'],sim:['i-play','Gioca']};
+const BAR_DEF=['home','deck','meta','tornei'];
+function barItems(){ let v=null; try{ v=JSON.parse(localStorage.getItem('pr.bar')); }catch(_){}
+  return Array.isArray(v) && v.length===4 && v.every(k=>SECT[k]) && new Set(v).size===4 ? v : BAR_DEF.slice(); }
+function drawBar(){ const it=barItems();
+  bar.innerHTML=[it[0],it[1],null,it[2],it[3]].map(k=>k?`<a href="${k==='sim'?'../poke-sim/':'#'+k}" data-p="${k}"><svg class="i"><use href="#${SECT[k][0]}"/></svg><span>${SECT[k][1]}</span></a>`
+    :'<span class="wb-gap"><span class="wb-lbl" id="wbLbl">Menu</span></span>').join(''); }
+drawBar();
+App.barSections=SECT; App.barItems=barItems; App.barDefault=BAR_DEF;
+App.setBar=list=>{ try{ if(list) localStorage.setItem('pr.bar',JSON.stringify(list)); else localStorage.removeItem('pr.bar'); }catch(_){} drawBar(); setIcon(); };
 // the label under the round button says "Menu"; on a section that is not in the bar (Lab, Gruppo, Notizie…) it shows that section instead
 const ov=document.createElement('div'); ov.id='wheel'; ov.className='wheel'; ov.hidden=true;
-ov.innerHTML=`<div class="wh-sub" id="whSub"></div>
+ov.innerHTML=`<button type="button" class="wh-edit" id="whEdit"><svg class="i"><use href="#i-edit"/></svg>Modifica la barra</button><div class="wh-sub" id="whSub"></div>
   <div class="wh-ring" role="menu" aria-label="Sezioni">
     <svg viewBox="-104 -104 208 208" aria-hidden="true">
       <defs><clipPath id="whTop"><rect x="-110" y="-110" width="220" height="110"/></clipPath></defs>
@@ -98,6 +108,7 @@ let lastY=scrollY;
 addEventListener('scroll',()=>{ const y=scrollY, d=y-lastY; if(Math.abs(d)<6) return;
   const away=d>0 && y>80 && !open; fab.classList.toggle('away', away); bar.classList.toggle('away', away); lastY=y; },{passive:true});
 ov.querySelector('.wh-c').addEventListener('click',hide);
+document.getElementById('whEdit').addEventListener('click',()=>{ hide(); setTimeout(()=>{ App.accountDialog(); const r=document.getElementById('pfBarRow'); if(r){ r.scrollIntoView({block:'center'}); r.classList.add('flash'); } },280); });
 ov.addEventListener('click',e=>{ if(e.target===ov) hide(); });
 document.addEventListener('keydown',e=>{ if(e.key==='Escape') hide(); });
 // keyboard: the slices are reachable with Tab when the wheel is open
@@ -122,15 +133,15 @@ document.getElementById('whSub').addEventListener('click',e=>{ const b=e.target.
   SUB[pg].fn()(b.dataset.gtab); hide(); if(go2) location.hash=pg; else window.scrollTo({top:0,behavior:'smooth'}); });
 // closed button: the icon of the section you are on
 const ICON={home:'i-home',deck:'i-deck',lab:'i-lab',meta:'i-chart',consigli:'i-chart',news:'i-news',tornei:'i-trophy',gruppo:'i-group',metafy:'i-coach'};
-const NAME={lab:'Lab',gruppo:'Gruppo',news:'Notizie',metafy:'Metafy'};
 const setIcon=()=>{
-  const p=App.page==='consigli'?'meta':App.page; bar.querySelectorAll('a').forEach(a=>{ if(a.dataset.p===p) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current'); });
+  // Consigli is part of Meta: it lights Meta unless Consigli has its own shortcut
+  const p = App.page==='consigli' && !bar.querySelector('[data-p="consigli"]') ? 'meta' : App.page; bar.querySelectorAll('a').forEach(a=>{ if(a.dataset.p===p) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current'); });
   // not one of the four in the bar: the round button is "where you are"
   const extra=!bar.querySelector('a[aria-current]'), lbl=document.getElementById('wbLbl');
   fab.querySelector('use').setAttribute('href','#'+(extra ? (ICON[p]||'i-grid') : 'i-grid'));   // in the bar: a neutral menu icon
-  lbl.textContent = extra ? (NAME[p]||'Menu') : 'Menu'; bar.classList.toggle('extra', extra); fab.classList.toggle('extra', extra);
+  lbl.textContent = extra ? ((SECT[p]||[])[1]||'Menu') : 'Menu'; bar.classList.toggle('extra', extra); fab.classList.toggle('extra', extra);
   fab.querySelector('.wf-badge').innerHTML = extra ? `<svg class="i"><use href="#${ICON[p]||'i-home'}"/></svg>` : '<i></i><i></i><i></i>';
-  fab.setAttribute('aria-label', extra ? `Menu delle sezioni (sei in ${NAME[p]||p})` : 'Menu delle sezioni'); };
+  fab.setAttribute('aria-label', extra ? `Menu delle sezioni (sei in ${(SECT[p]||[])[1]||p})` : 'Menu delle sezioni'); };
 setIcon();
 mascots();
 /* first visits on the phone: the round button pulses once with a bubble "Qui trovi tutte le sezioni", until the wheel is opened once */
