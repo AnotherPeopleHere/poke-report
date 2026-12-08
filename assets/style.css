@@ -2074,3 +2074,59 @@ dialog.stdlg #dlgBody{flex:1;min-height:0;overflow:hidden;overflow:clip;display:
 .lab-sum.g3 > div:last-child{grid-column:1 / -1}
 .lr-grp{white-space:nowrap;font-weight:600;color:var(--fg)}
 .lr-grp.good{color:var(--ok)} .lr-grp.bad{color:var(--bad)}
+
+/* ===================================================================================================================
+   New look, step 1 (direction "Pokédex"): colours, type, surfaces, buttons and fields. The layout and the functions
+   stay as they are; the following steps restyle the bar, the navigation and each page.
+   - surfaces: rounder, a 2px border and a solid edge under them (they look raised, like the buttons of a device)
+   - red is the colour of the site in both themes; yellow is the main action (Salva, Nuovo mazzo, Importa…)
+   =================================================================================================================== */
+:root{
+  --bg:#e9ecf2; --panel:#ffffff; --sunk:#f1f3f7; --line:#dfe3ea; --edge:#d3d8e2; --fg:#1b1e28; --muted:#5f6678;
+  --accent:#dc2a3a; --accent-2:#b51d2c; --accent-soft:#fde4e6; --accent-fg:#ffffff;
+  --yel:#ffcb05; --yel-2:#c79c00; --yel-fg:#3b2d00;
+  --shadow:0 4px 0 var(--edge); --r:20px;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#12141b; --panel:#1d2029; --sunk:#252935; --line:#2c3140; --edge:#0a0b10; --fg:#eceef4; --muted:#9aa1b5;
+  --accent:#e5394a; --accent-2:#a91b2a; --accent-soft:#3a1a20; --accent-fg:#ffffff; --yel:#ffcb05; --yel-2:#a98400; --yel-fg:#2b2000;
+  --shadow:0 4px 0 var(--edge)}}
+:root[data-theme="dark"]{
+  --bg:#12141b; --panel:#1d2029; --sunk:#252935; --line:#2c3140; --edge:#0a0b10; --fg:#eceef4; --muted:#9aa1b5;
+  --accent:#e5394a; --accent-2:#a91b2a; --accent-soft:#3a1a20; --accent-fg:#ffffff; --yel:#ffcb05; --yel-2:#a98400; --yel-fg:#2b2000;
+  --shadow:0 4px 0 var(--edge)}
+
+/* titles: heavier and tighter */
+.pg-head h2,.hero h2,#greet{font-weight:900;letter-spacing:-.03em}
+.pane-h h2,.widget h3,.panel h3{font-family:var(--display);font-weight:800;letter-spacing:-.01em}
+
+/* raised surfaces */
+.panel,.widget,.libcard,.tcard,.news,.reco,.trow,.kpis div,.pane,.pf-sec,.sw-r,.lab-sum > div{border-width:2px;border-color:var(--line)}
+.panel,.widget,.libcard,.tcard,.news,.reco{border-radius:var(--r);box-shadow:var(--shadow)}
+.pane{border-radius:18px;box-shadow:var(--shadow)}
+.kpis div,.trow{border-radius:16px;box-shadow:var(--shadow)}
+.pf-sec{border-radius:18px}
+dialog{border-width:2px;border-radius:24px}
+@media (max-width:760px){ dialog.sheet{border-radius:26px 26px 0 0} }
+
+/* buttons: rounder, raised; they go down when pressed */
+.btn{border-width:2px;border-radius:12px;font-weight:600;box-shadow:0 2px 0 var(--edge);transition:transform .08s,box-shadow .08s}
+.btn:active:not(:disabled){transform:translateY(2px);box-shadow:none}
+.btn.primary{background:var(--yel);border-color:var(--yel);color:var(--yel-fg);box-shadow:0 3px 0 var(--yel-2)}
+.btn.primary:hover{border-color:var(--yel-2)}
+.btn.danger{box-shadow:0 3px 0 color-mix(in srgb,var(--bad) 60%,#000)}
+.btn.small{border-radius:10px}
+.chip-btn{border-width:2px}
+
+/* tabs and choices */
+.seg{border-width:2px;border-radius:12px;padding:3px}
+.seg button{border-radius:9px}
+.seg-ind{border-radius:9px;box-shadow:0 2px 0 var(--accent-2)}
+
+/* fields */
+.form input,.form select,.form textarea,.filterbar select{border-width:2px;border-radius:12px}
+input[type=search],.sbox{border-radius:12px}
+
+/* switches: yellow when on */
+.switch input:checked + .track{background:var(--yel)}
+.switch input:checked + .track::after{background:#fff}

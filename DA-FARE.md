@@ -15,7 +15,7 @@ Ultimo aggiornamento: 2026-12-08
 |---|---|---|---|
 | 5 | **App Android vera** (stesso codice, impacchettato con Capacitor): timer che scorre nella notifica e allarme di fine round garantito anche offline. | da decidere | Dipende da quanti nel gruppo usano Android. |
 | 6 | **Torneo live: round previsti e record per il top cut.** | in pausa | Messo da parte: il numero di round cambia da torneo a torneo. |
-| 13 | **Nuovo look del sito**, con le stesse funzioni di adesso. | in corso | Scegliere una direzione tra le bozze, poi applicarla pagina per pagina. |
+| 13 | **Nuovo look del sito** (direzione "Pokédex"), con le stesse funzioni di adesso. | in corso | Fatto il passo 1 (colori, caratteri, riquadri, pulsanti). Prossimi: barra e navigazione con la lente del Pokémon preferito, poi le pagine una per una. |
 
 ## Simulatore e bot
 
