@@ -2375,8 +2375,8 @@ header.site .tour-btn.new::after{background:var(--yel);box-shadow:0 0 0 2px var(
 }
 .ed-band .back{width:42px;height:42px;padding:0;justify-content:center} .ed-band .back .lbl{display:none}
 @media (max-width:760px){ .ed-id{padding-right:72px} .ed-cover{width:82px;right:4px} .ed-cover .lb-c{width:62%} }
-@media (max-width:760px){
-  /* phone: the name gets the whole line; "Legale" and 60/60 go on the line below */
+/* phone, and PC where the header is in the narrow right column: the name gets the whole line; "Legale" and 60/60 go on the line below */
+@media all{
   .ed-id{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
   .ed-fold{flex:1 1 100%}
   #dvEdit .ed-band .deckname{display:contents}
@@ -2413,4 +2413,24 @@ header.site .tour-btn.new::after{background:var(--yel);box-shadow:0 0 0 2px var(
   #deckScroll .dcols .dlist li:hover .ctl{display:flex}
   #deckScroll .dcols .dlist li:hover .nm small{display:none}
   #deckScroll .dcols .dlist li .ctl button{width:22px;height:22px}
+}
+/* PC: the deck takes the whole left column from the top; the header with the name and the tools sits on the right, above the search */
+@media (min-width:761px){
+  #dvEdit:not([hidden]){display:grid;grid-template-columns:minmax(380px,1.6fr) minmax(300px,1fr);grid-template-rows:auto minmax(0,1fr);position:relative;overflow:hidden}
+  #dvEdit > main{display:contents}
+  #dvEdit #deck{grid-column:1;grid-row:1/3;min-height:0}
+  #dvEdit #edHead{grid-column:2;grid-row:1}
+  #dvEdit #pool{grid-column:2;grid-row:2;min-height:0}
+  #dvEdit #tabs{display:none}
+  #dvEdit .ed-band{min-height:92px;padding:12px 14px}
+  #dvEdit .ed-id{padding-right:128px}
+  #dvEdit .ed-band .deckname input{font-size:22px}
+  #dvEdit .ed-cover{width:130px;right:8px;top:10px}
+  #dvEdit .ed-cover .lb-c{width:60%}
+  #dvEdit .ed-tools{gap:6px 8px;padding:8px 10px}
+  #dvEdit .ed-tools .src{flex-basis:100%;margin-left:0;font-size:11.5px}
+}
+@media (min-width:761px) and (max-width:1599px){
+  #dvEdit .ed-tools .tb:not(.primary) .lbl{display:none}
+  #dvEdit .ed-tools .tb:not(.primary){padding-left:9px;padding-right:9px}
 }
