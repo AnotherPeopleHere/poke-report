@@ -2244,3 +2244,20 @@ header.site .tour-btn.new::after{background:var(--yel);box-shadow:0 0 0 2px var(
   body:not(.editing) #bEditHome span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
   body:not(.editing) #bEditHome{width:42px;height:42px;padding:0;justify-content:center}
 }
+
+/* ===== New look, step 3: "I miei mazzi" =====
+   Deck cards get the coloured strip on top (yellow for the favourite deck), the composition bar is made of rounded pieces;
+   pane titles are small uppercase labels like the Home widgets; "+" and "Esporta lista" are raised like the other buttons. */
+.libcard{position:relative;padding-top:18px}
+.libcard::before{content:'';position:absolute;top:0;left:20px;right:20px;height:6px;border-radius:0 0 6px 6px;background:var(--accent);pointer-events:none}
+.libcard.fav::before{background:var(--yel)}
+.libcard .split{height:10px;gap:3px;background:none;border-radius:0}
+.libcard .split span{border-radius:5px}
+.libcard .lc-counts i{border-radius:3px}
+#pg-deck .pane-h h2{font:700 12.5px var(--body);text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+.add{width:32px;height:30px;border-radius:10px;font-size:17px;box-shadow:0 2px 0 var(--accent-2);transition:transform .1s,box-shadow .1s}
+.add:active{transform:translateY(2px);box-shadow:none}
+@media (min-width:761px){
+  #deckTools .tb.primary{background:var(--yel);color:var(--yel-fg);box-shadow:0 2px 0 var(--yel-2);font-weight:700}
+  #deckTools .tb.primary:active{transform:translateY(2px);box-shadow:none}
+}
