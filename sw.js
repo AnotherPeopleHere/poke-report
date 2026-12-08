@@ -81,6 +81,9 @@ self.addEventListener('notificationclick', e => {
     e.waitUntil((async () => {
       await show({tag:n.tag, renotify:false, silent:true, requireInteraction:true, icon:n.icon, badge:n.badge, data:{...d, timer:t2}});
       (await self.clients.matchAll({type:'window', includeUncontrolled:true})).forEach(c=>c.postMessage({type:'timer', id:d.id, timer:t2}));
+      // the timer must reach the server, which rings at the end even with the app closed: only the app can save it, so it
+      // comes to the front (or opens) on the live tournament. An app frozen in the background would save it only later.
+      await openApp(d.id);
     })());
     return;
   }

@@ -13,7 +13,7 @@ Ultimo aggiornamento: 2026-12-08
 
 | # | Cosa | Stato | Prossimo passo |
 |---|---|---|---|
-| 1 | **Notifiche con l'app chiusa.** Gli avvisi degli amici e quello di fine timer partono (il log dice 200), ma l'avviso di fine timer non arriva con l'app chiusa. | in pausa | Quando lo riprendiamo: prova del pulsante "Prova le notifiche" nel profilo, poi diagnosi della consegna a app chiusa. |
+| 1 | **Notifiche con l'app chiusa.** L'avviso di fine timer non arrivava con l'app chiusa. Corretto un caso: il timer avviato o messo in pausa dal pulsante della notifica restava solo sul telefono, e il server non sapeva che era partito. | serve una prova | Prova del timer da 1 minuto (avviato dall'app e dalla notifica) e, se non arriva, i log della funzione push. |
 | 2 | **Test automatici del sito.** Un controllo che a ogni modifica e a ogni aggiornamento dei dati apre le pagine principali (Home, Mazzi, Meta, Laboratorio, Tornei, Gruppo) e segnala errori, come la schermata nera di qualche settimana fa. | da fare | Il riepilogo mattutino fa già un controllo simile ogni giorno; questo lo farebbe a ogni modifica, prima che il sito venga aggiornato. |
 | 3 | **Contatore di utilizzo anonimo.** Quante persone aprono il sito e quali sezioni usano davvero, senza nomi né dati personali. | da fare | Decidere se serve: aiuta a capire dove conviene lavorare. |
 | 4 | **I tornei del gruppo nel Laboratorio.** Accanto ai dati online, i risultati del gruppo (per esempio "contro Dragapult online si vince il 45%, nel gruppo il 60%"). | da fare | — |
@@ -23,13 +23,15 @@ Ultimo aggiornamento: 2026-12-08
 
 ## Simulatore e bot
 
+In pausa dal 2026-12-08: per ora si lavora su Poke Report.
+
 | # | Cosa | Stato | Prossimo passo |
 |---|---|---|---|
-| 8 | **Piano di N's Zoroark: da "in sviluppo" a "pro".** Panchina, energie a turno, combo da KO, Trade, chi inizia: tutto misurato contro i mazzi top (livello 1: dal 31% al 52%; contro Dragapult dal 14% al 43%). | serve una prova | Qualche partita contro il bot Zoroark, meglio al livello Avanzato, con i registri annotati. |
-| 9 | **Piano di Dragapult**, il prossimo archetipo (è il mazzo più giocato). | da fare | Partire dai registri già fatti, per esempio la prima energia su Munkidori invece che su Dreepy. |
-| 10 | **Zoroark: chi mandare KO e quando, in base ai premi** (per esempio Drakloak adesso con Shred e Dragapult ex il turno dopo). | da fare | Da fare dopo altre partite di prova: la preparazione su più turni nel simulatore non ha dato miglioramenti misurabili. |
-| 11 | **Partite condivise con il gruppo.** Salvare una partita con le note e farla rivedere agli amici mossa per mossa. | da decidere | Da decidere insieme prima di iniziare. |
-| 12 | **Carte nuove.** Tutte le carte delle liste del meta sono automatiche; le carte nuove vanno aggiunte quando entrano nelle liste. | in corso | Quando una carta non funziona come dovrebbe, segnalarla (registro o "Segnala un problema"). |
+| 8 | **Piano di N's Zoroark: da "in sviluppo" a "pro".** Panchina, energie a turno, combo da KO, Trade, chi inizia: tutto misurato contro i mazzi top (livello 1: dal 31% al 52%; contro Dragapult dal 14% al 43%). | in pausa | Qualche partita contro il bot Zoroark, meglio al livello Avanzato, con i registri annotati. |
+| 9 | **Piano di Dragapult**, il prossimo archetipo (è il mazzo più giocato). | in pausa | Partire dai registri già fatti, per esempio la prima energia su Munkidori invece che su Dreepy. |
+| 10 | **Zoroark: chi mandare KO e quando, in base ai premi** (per esempio Drakloak adesso con Shred e Dragapult ex il turno dopo). | in pausa | Da fare dopo altre partite di prova: la preparazione su più turni nel simulatore non ha dato miglioramenti misurabili. |
+| 11 | **Partite condivise con il gruppo.** Salvare una partita con le note e farla rivedere agli amici mossa per mossa. | in pausa | Da decidere insieme prima di iniziare. |
+| 12 | **Carte nuove.** Tutte le carte delle liste del meta sono automatiche; le carte nuove vanno aggiunte quando entrano nelle liste. | in pausa | Quando una carta non funziona come dovrebbe, segnalarla (registro o "Segnala un problema"). |
 
 ## Fatti
 
