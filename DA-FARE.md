@@ -13,7 +13,6 @@ Ultimo aggiornamento: 2026-12-08
 
 | # | Cosa | Stato | Prossimo passo |
 |---|---|---|---|
-| 3 | **Contatore di utilizzo anonimo.** Aperture del sito, pagine viste e alcune azioni: solo totali per giorno, senza dati personali. I grafici sono nella sezione *Statistiche* del profilo, visibile solo all'amministratore. | serve una prova | Eseguire `supabase/stats.sql` su Supabase, poi aprire *Profilo → Statistiche* dopo qualche apertura del sito. |
 | 4 | **I tornei del gruppo nel Laboratorio.** Accanto ai dati online, i risultati del gruppo (per esempio "contro Dragapult online si vince il 45%, nel gruppo il 60%"). | da fare | — |
 | 5 | **App Android vera** (stesso codice, impacchettato con Capacitor): timer che scorre nella notifica e allarme di fine round garantito anche offline. | da decidere | Dipende da quanti nel gruppo usano Android. |
 | 6 | **Torneo live: round previsti e record per il top cut.** | in pausa | Messo da parte: il numero di round cambia da torneo a torneo. |
@@ -33,6 +32,7 @@ In pausa dal 2026-12-08: per ora si lavora su Poke Report.
 
 ## Fatti
 
+- 2026-12-08 · Contatore di utilizzo anonimo: aperture, pagine e azioni, con la sezione Statistiche nel profilo (solo per l'amministratore).
 - 2026-12-08 · Controllo automatico del sito: a ogni modifica apre tutte le pagine su un telefono simulato; i dati nuovi vengono salvati solo se il sito si apre ancora (altrimenti arriva un'email da GitHub).
 - 2026-12-08 · Notifiche con l'app chiusa: arrivano la prova e la fine del timer (avviato dall'app o dalla notifica). La vibrazione la decide il telefono, nelle impostazioni delle notifiche del sito.
 - 2026-12-07 · Zoroark: energie per due attaccanti a turno (N's PP Up sul secondo Zoroark).
