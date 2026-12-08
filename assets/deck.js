@@ -191,7 +191,10 @@ function setArt(c, p){ const pr=App.prefs(), art=pr.art||(pr.art={}); if(p===c.p
 function imgUrl(c, big){ const m=imOf(c); if(!m) return '';
   if(m.startsWith('td:')) return `https://assets.tcgdex.net/en/${m.slice(3)}/${big?'high':'low'}.webp`;   // promos from tcgdex
   return m.startsWith('x:') ? `https://images.scrydex.com/pokemon/${m.slice(2)}/${big?'large':'small'}` : `https://images.pokemontcg.io/${m}${big?'_hires':''}.png`; }
-const scan = (c, big, cls) => imOf(c) ? `<img class="${cls}" src="${imgUrl(c,big)}" alt="" crossorigin="anonymous" loading="lazy" decoding="async" draggable="false" onerror="this.remove()">` : '';
+// a card picture that does not arrive (busy image server, weak phone signal): try again twice, a little later, before giving up
+window.scanErr = im => { const n=+(im.dataset.try||0); if(n>=2){ im.remove(); return; } im.dataset.try=n+1;
+  const u=im.src.replace(/[?&]r=\d+$/,''); setTimeout(()=>{ if(im.isConnected) im.src=u+(u.includes('?')?'&':'?')+'r='+(n+1); }, 1500*(n+1)); };
+const scan = (c, big, cls) => imOf(c) ? `<img class="${cls}" src="${imgUrl(c,big)}" alt="" crossorigin="anonymous" loading="lazy" decoding="async" draggable="false" onerror="scanErr(this)">` : '';
 function costDots(cost, big){ return cost.map(t=>big ? typeIcon(t,18) : `<i class="ty-${t}" title="${TYPE_IT[t]||t}"></i>`).join(''); }
 function cardFace(c, attrs, extra){
   let top, art, mid='', foot;
