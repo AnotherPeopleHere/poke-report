@@ -2569,3 +2569,53 @@ svg.mh-deco{position:absolute;right:-10px;bottom:-26px;width:150px;height:150px;
   .lab-head .pg-head{flex-wrap:wrap}
   .lab-head .lab-lang{margin:4px 0 0}
 }
+
+/* ===== I miei tornei in the Pokédex look =====
+   Blue band with a big trophy, the actions on it and the filters attached below; key numbers and panels with their strip;
+   dates as little calendar sheets; each tournament of the history with an edge coloured by how it went. */
+.t-head .pg-head{align-items:center}
+.t-head .pg-head .acts{position:relative;z-index:1}
+.t-head .pg-head .acts .btn:not(.primary){background:rgba(255,255,255,.95);border-color:transparent;color:#1b1e28}
+.t-head .pg-head .acts .btn.primary{box-shadow:0 3px 0 var(--yel-2)}
+.t-head svg.mh-deco{right:auto;left:52%;bottom:-34px;width:170px;height:170px}
+.t-head .filterbar{padding:8px 12px}
+.t-head .filterbar select{border-width:2px;font-weight:600}
+.t-head .tmbar{padding:8px 10px}
+#tKpis > div{position:relative;padding-top:16px;overflow:hidden;border-width:2px}
+#tKpis > div::before{content:'';position:absolute;top:0;left:14px;right:14px;height:6px;border-radius:0 0 6px 6px;background:var(--ks,#2b8fe0)}
+#tKpis > div:nth-child(2){--ks:var(--accent)} #tKpis > div:nth-child(3){--ks:#2f9e4f} #tKpis > div:nth-child(4){--ks:#7c5cff}
+#tKpis > div:nth-child(5),#tKpis > div:nth-child(6){--ks:#14a39a} #tKpis > div:nth-child(7){--ks:var(--yel)}
+#tKpis span{font:700 11px var(--body);text-transform:uppercase;letter-spacing:.06em}
+#tKpis > div:nth-child(3) b{color:var(--ok)}
+#pg-tornei .panel:not(.tsum){position:relative;padding-top:18px;border-width:2px}
+#pg-tornei .panel:not(.tsum)::before{content:'';position:absolute;top:0;left:20px;right:20px;height:6px;border-radius:0 0 6px 6px;background:var(--ps,#2b8fe0);pointer-events:none}
+#pg-tornei [data-tsec=decks]{--ps:var(--accent)} #pg-tornei [data-tsec=match]{--ps:#7c5cff} #pg-tornei .panel[data-tsec=over]{--ps:#2f9e4f}
+#pg-tornei .panel > h3{font:700 12.5px var(--body);text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+#pg-tornei .panel > h3 .meta{text-transform:none;letter-spacing:0;font-weight:500}
+.t-storico{display:flex;align-items:center;gap:8px;margin:8px 0 0;font:700 13px var(--body);text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+.t-storico::before{content:'';width:12px;height:12px;border-radius:50%;background:#2b8fe0;box-shadow:0 2px 0 rgba(0,0,0,.15)}
+/* calendar sheets: month on a red band, the day big below */
+.tl-d,.trow .date{width:44px;min-width:0;padding:0 0 4px;border-radius:9px;overflow:hidden;background:var(--panel);border:2px solid var(--line);box-shadow:0 2px 0 var(--line);
+  display:flex;flex-direction:column-reverse;align-items:center;line-height:1.1;font:800 9.5px var(--body);color:#fff;text-transform:uppercase;letter-spacing:.04em}
+.tl-d b,.trow .date b{font:800 18px/1.1 var(--display);color:var(--fg);padding-top:2px}
+.tl-d::after,.trow .date::after{content:'';order:0}
+.tl-d,.trow .date{background:linear-gradient(var(--accent) 0 17px,var(--panel) 17px)}
+.tl-d{padding-top:2px} .trow .date{padding-top:2px}
+.tlast button{grid-template-columns:46px minmax(0,1fr) auto}
+.tl-r b{display:inline-block;padding:3px 8px;border-radius:8px;background:var(--sunk)}
+.tl-r.good b{background:var(--ok-soft);color:var(--ok)} .tl-r.bad b{background:var(--bad-soft);color:var(--bad)}
+/* the history: edge in the colour of the result, rounder result pills */
+.trow{border-width:2px;border-left-width:6px;border-radius:14px}
+.trow.good{border-left-color:#2f9e4f} .trow.bad{border-left-color:var(--bad)} .trow.even{border-left-color:#9aa3b2}
+.trow .rec{font-size:18px}
+.trow.good .rec{color:var(--ok)} .trow.bad .rec{color:var(--bad)}
+.trow .res-pill{width:24px;height:24px;border-radius:50%;font-size:11px;box-shadow:0 1px 0 rgba(0,0,0,.08)}
+.trow .ops .btn{box-shadow:0 2px 0 var(--line)}
+@media (max-width:760px){
+  .t-head .pg-head p{font-size:13px}
+  .t-head svg.mh-deco{left:auto;right:-14px;bottom:-22px;width:120px;height:120px}
+  .t-head .tmbar .btn:not(.primary){background:var(--panel)}
+  #tSum{border-width:2px;position:relative;padding-top:18px}
+  #tSum::before{content:'';position:absolute;top:0;left:20px;right:20px;height:6px;border-radius:0 0 6px 6px;background:#2b8fe0}
+  #tSum .ts-strip > div{border:2px solid var(--line);background:var(--panel)}
+}
