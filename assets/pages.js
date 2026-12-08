@@ -43,13 +43,15 @@ function renderMeta(){
   const rows = (metaAll ? META : META.slice(0,15));
   const mx = META[0].share;
   $('#metaTable').innerHTML = `<thead><tr><th class="n">#</th><th>Archetipo</th><th style="width:34%">Quota</th><th class="n">Punti</th></tr></thead><tbody>${rows.map(m=>`<tr>
-    <td class="n rank"><span class="rk">${usageTrend(m.icons)}${m.rank}</span></td><td>${archS(m.name,m.icons,m.url)}</td>
+    <td class="n rank"><span class="rk" data-r="${m.rank}">${usageTrend(m.icons)}${m.rank}</span></td><td>${archS(m.name,m.icons,m.url)}</td>
     <td><div style="display:flex;align-items:center;gap:8px"><div class="bar" style="flex:1"><b style="width:${m.share/mx*100}%"></b></div><span class="num" style="font-size:12px;min-width:48px;text-align:right">${pct(m.share/100,2)}</span></div></td>
     <td class="n">${m.points.toLocaleString('it-IT')}</td></tr>`).join('')}</tbody>`;
   $('#metaMore').textContent = metaAll ? 'Mostra i primi 15' : `Mostra tutti (${META.length})`;
   // phone: compact rows (rank and trend, sprites and name, share bar)
-  $('#metaRowsM').innerHTML = rows.map(m=>`<a class="mrow" href="${esc(m.url)}" target="_blank" rel="noopener"><span class="mr-k num">${usageTrend(m.icons)}${m.rank}</span>
+  $('#metaRowsM').innerHTML = rows.map(m=>`<a class="mrow" href="${esc(m.url)}" target="_blank" rel="noopener"><span class="mr-k num" data-r="${m.rank}">${usageTrend(m.icons)}${m.rank}</span>
       <span class="mr-n">${archS(m.name,m.icons,'')}</span><span class="mr-s num">${pct(m.share/100,1)}</span><span class="mr-bar"><i style="width:${m.share/mx*100}%"></i></span></a>`).join('');
+  // header: the top three archetypes, like a podium
+  $('#metaCover').innerHTML = META.slice(0,3).map((m,i)=>`<span class="mh-pod p${i+1}" title="${esc(m.name)}">${sprites(m.icons,m.name)}<b class="num">${i+1}</b></span>`).join('');
   renderRegional(); renderTrends();
 }
 /* one Regional at a time (or all of them together) */

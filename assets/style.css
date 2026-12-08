@@ -2441,3 +2441,69 @@ header.site .tour-btn.new::after{background:var(--yel);box-shadow:0 0 0 2px var(
   #dvEdit .ed-tools .tb:not(.primary) .lbl{display:none}
   #dvEdit .ed-tools .tb:not(.primary){padding-left:9px;padding-right:9px}
 }
+
+/* ===== Meta and Consigli in the Pokédex look =====
+   A coloured band on top (like the deck editor) with the Meta/Consigli switch attached below and, on Meta, the top three
+   archetypes as a podium; key numbers and panels with a coloured strip and small uppercase titles, like the Home. */
+.mhead{--fc:#7c5cff;background:var(--panel);border:2px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden}
+.mhead .pg-head{position:relative;align-items:center;min-height:112px;padding:16px 18px;color:#fff;overflow:hidden;
+  background:radial-gradient(circle at 88% 95%,color-mix(in srgb,var(--fc) 48%,#fff) 0,var(--fc) 70%)}
+.mhead .pg-head > div{position:relative;z-index:1;min-width:0;flex:1 1 320px}
+.mh-kicker{display:block;font:700 11px var(--body);letter-spacing:.07em;text-transform:uppercase;opacity:.88}
+.mhead .pg-head h2{color:inherit;font-weight:900}
+.mhead .pg-head p{color:inherit;opacity:.92;font-size:13.5px}
+.mhead .pg-head p b{color:inherit}
+.mhead .pg-head .link{color:inherit;text-decoration:underline;text-underline-offset:2px}
+#pg-meta .mhead .pg-head > div{padding-right:290px}
+.mh-cover{position:absolute;right:16px;bottom:0;display:flex;align-items:flex-end;gap:6px;z-index:0}
+.mh-pod{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;width:88px;border-radius:12px 12px 0 0;background:rgba(255,255,255,.2);padding:6px 4px 8px}
+.mh-pod.p1{order:2;height:104px;background:rgba(255,255,255,.3)} .mh-pod.p2{order:1;height:84px} .mh-pod.p3{order:3;height:70px}
+.mh-pod .sprs{display:flex;justify-content:center;margin-bottom:4px}
+.mh-pod .sprs img{width:46px;height:46px;object-fit:contain;image-rendering:pixelated;margin:0 -8px;filter:drop-shadow(0 3px 3px rgba(0,0,0,.25))}
+.mh-pod.p1 .sprs img{width:56px;height:56px}
+.mh-pod > b{position:absolute;top:-11px;left:50%;transform:translateX(-50%);width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;color:#3b2a00;background:#ffd34d;box-shadow:0 2px 0 rgba(0,0,0,.2)}
+.mh-pod.p2 > b{background:#e3e7ef;color:#2c3340} .mh-pod.p3 > b{background:#f0b27a;color:#4a2508}
+#pg-consigli .mhead .pg-head{color:var(--yel-fg)}
+#pg-consigli .mhead .switch{position:relative;z-index:1;background:rgba(255,255,255,.8);border-color:transparent;color:#2a2200}
+.mhead .mc-sw{display:flex;margin:0;width:auto;padding:8px 10px;gap:6px;background:none;border:0;border-radius:0;max-width:none}
+.mhead .mc-sw button{border-radius:10px;padding:8px 16px;font-weight:700}
+.mhead .mc-sw button[aria-pressed="true"]{background:var(--accent);color:var(--accent-fg);box-shadow:0 3px 0 var(--accent-2)}
+/* "in parole semplici": a yellow note */
+:is(#pg-meta,#pg-consigli) .lab-plain{background:color-mix(in srgb,var(--yel) 14%,var(--panel));border:1px solid color-mix(in srgb,var(--yel) 45%,var(--line));border-left:6px solid var(--yel);color:var(--fg)}
+:is(#pg-meta,#pg-consigli) .lab-plain .lp-k{color:inherit;opacity:.7}
+/* key numbers */
+#metaKpis > div{position:relative;padding-top:16px;overflow:hidden}
+#metaKpis > div::before{content:'';position:absolute;top:0;left:16px;right:16px;height:6px;border-radius:0 0 6px 6px;background:var(--ks,var(--accent))}
+#metaKpis > div:nth-child(2){--ks:#7c5cff} #metaKpis > div:nth-child(3){--ks:#2b8fe0} #metaKpis > div:nth-child(4){--ks:#2f9e4f}
+#metaKpis span{font:700 11.5px var(--body);text-transform:uppercase;letter-spacing:.06em}
+/* panels */
+:is(#pg-meta,#pg-consigli) .panel{position:relative;padding-top:18px;border-width:2px}
+:is(#pg-meta,#pg-consigli) .panel::before{content:'';position:absolute;top:0;left:20px;right:20px;height:6px;border-radius:0 0 6px 6px;background:var(--ps,var(--accent));pointer-events:none}
+#pg-meta [data-msec=reg]{--ps:#2b8fe0} #pg-meta [data-msec=trend]{--ps:#2f9e4f} #pg-consigli [data-csec=you]{--ps:var(--yel)} #pg-consigli [data-csec=all]{--ps:#7c5cff}
+:is(#pg-meta,#pg-consigli) .panel > h3{font:700 12.5px var(--body);text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+:is(#pg-meta,#pg-consigli) .panel > h3 .meta{text-transform:none;letter-spacing:0;font-weight:500}
+#metaMore{box-shadow:0 3px 0 var(--line);font-weight:700}
+/* ranking: gold, silver and bronze for the first three */
+#metaTable tbody tr:nth-child(-n+3) .rk,#metaRowsM .mrow:nth-child(-n+3) .mr-k{color:transparent}
+#metaTable tbody tr .rk,#metaRowsM .mr-k{position:relative}
+#metaTable tbody tr:nth-child(-n+3) .rk::after,#metaRowsM .mrow:nth-child(-n+3) .mr-k::after{content:attr(data-r);position:absolute;right:-4px;top:50%;transform:translateY(-50%);width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font:800 12px var(--mono);color:#3b2a00;background:#ffd34d;box-shadow:0 2px 0 rgba(0,0,0,.15)}
+#metaTable tbody tr:nth-child(2) .rk::after,#metaRowsM .mrow:nth-child(2) .mr-k::after{background:#e3e7ef;color:#2c3340}
+#metaTable tbody tr:nth-child(3) .rk::after,#metaRowsM .mrow:nth-child(3) .mr-k::after{background:#f0b27a;color:#4a2508}
+#metaTable tbody tr:nth-child(-n+3) .rk svg,#metaRowsM .mrow:nth-child(-n+3) .mr-k svg{color:var(--muted)}
+#metaTable .bar{height:10px;border-radius:6px} #metaTable .bar b{border-radius:6px}
+/* Consigli: section titles with a coloured dot, cards with a strip in the colour of their section */
+#pg-consigli .sec-title{font:700 13px var(--body);text-transform:uppercase;letter-spacing:.07em;color:var(--muted);align-items:center;margin-top:10px}
+#pg-consigli .sec-title::before{content:'';width:12px;height:12px;border-radius:50%;background:var(--ps);box-shadow:0 2px 0 rgba(0,0,0,.15)}
+#pg-consigli .sec-title .src{text-transform:none;letter-spacing:0;font-weight:500}
+#pg-consigli [data-csec=you]{--ps:#2b8fe0} #pg-consigli [data-csec=form]{--ps:#2f9e4f} #pg-consigli [data-csec=exotic]{--ps:#d6409f}
+#pg-consigli h3.sec-title[data-csec=you]{--ps:#2b8fe0}
+#pg-consigli .recos .reco{position:relative;padding-top:18px;border-width:2px}
+#pg-consigli .recos .reco::before{content:'';position:absolute;top:0;left:20px;right:20px;height:6px;border-radius:0 0 6px 6px;background:var(--ps)}
+@media (max-width:1100px){ #pg-meta .mhead .pg-head > div{padding-right:0;flex:none} .mh-cover{position:relative;right:auto;margin:8px auto -16px;order:2} #pg-meta .mhead .pg-head{flex-direction:column;align-items:stretch} }
+@media (max-width:760px){
+  .mhead .pg-head{padding:14px;min-height:0}
+  .mhead .pg-head h2{font-size:26px}
+  .mh-pod{width:76px}
+  .mh-pod.p1{height:92px} .mh-pod.p2{height:76px} .mh-pod.p3{height:64px}
+  .mh-pod .sprs img{width:40px;height:40px} .mh-pod.p1 .sprs img{width:48px;height:48px}
+}
