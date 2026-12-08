@@ -2326,3 +2326,5 @@ header.site .tour-btn.new::after{background:var(--yel);box-shadow:0 0 0 2px var(
 .lb-fold{z-index:3}
 .lb-art{aspect-ratio:16/11}
 .lb-spr{inset:22% 0 0}
+/* no folder label on the tile (the section title and the colour already say it): the cards start higher */
+.lb-spr{inset:13% 0 0}

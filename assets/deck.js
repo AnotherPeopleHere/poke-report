@@ -752,7 +752,7 @@ function renderLib(){
   // a showcase: big sprites on the colour of the deck's folder; the actions are in the "…" menu
   const box=d=>{ const s=deckSummary(d), ok=!s.issues.length, fo=folderOf(d), hits=hitsOf.get(d.id)||[], spr=coverCards(d);
     return `<article class="libcard lbox${d.id===fav?' fav':''}" data-id="${esc(d.id)}" draggable="true" style="--fc:${fCol(fo)}">
-      <div class="lb-art">${fo?`<span class="lb-fold">${esc(fname(fo))}</span>`:''}
+      <div class="lb-art">
         <span class="lb-spr${spr.length>1?' two':''}">${spr.map(coverImg).join('')||'<span class="lb-none">?</span>'}</span></div>
       <button type="button" class="lc-star" data-lib="fav" aria-pressed="${d.id===fav}" title="${d.id===fav?'Togli dai preferiti':'Imposta come mazzo preferito'}" aria-label="${d.id===fav?'Togli':'Imposta'} ${esc(d.name)} ${d.id===fav?'dai preferiti':'come preferito'}"><svg class="i"><use href="#i-star"/></svg></button>
       <div class="lb-body"><h3>${esc(d.name||'Senza nome')}</h3>
