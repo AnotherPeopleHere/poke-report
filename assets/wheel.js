@@ -20,11 +20,12 @@ function arc(a0,a1){ const [x0,y0]=pt(a0,R),[x1,y1]=pt(a1,R),[x2,y2]=pt(a1,RI),[
 
 document.body.classList.add('wheelnav');
 const fab=document.createElement('button'); fab.type='button'; fab.id='wfab'; fab.className='wfab'; fab.setAttribute('aria-label','Menu delle sezioni'); fab.setAttribute('aria-expanded','false');
-fab.innerHTML='<span class="wf-mon"></span><svg class="i"><use href="#i-home"/></svg>';
+fab.innerHTML='<span class="wf-mon"></span><svg class="i"><use href="#i-home"/></svg><span class="wf-badge" aria-hidden="true"><i></i><i></i><i></i></span>';
 // the red bar behind the button: the four most used sections; all the others are on the wheel
 const bar=document.createElement('nav'); bar.className='wbar'; bar.setAttribute('aria-label','Sezioni principali');
 bar.innerHTML=[['home','i-home','Home'],['deck','i-deck','Mazzi'],null,['meta','i-chart','Meta'],['tornei','i-trophy','Tornei']]
-  .map(x=>x?`<a href="#${x[0]}" data-p="${x[0]}"><svg class="i"><use href="#${x[1]}"/></svg><span>${x[2]}</span></a>`:'<span class="wb-gap"></span>').join('');
+  .map(x=>x?`<a href="#${x[0]}" data-p="${x[0]}"><svg class="i"><use href="#${x[1]}"/></svg><span>${x[2]}</span></a>`:'<span class="wb-gap"><span class="wb-lbl" id="wbLbl">Menu</span></span>').join('');
+// the label under the round button says "Menu"; on a section that is not in the bar (Lab, Gruppo, Notizie…) it shows that section instead
 const ov=document.createElement('div'); ov.id='wheel'; ov.className='wheel'; ov.hidden=true;
 ov.innerHTML=`<div class="wh-sub" id="whSub"></div>
   <div class="wh-ring" role="menu" aria-label="Sezioni">
@@ -121,9 +122,28 @@ document.getElementById('whSub').addEventListener('click',e=>{ const b=e.target.
   SUB[pg].fn()(b.dataset.gtab); hide(); if(go2) location.hash=pg; else window.scrollTo({top:0,behavior:'smooth'}); });
 // closed button: the icon of the section you are on
 const ICON={home:'i-home',deck:'i-deck',lab:'i-lab',meta:'i-chart',consigli:'i-chart',news:'i-news',tornei:'i-trophy',gruppo:'i-group',metafy:'i-coach'};
-const setIcon=()=>{ fab.querySelector('use').setAttribute('href','#'+(ICON[App.page]||'i-home'));
-  const p=App.page==='consigli'?'meta':App.page; bar.querySelectorAll('a').forEach(a=>{ if(a.dataset.p===p) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current'); }); };
+const NAME={lab:'Lab',gruppo:'Gruppo',news:'Notizie',metafy:'Metafy'};
+const setIcon=()=>{
+  const p=App.page==='consigli'?'meta':App.page; bar.querySelectorAll('a').forEach(a=>{ if(a.dataset.p===p) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current'); });
+  // not one of the four in the bar: the round button is "where you are"
+  const extra=!bar.querySelector('a[aria-current]'), lbl=document.getElementById('wbLbl');
+  fab.querySelector('use').setAttribute('href','#'+(extra ? (ICON[p]||'i-grid') : 'i-grid'));   // in the bar: a neutral menu icon
+  lbl.textContent = extra ? (NAME[p]||'Menu') : 'Menu'; bar.classList.toggle('extra', extra); fab.classList.toggle('extra', extra);
+  fab.querySelector('.wf-badge').innerHTML = extra ? `<svg class="i"><use href="#${ICON[p]||'i-home'}"/></svg>` : '<i></i><i></i><i></i>';
+  fab.setAttribute('aria-label', extra ? `Menu delle sezioni (sei in ${NAME[p]||p})` : 'Menu delle sezioni'); };
 setIcon();
 mascots();
+/* first visits on the phone: the round button pulses once with a bubble "Qui trovi tutte le sezioni", until the wheel is opened once */
+const HINT='pr.wheelSeen'; let tip=null;
+function seen(){ try{ localStorage.setItem(HINT,'1'); }catch(_){} if(tip){ tip.remove(); tip=null; } fab.classList.remove('hint'); }
+function hint(tries){ let done=false; try{ done=!!localStorage.getItem(HINT); }catch(_){}
+  if(done || !matchMedia('(max-width:760px)').matches) return;
+  // not on top of a dialog, the welcome or the guided tour: try again a little later
+  if(document.querySelector('dialog[open], .tour:not([hidden])') || fab.classList.contains('away')){ if(tries<20) setTimeout(()=>hint(tries+1),3000); return; }
+  tip=document.createElement('button'); tip.type='button'; tip.className='wf-tip'; tip.innerHTML='Qui trovi <b>tutte le sezioni</b>';
+  tip.addEventListener('click',()=>{ seen(); show(); }); document.body.append(tip);
+  fab.classList.add('hint'); setTimeout(()=>{ if(tip){ tip.classList.add('out'); setTimeout(()=>{ if(tip){ tip.remove(); tip=null; } },300); } },9000); }
+setTimeout(()=>hint(0),1800);
+fab.addEventListener('click',seen);
 App.on(w=>{ if(w==='data') mascots(); if(w==='page'){ setIcon(); mark(); if(keep){ keep=false; setTimeout(drawSub,50); } else hide(); } });
 })();
