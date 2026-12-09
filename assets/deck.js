@@ -731,7 +731,7 @@ function fHue(id){ let h=0; for(const ch of String(id)) h=(h*31+ch.charCodeAt(0)
 // folder colours: chosen when creating or renaming a folder; older folders keep the colour made from their id
 const FCOL = [['#dc2a3a','Rosso'],['#f08a24','Arancione'],['#e0a800','Giallo'],['#2f9e4f','Verde'],['#14a39a','Verde acqua'],['#2b8fe0','Blu'],['#7c5cff','Viola'],['#d6409f','Rosa']];
 const NOFOLD = '#8a8f9c';   // decks without a folder
-function fCol(id){ const f=folders().find(x=>x.id===id); return f ? (f.color || `hsl(${fHue(f.id)} 65% 55%)`) : '#8a8f9c'; }
+function fCol(id){ const f=folders().find(x=>x.id===id); return f ? (f.color || `hsl(${fHue(f.id)} 65% 55%)`) : NOFOLD; }
 function setFolder(d, f){ const pr=App.prefs(), m=pr.deckFolder||(pr.deckFolder={}); if(f) m[d.id]=f; else delete m[d.id]; App.Store.savePrefs(); renderLib(); }
 // cards of the deck whose name (english or italian) contains the search
 function cardHits(d, q){ const m=new Map(); d.cards.forEach(k=>{ const c=BY_KEY.get(k); if(c && c.lsearch && c.lsearch.includes(q)) m.set(c.name,(m.get(c.name)||0)+1); }); return [...m]; }

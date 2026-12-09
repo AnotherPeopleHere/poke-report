@@ -114,7 +114,7 @@ function drawWeak(){
   const fc = R.field>=.52 ? 'good' : R.field<.48 ? 'bad' : '';
   const W=LAB.window||{};
   groupRounds(); const GA = groupRec(R.me.name);
-  const gTile = GA ? `<div><span>Nel tuo gruppo</span><b class="num ${gCls(GA)}">${GA.n>=3?pct(gRate(GA),0):GA.W+'-'+GA.L+(GA.T?'-'+GA.T:'')}</b><small>${GA.W}-${GA.L}-${GA.T} in ${GA.n} ${GA.n===1?'round':'round'} con questo mazzo</small></div>` : '';
+  const gTile = GA ? `<div><span>Nel tuo gruppo</span><b class="num ${gCls(GA)}">${GA.n>=3?pct(gRate(GA),0):GA.W+'-'+GA.L+(GA.T?'-'+GA.T:'')}</b><small>${GA.W}-${GA.L}-${GA.T} in ${GA.n} round con questo mazzo</small></div>` : '';
   const gFoot = GA ? ' “Nel gruppo” sono i round dei tornei che tu e i tuoi amici condividete nel Gruppo (vittorie-sconfitte-pareggi).' : '';
   if(S()){ const L=R.list.filter(x=>!x.mirror && x.o.share>=.01).sort((a,b)=>b.o.share-a.o.share).slice(0,12);
     box.innerHTML = `<div class="lab-who">${spr(R.me.name)}<div><b>${esc(R.me.name)}</b><small class="src">il tuo ${App.gl('archetipo','archetipo')}</small></div>${pick}</div>${plainWeak(R, weak)}
