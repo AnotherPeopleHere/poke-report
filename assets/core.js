@@ -392,7 +392,7 @@ function bindSettings(){
 }
 function accountDialog(){
   const d=$('#dlg2'), body=$('#dlg2Body');
-  if(!sb){ body.innerHTML=`<h2>Account</h2><p>L’accesso non è ancora attivo su questo sito: mazzi e tornei restano salvati in questo browser.</p><div class="row"><button class="btn" value="close">Chiudi</button></div>`; d.showModal(); return; }
+  if(!sb){ body.innerHTML=`<h2>Account</h2><p>L’accesso non è ancora attivo su questo sito: mazzi e tornei restano salvati in questo browser.</p><div class="pf-body" style="margin-top:12px">${settingsHtml()}</div><div class="row"><button class="btn" value="close">Chiudi</button></div>`; d.showModal(); bindSettings(); return; }
   if(!Store.user){
     body.innerHTML=`<h2>Accedi</h2>
       <p class="hint">Inserisci la tua email: ti mandiamo un link per entrare, senza password. Aprilo su questo stesso dispositivo e browser.</p>
