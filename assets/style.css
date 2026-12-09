@@ -2728,3 +2728,17 @@ svg.mh-deco{position:absolute;right:-10px;bottom:-26px;width:150px;height:150px;
 @media (prefers-reduced-motion:reduce){ .hlive-badge i{animation:none} }
 .hlive-rounds .res-pill.W{background:#dff5e6;color:#1d7a3a} .hlive-rounds .res-pill.L{background:#ffe1e4;color:#c01d2e} .hlive-rounds .res-pill.T,.hlive-rounds .res-pill.id{background:#eef0f4;color:#4a5160}
 .hlive-deck .dsp{width:auto;min-width:0;height:30px} .hlive-deck .dsp .spr{width:30px;height:30px} .hlive-deck .dsp:empty{display:none}
+
+/* ===== Phone: everything you tap is at least about 40×40 px =====
+   Ordinary buttons and fields grow to 40 px; compact controls keep their look and get a larger invisible touch area. */
+@media (max-width:760px){
+  .btn,.chip-btn,.lf,.adrop-btn,select,input:not([type]):not(#deckName),input[type=text]:not(#deckName),input[type=search],input[type=email],input[type=number],input[type=url],input[type=date]{min-height:40px}
+  #acct,#tourBtn,#newsBtn,.tb,#status,.linkbtn,a.link.go,.card .ctl button,.dlist .ctl button{position:relative}
+  #acct::after,.tb::after,#status::after,.linkbtn::after,a.link.go::after,.lb-more::after,.fcols button::after{content:'';position:absolute;inset:-6px}
+  #tourBtn::before,#newsBtn::before{content:'';position:absolute;inset:-4px}
+  .card .ctl button::after,.dlist .ctl button::after{content:'';position:absolute;inset:-8px -2px}
+  .mhead .mc-sw button,.seg > button{min-height:40px} .lab-train{min-width:40px;justify-content:center}
+  #deck details > summary{min-height:40px;display:flex;align-items:center}
+  nav.tabs > button,label.switch{min-height:40px}
+  .tbl td a{display:inline-block;padding:11px 0;margin:-11px 0}
+}
