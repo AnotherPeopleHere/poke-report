@@ -2754,3 +2754,6 @@ svg.mh-deco{position:absolute;right:-10px;bottom:-26px;width:150px;height:150px;
 .lv-plan-f{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px} .lv-plan-f > .src{grid-column:1/-1}
 .hlive-plan{position:relative;margin:-6px 18px 14px;padding:6px 10px;border-radius:10px;background:rgba(255,255,255,.18);color:#fff;font-size:13px}
 @media (max-width:760px){ .lp-ed{grid-template-columns:1fr 1fr 1fr} .lp-ed .btn{grid-column:1/-1;justify-content:center} }
+/* the "+ next round" pill of the live tournament shares the class "add" with the editor's + buttons: keep the pill's own look */
+.lv-r.add{display:flex;width:auto;height:auto;font-size:10.5px;font-weight:inherit;box-shadow:none;border-radius:8px;background:none;color:var(--muted)}
+.lv-r.add.on{background:var(--accent-soft);color:var(--fg)}
