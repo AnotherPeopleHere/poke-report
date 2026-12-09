@@ -712,7 +712,7 @@ function pickSprites(d){
   const mons=[...new Map(d.cards.map(k=>BY_KEY.get(k)).filter(c=>c&&c.sup==='P').map(c=>[c.name,c])).values()];
   let sel=(chosenSprites(d)||deckSprites(d).map(c=>c.name)).slice(0,2);
   const draw=()=>{ $('#sprGrid').innerHTML = mons.map(c=>`<button type="button" class="spr-opt" data-spr="${esc(c.name)}" aria-pressed="${sel.includes(c.name)}">${spriteImg(c)}<span>${esc(c.name)}</span></button>`).join('');
-    $('#sprMsg').textContent = sel.length ? `Scelti: ${sel.join(' e ')}` : 'Nessuno scelto: il mazzo resta senza sprite'; };
+    $('#sprMsg').textContent = sel.length ? `Scelti: ${sel.join(' e ')}` : 'Nessuno scelto: si usano quelli automatici'; };
   openDlg(`<h2>Copertina del mazzo</h2><p class="hint">Scegli fino a due Pokémon: sul riquadro di “${esc(d.name)}” si vede la parte alta delle loro carte.</p>
     <div class="spr-grid" id="sprGrid"></div>
     <div class="row"><span class="hint" id="sprMsg"></span><button type="button" class="btn" id="sprAuto">Automatico</button><button type="button" class="btn primary" id="sprOk">Salva</button></div>`,

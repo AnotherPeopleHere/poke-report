@@ -226,7 +226,7 @@ function renderTornei(){
   $('#tMatchM').innerHTML = s.byOpp.length ? s.byOpp.map(o=>mrow(o.name, o, o.gW+o.gL+o.gT?`game ${o.gW}-${o.gL}${o.gT?'-'+o.gT:''}`:'')).join('') : '<p class="src">Registra i round con l’archetipo avversario per vedere i matchup.</p>';
   if(App.renderLiveBox) App.renderLiveBox();
   if(!App.data.tournaments.length){
-    const empty = `<div class="empty-state"><b>Nessun torneo registrato</b>Premi “Nuovo torneo” per aggiungere il primo: mazzo, round e risultato.</div>`;
+    const empty = `<div class="empty-state"><b>Nessun torneo registrato</b>Premi “${matchMedia('(max-width:760px)').matches?'Registra':'Nuovo torneo'}” per aggiungere il primo: mazzo, round e risultato.</div>`;
     $('#tLast').innerHTML = empty; $('#tLastMeta').textContent=''; $('#tDecks').innerHTML=''; $('#tMatch').innerHTML=''; $('#tList').innerHTML = '';
     return;
   }
@@ -495,7 +495,7 @@ function renderHome(){
   greet();
   const L = layout(), cols = homeCols(); lastCols=cols;
   const g=$('#wgrid'); g.classList.toggle('wcols', cols>1); g.style.setProperty('--wc', cols);
-  if(!L.length){ g.innerHTML='<div class="empty-state"><b>La plancia è vuota</b>Premi “Personalizza” e aggiungi i widget che ti servono.</div>'; }
+  if(!L.length){ g.innerHTML='<div class="empty-state"><b>La plancia è vuota</b>Premi '+(matchMedia('(max-width:760px)').matches?'la matita in alto':'“Personalizza”')+' e aggiungi i widget che ti servono.</div>'; }
   else if(cols===1) g.innerHTML = L.map((w,i)=>wHtml(w,i,L,1)).join('');
   else { L.forEach((w,i)=>{ if(w.col==null || w.col>=cols) w.col = w.col==null ? i%cols : w.col%cols; });
     g.innerHTML = Array.from({length:cols},(_,c)=>`<div class="wcol" data-col="${c}">${L.map((w,i)=>w.col===c?wHtml(w,i,L,cols):'').join('')}<div class="wcol-drop">Trascina qui un widget</div></div>`).join(''); }

@@ -24,9 +24,9 @@ const TOURS = {
   deck: [
     ['#libNew', 'Nuovo mazzo', 'Crea un mazzo da zero, oppure parti dal mazzo di esempio.'],
     ['#libImport', 'Importa', 'Incolla una lista da Pokémon TCG Live (anche in italiano) oppure carica un’immagine del mazzo, come l’export di Limitless o una foto.'],
-    ['#libGrid .libcard', 'I tuoi mazzi', 'Ogni mazzo ha il colore della sua cartella e mostra se è legale. Tocca il riquadro per aprirlo, la stella per il mazzo preferito, “…” per le altre azioni (sprite, cartella, esporta, duplica, elimina).'],
+    ['#libGrid .libcard', 'I tuoi mazzi', 'Ogni mazzo ha il colore della sua cartella e mostra se è legale. Tocca il riquadro per aprirlo, la stella per il mazzo preferito, “…” per le altre azioni (copertina, cartella, esporta, duplica, elimina).'],
     ['#q', 'Cerca le carte', 'Scrivi il nome in inglese o in italiano. Sotto filtri per tipo di carta ed energia; nei filtri avanzati trovi stadio, regole e set.'],
-    ['#results', 'Card pool', 'Premi + per aggiungere una carta, oppure trascinala nel mazzo. Tocca una carta per la sua scheda; con il tasto destro (o tenendola premuta sul telefono) la vedi a schermo intero.'],
+    ['#results', 'Cerca e aggiungi', 'Premi + per aggiungere una carta, oppure trascinala nel mazzo. Tocca una carta per la sua scheda; con il tasto destro (o tenendola premuta sul telefono) la vedi a schermo intero.'],
     ['#deckScroll', 'Il mazzo', 'Le carte sono raggruppate per tipo. Con − e + cambi le copie; il sito controlla da solo la legalità (60 carte, massimo 4 copie, una ACE SPEC).'],
     ['#detail', 'Scheda della carta', 'Testo completo, debolezza e ritirata. Con le frecce scegli la versione della carta che preferisci.'],
     ['#bExport', 'Esporta', 'Copia la lista per TCG Live o scarica un’immagine del mazzo da condividere.'],
