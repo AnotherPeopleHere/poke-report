@@ -261,7 +261,8 @@ function drawHome(){
       <button type="button" class="btn primary" data-homelive="${esc(t.id)}"><svg class="i"><use href="#i-plus"/></svg>Segna il round ${n+1}</button>
     </div>
   </div>`;
-  if(tm && tm.run) homeT=setInterval(()=>{ const e=document.getElementById('homeLiveTm'); const tt=live()[0]; if(!e||!tt||!tt.timer){ clearInterval(homeT); return; } e.textContent=lpTime(tt.timer); },1000);
+  // the clock ticks only while the Home is on screen; it starts again when you come back
+  if(tm && tm.run && App.page==='home') homeT=setInterval(()=>{ const e=document.getElementById('homeLiveTm'); const tt=live()[0]; if(App.page!=='home'||!e||!tt||!tt.timer){ clearInterval(homeT); return; } e.textContent=lpTime(tt.timer); },1000);
 }
 document.getElementById('homeLive')?.addEventListener('click',e=>{ const b=e.target.closest('[data-homelive]'); if(b) App.liveView(b.dataset.homelive); });
 App.on(w=>{ if(w==='data'||w==='page') drawHome(); });
