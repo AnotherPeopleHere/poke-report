@@ -60,6 +60,10 @@ function startForm(){
       <label>Tipo<select id="lvType">${T.TYPES.filter(x=>x!=='TCG Live').map(x=>`<option>${esc(x)}</option>`).join('')}</select></label>
       <label>Mazzo salvato<select id="lvDeck"><option value="">— Nessuno / scrivo l'archetipo —</option>${decks.map(d=>`<option value="${esc(d.id)}" ${d.id===fav?'selected':''}>${esc(d.name)}</option>`).join('')}</select></label>
       <label>Archetipo giocato<input id="lvArch" list="lvArchs" placeholder="es. Dragapult ex"></label>
+      <div class="full lv-plan-f"><span class="src">Se li sai già (puoi aggiungerli dopo):</span>
+        <label>Giocatori<input id="lvN" type="number" min="2" inputmode="numeric" placeholder="es. 48"></label>
+        <label>Round svizzeri<input id="lvR" type="number" min="1" max="15" inputmode="numeric" placeholder="es. 6"></label>
+        <label>Top cut<select id="lvT"><option value="">Nessuno</option>${TOPS.map(x=>`<option value="${x}">Top ${x}</option>`).join('')}</select></label></div>
       ${'Notification' in window?`<label class="switch inline full" for="lvNotify"><input type="checkbox" id="lvNotify" role="switch"${wantsNotify()&&Notification.permission==='granted'?' checked':''}><span class="track" aria-hidden="true"></span><span>Mostra il round in corso nelle notifiche</span></label>`:''}
     </div><datalist id="lvArchs">${T.metaNames().map(n=>`<option value="${esc(n)}">`).join('')}</datalist>
     <div class="row"><span class="hint" id="lvMsg"></span><button class="btn" value="close">Annulla</button><button type="button" class="btn primary" id="lvGo">Inizia torneo</button></div>`;
@@ -69,10 +73,89 @@ function startForm(){
     if($('#lvNotify')) await App.enableLiveNotify($('#lvNotify').checked);
     const type=$('#lvType').value, d=decks.find(x=>x.id===$('#lvDeck').value);
     const t={id:App.uid(), name, date:$('#lvDate').value||today(), type, players:'', deckId:'', deckName:'', placement:'', topcut:false, rounds:[], manual:null, notes:'', created:Date.now(), ongoing:true, bo:T.BIG_EVENTS.includes(type)?'bo3':'bo1'};
+    t.players=$('#lvN').value.trim(); t.swiss=+$('#lvR').value||''; t.top=+$('#lvT').value||'';
     setDeck(t.id, {deckId:d?d.id:'', deckName:$('#lvArch').value.trim()||(d?d.name:'')});
     await save(t); view(t.id); notify(); App.count && App.count('torneo_live');
   });
 }
+
+/* ---------- the tournament plan: Swiss rounds, top cut and the points that usually get you in ----------
+   The organiser announces the Swiss rounds and the top cut when the tournament starts: you type them (players too, if you know).
+   Points as in every Play! Pokémon event: win 3, tie 1 (an ID too), loss 0, a BYE counts as a win.
+   How many points are enough is estimated by playing many Swiss tournaments of that size with random results. */
+const TOPS = [2,4,8,16,32,64];
+const ptsOf = (t, upto) => t.rounds.slice(0, upto==null ? t.rounds.length : upto).reduce((s,x)=>{ const q=T.roundRes(x); return s+(q==='W'?3:q==='T'?1:0); },0);
+const recOfPts = (p, n) => { let w=Math.floor(p/3), d=p%3; if(w+d>n){ w=Math.min(w,n); d=Math.max(0,n-w); } return `${w}-${Math.max(0,n-w-d)}-${d}`; };
+const cutMemo = new Map();
+// share of players who make the top cut with each final score, out of many simulated tournaments
+function cutOdds(n, rounds, top, bo){
+  const k=[n,rounds,top,bo].join('/'); if(cutMemo.has(k)) return cutMemo.get(k);
+  const tie = bo==='bo3' ? .08 : .03, max=rounds*3, made=new Float64Array(max+1), seen=new Float64Array(max+1);
+  const SIMS = n>256 ? 160 : n>96 ? 320 : 600, pts=new Int16Array(n), key=new Float64Array(n), ord=new Int32Array(n);
+  for(let s=0;s<SIMS;s++){
+    pts.fill(0);
+    for(let r=0;r<rounds;r++){
+      for(let i=0;i<n;i++){ ord[i]=i; key[i]=pts[i]*1000+Math.random(); }
+      ord.sort((a,b)=>key[b]-key[a]);                    // paired by points, at random inside each score group
+      for(let i=0;i+1<n;i+=2){ const a=ord[i], b=ord[i+1], x=Math.random(); if(x<tie){ pts[a]++; pts[b]++; } else if(x<(1+tie)/2) pts[a]+=3; else pts[b]+=3; }
+      if(n%2) pts[ord[n-1]]+=3;                           // odd number of players: a BYE
+    }
+    for(let i=0;i<n;i++){ ord[i]=i; key[i]=pts[i]*1000+Math.random(); }   // ties on points: resistance, here at random
+    ord.sort((a,b)=>key[b]-key[a]);
+    for(let i=0;i<n;i++){ const p=pts[ord[i]]; seen[p]++; if(i<top) made[p]++; }
+  }
+  const odds=[]; for(let p=0;p<=max;p++) odds[p]= seen[p] ? made[p]/seen[p] : (p>0 && odds[p-1]>=.5 ? 1 : 0);
+  for(let p=1;p<=max;p++) if(odds[p]<odds[p-1]) odds[p]=odds[p-1];       // more points never hurt
+  cutMemo.set(k, odds); return odds;
+}
+// what to tell the player: where they are, what is usually enough, what is still missing
+function planInfo(t){
+  const sw=+t.swiss||0, top=+t.top||0, n=+t.players||0; if(!sw) return null;
+  const played=Math.min(t.rounds.length, sw), left=sw-played, now=ptsOf(t, sw), o={sw, top, n, played, left, now, inCut:t.rounds.length>sw};
+  if(top && n>top){
+    const odds=cutOdds(n, sw, top, t.bo||'bo1');
+    o.safe=odds.findIndex(x=>x>=.9); o.edge=odds.findIndex(x=>x>=.35); if(o.safe<0) o.safe=sw*3; if(o.edge<0) o.edge=o.safe;
+    o.edgeOdds=odds[o.edge]; o.nowOdds=odds[Math.min(now+left*3, sw*3)]; o.need=Math.max(0,o.safe-now); o.maxOdds=odds[now+left*3];
+  }
+  return o;
+}
+// the simplest ways to get the missing points in the rounds left: all wins, or one win less and some ties
+function winsFor(need, left){
+  if(need<=0) return ''; const w=Math.ceil(need/3); if(w>left) return '';
+  const V=n=>`${n} ${n===1?'vittoria':'vittorie'}`, P=n=>`${n} ${n===1?'pareggio':'pareggi'}`;
+  const w2=w-1, d2=need-3*w2;                       // one win less: the rest in ties
+  const alt = need%3 && d2<=2 && w2+d2<=left ? ` oppure ${w2?V(w2)+' e ':''}${P(d2)}` : '';
+  return V(w)+alt;
+}
+function planText(t){
+  const o=planInfo(t); if(!o) return null;
+  const head=`${o.inCut?'Top cut':`Round ${Math.min(o.played+1,o.sw)} di ${o.sw}`}${o.top?` · top ${o.top}`:''}${o.n?` · ${o.n} giocatori`:''}`;
+  if(!o.top || !o.n) return {head, line:o.top?'Aggiungi quanti giocatori siete per sapere quanti punti servono.':'', short:''};
+  if(o.n<=o.top) return {head, line:'Siete pochi: entrano tutti nel top cut.', short:''};
+  const rec=recOfPts(o.safe,o.sw), edgeRec=recOfPts(o.edge,o.sw);
+  let line=`Di solito entra chi fa <b>${o.safe} punti</b> (${rec})`+(o.edge<o.safe?`; con ${o.edge} (${edgeRec}) circa ${Math.round(o.edgeOdds*10)} volte su 10, dipende dagli spareggi.`:'.');
+  let short='';
+  if(o.inCut || !o.left){ short=''; }
+  else if(o.need<=0){ line+=` <b>Hai già ${o.now} punti: ci sei quasi certamente.</b>`; short='punti per il top cut raggiunti'; }
+  else if(o.now+o.left*3<o.edge){ line+=` Con ${o.now} punti e ${o.left} ${o.left===1?'round':'round'} da giocare è molto difficile entrare: gioca per i punti Championship.`; short='top cut molto difficile'; }
+  else { const how=winsFor(o.need,o.left); line+=` Hai <b>${o.now} punti</b>: te ne servono ancora ${o.need} in ${o.left} round${how?` (${how})`:''}.`; short=`mancano ${o.need} punti`; }
+  return {head, line, short};
+}
+function drawPlan(t){
+  const box=document.getElementById('lvPlan'); if(!box) return; const p=planText(t);
+  if(planEdit || !p){ box.className='lv-plan edit'; box.innerHTML=`<div class="lp-ed">
+      <label>Giocatori<input id="lpN" type="number" min="2" inputmode="numeric" value="${esc(t.players||'')}" placeholder="es. 48"></label>
+      <label>Round svizzeri<input id="lpR" type="number" min="1" max="15" inputmode="numeric" value="${esc(t.swiss||'')}" placeholder="es. 6"></label>
+      <label>Top cut<select id="lpT"><option value="">Nessuno</option>${TOPS.map(x=>`<option value="${x}" ${+t.top===x?'selected':''}>Top ${x}</option>`).join('')}</select></label>
+      <button type="button" class="btn primary small" id="lpSave">${p?'Salva':'Aggiungi'}</button></div>
+      <span class="src">${p?'':'Round e top cut li annuncia l’organizzatore: con questi il sito ti dice quanti punti servono.'}</span>`;
+    box.querySelector('#lpSave').onclick=async()=>{ t.players=$('#lpN').value.trim(); t.swiss=+$('#lpR').value||''; t.top=+$('#lpT').value||''; planEdit=false; drawPlan(t); await save(t); notify(); };
+    return; }
+  box.className='lv-plan'; box.innerHTML=`<div class="lp-h"><b>${p.head}</b><button type="button" class="linkbtn" id="lpEdit">Modifica</button></div>${p.line?`<p>${p.line}</p>`:''}`;
+  box.querySelector('#lpEdit').onclick=()=>{ planEdit=true; drawPlan(t); };
+}
+let planEdit=false;
+App.livePlan = planText;
 
 /* ---------- the live view ---------- */
 let cur=null, edit=-1, tick=0, tmEdit=false;
@@ -92,13 +175,14 @@ function view(id){
       ${dk.deckName||sp?`<div class="lv-deck" title="Lo vedi solo tu finché il torneo è in corso"><span class="lv-dspr">${sp||'<span class="lv-dq">?</span>'}</span><small>${esc(dk.deckName||'')} 🔒</small></div>`:''}</div>
     <div class="lv-body">
       <div class="lv-sum"><b class="num">${T.recStr(r)}</b><div class="lv-pills">${t.rounds.map((x,i)=>`<button type="button" data-er="${i}" class="lv-r${i===edit?' on':''}" title="Round ${i+1}${x.opp?' contro '+esc(x.opp):''}">${pill(x)}<small>R${i+1}</small></button>`).join('')}<button type="button" data-er="${t.rounds.length}" class="lv-r add${edit===t.rounds.length?' on':''}"><span class="res-pill">+</span><small>R${t.rounds.length+1}</small></button></div></div>
+      <div class="lv-plan" id="lvPlan"></div>
       <div class="lv-timer" id="lvTimer"></div>
       <div class="lv-round" id="lvRound"></div>
     </div>
     <div class="row lv-foot"><button type="button" class="btn small lv-drop" id="lvDrop">Annulla torneo</button><span></span><button type="button" class="btn lv-quit" id="lvQuit" title="Ti ritiri: il torneo si chiude con il record attuale">Drop</button><button type="button" class="btn lv-end" id="lvEnd">Termina torneo</button></div>
     <datalist id="lvOpps">${opps.map(n=>`<option value="${esc(n)}">`).join('')}</datalist>`;
   sheet('livedlg');
-  drawRound(t); drawTimer(t);
+  planEdit=false; drawRound(t); drawTimer(t); drawPlan(t);
   clearInterval(tick); tick=setInterval(()=>{ if(!dlg.open || !document.getElementById('lvTimer')){ clearInterval(tick); return; } drawTimer(t, true); },1000);
   body.querySelector('.lv-pills').onclick=e=>{ const b=e.target.closest('[data-er]'); if(!b) return; edit=+b.dataset.er; view(t.id); };
   // two taps: the first turns the button into a coloured "tap again" (red to cancel, green to close)
@@ -172,7 +256,7 @@ function endForm(t, drop){
   body.innerHTML = `<div class="dlg-h"><div><h2>${drop?'Drop da':'Termina'} ${esc(t.name)}</h2><p class="hint" style="margin:2px 0 0">${drop?`Ti ritiri dopo il round ${t.rounds.length}: il torneo si chiude con il record ${T.recStr(T.record(t))} e nello storico risulta il drop.`:`Record ${T.recStr(T.record(t))} in ${t.rounds.length} round.`} Dopo il salvataggio il torneo diventa normale e il gruppo vede anche il mazzo.</p></div><button class="xclose" type="button" value="close" aria-label="Chiudi">✕</button></div>
     <div class="form">
       <label>Posizione finale<input id="lvPlace" type="number" min="1" placeholder="es. 5"></label>
-      <label>Giocatori<input id="lvPlayers" type="number" min="2" placeholder="es. 64"></label>
+      <label>Giocatori<input id="lvPlayers" type="number" min="2" placeholder="es. 64" value="${esc(t.players||'')}"></label>
       <label class="full"${drop?' hidden':''}>${App.gl('topcut','Top cut')}<span class="seg" id="lvCut">${[['none','Non c’era'],['missed','C’era, non passato'],['made','Passato']].map(([k,l])=>`<button type="button" data-cut="${k}" aria-pressed="${k==='none'}">${l}</button>`).join('')}</span></label>
       <div class="full cut-more" id="lvCutMore" hidden>
         <label>Taglio<select id="lvCutSize"><option value="">—</option>${[4,8,16,32,64].map(n=>`<option value="${n}">Top ${n}</option>`).join('')}</select></label>
@@ -247,7 +331,7 @@ function drawHome(){
   const box=document.getElementById('homeLive'); if(!box) return; const t=live()[0];
   clearInterval(homeT); box.hidden=!t; if(!t){ box.innerHTML=''; return; }
   const r=T.record(t), dk=getDeck(t.id), d=App.data.decks.find(x=>x.id===dk.deckId), dn=dk.deckName||(d?d.name:'');
-  const n=t.rounds.length, tm=t.timer, last=t.rounds[n-1];
+  const n=t.rounds.length, tm=t.timer, last=t.rounds[n-1]; const pl=planText(t);
   const lastTxt = last ? `Ultimo: ${last.bye?'BYE':last.id?'ID':(T.roundRes(last)==='W'?'vinto':T.roundRes(last)==='L'?'perso':'pareggio')}${last.opp&&!last.bye?' contro '+esc(last.opp):''}` : 'Nessun round ancora';
   box.innerHTML = `<div class="hlive-card">
     <div class="hlive-top"><span class="hlive-badge"><i></i>In diretta</span><span class="hlive-when">${esc(T.fmtDate?T.fmtDate(t.date):t.date)} · ${esc(t.type||'')}</span></div>
@@ -256,6 +340,7 @@ function drawHome(){
       <div class="hlive-rec"><b class="num">${T.recStr(r)}</b><small>${n} ${n===1?'round giocato':'round giocati'}</small></div>
     </div>
     <div class="hlive-rounds">${t.rounds.map(pill).join('')}<span class="res-pill next">R${n+1}</span></div>
+    ${pl?`<div class="hlive-plan"><b>${pl.head}</b>${pl.short?` · ${pl.short}`:''}</div>`:''}
     <div class="hlive-foot">
       ${tm?`<span class="hlive-tm${tm.run?' run':''}"><span aria-hidden="true">⏱</span><b class="num" id="homeLiveTm">${lpTime(tm)}</b></span>`:`<span class="src hlive-last">${lastTxt}</span>`}
       <button type="button" class="btn primary" data-homelive="${esc(t.id)}"><svg class="i"><use href="#i-plus"/></svg>Segna il round ${n+1}</button>
