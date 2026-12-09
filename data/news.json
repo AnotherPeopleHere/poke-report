@@ -1,6 +1,14 @@
 [
  {
   "date": "2026-12",
+  "cat": "Annunci",
+  "title": "Film “Pokémon: Wild Card” nell'estate 2027",
+  "summary": "È uscito un nuovo trailer di Pokémon: Wild Card, film d'animazione dedicato al GCC che arriverà nei cinema giapponesi nell'estate 2027. Il protagonista, Mikiya, gira il Giappone sfidando altri giocatori insieme al suo Mimikyu.",
+  "source": "PokéBeach",
+  "url": "https://www.pokebeach.com/2026/12/pokemon-wild-card-tcg-movie-to-release-in-summer-2027-new-trailer-released"
+ },
+ {
+  "date": "2026-12",
   "cat": "Espansioni",
   "title": "Cina: set “Soaring Above the Rest” con Mega Mawile ex esclusivo",
   "summary": "Il 15 gennaio esce nella Cina continentale Soaring Above the Rest, primo set cinese dell'era Mega, con Mega Dragonite ex in copertina e carte da Mega Brave, Mega Symphonia, Inferno X e MEGA Dream ex. La Special Illustration Rare di Mega Mawile ex dovrebbe restare un'esclusiva cinese.",
@@ -150,13 +158,5 @@
   "summary": "Nuove carte svelate dall'espansione giapponese Aura Seeker, tra cui Kubfu e le due forme di Urshifu, Meowth e Persian, Vulpix e Ninetales e Kecleon. Esce in Giappone il 27 novembre; la versione inglese, Flowing Fists, è attesa per il 5 febbraio.",
   "source": "PokéBeach",
   "url": "https://www.pokebeach.com/2026/11/kubfu-single-strike-urshifu-and-rapid-strike-urshifu-revealed-from-aura-seeker"
- },
- {
-  "date": "2026-11",
-  "cat": "Espansioni",
-  "title": "Floatzel ex e una Crasher Wake d'autore in Aura Seeker",
-  "summary": "Tra le carte rivelate di Aura Seeker ci sono Floatzel ex e una carta di Crasher Wake illustrata da un famoso autore di manga.",
-  "source": "PokéBeach",
-  "url": "https://www.pokebeach.com/2026/11/floatzel-ex-crasher-wake-drawn-by-famous-manga-artist-and-more-from-aura-seeker-revealed"
  }
 ]
