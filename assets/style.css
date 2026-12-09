@@ -2617,6 +2617,9 @@ svg.mh-deco{position:absolute;right:-10px;bottom:-26px;width:150px;height:150px;
   #tSum{border-width:2px;position:relative;padding-top:18px}
   #tSum::before{content:'';position:absolute;top:0;left:20px;right:20px;height:6px;border-radius:0 0 6px 6px;background:#2b8fe0}
   #tSum .ts-strip > div{border:2px solid var(--line);background:var(--panel)}
+  /* the six numbers on two rows of three: all in view, nothing hidden past the edge */
+  #tSum .ts-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));overflow:visible;margin:0;padding:0;scroll-snap-type:none}
+  #tSum .ts-strip > div{min-width:0;padding:8px 10px} #tSum .ts-strip b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 }
 
 /* ===== wheel centre = the same blue Pokédex lens as the round button ===== */
