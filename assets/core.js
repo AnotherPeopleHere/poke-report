@@ -121,7 +121,8 @@ const Store = {
     if(op.del){ if(i>=0) L.splice(i,1); } else if(i>=0) L[i]=op.coll==='tournaments'?canonT(op.obj):op.obj; else L.push(op.coll==='tournaments'?canonT(op.obj):op.obj); }); },
   // the private copy of the deck of a live tournament is a hidden row of "decks" (only you can read your decks)
   splitLive(out){ out.decks.filter(d=>String(d.id).startsWith('live:')).forEach(d=>{ this.liveDecks[d.id.slice(5)]={deckId:(d.cards||[])[0]||'', deckName:d.name||''}; });
-    out.decks=out.decks.filter(d=>!String(d.id).startsWith('live:')); },
+    // and the notes of the simulator (one hidden row per deck, simnotes:<deck>): they are not decks
+    out.decks=out.decks.filter(d=>!String(d.id).startsWith('live:') && !String(d.id).startsWith('simnotes:')); },
   cache(out){ if(this.mode!=='cloud'||!this.user) return; const D=out||App.data; ls.set('pr.cache.'+this.user.id,{prefs:D.prefs, decks:D.decks, tournaments:D.tournaments, liveDecks:this.liveDecks}); },
   _ct:null, cacheSoon(){ clearTimeout(this._ct); this._ct=setTimeout(()=>this.cache(),400); },
   async send(op){ const uid=this.user.id;
