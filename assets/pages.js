@@ -393,6 +393,8 @@ $('#myLinks').addEventListener('click',e=>{ const b=e.target.closest('[data-rml]
 const cpData = () => App.prefs().cp || null;
 // PokéData (community site that mirrors the official CP leaderboard): a link that opens it already filtered on the player's name
 const PD_REGIONS = ['Europe','US and Canada','Latin America','Oceania','Middle East and South Africa'];
+// the names shown in Italian; the value saved (and sent to PokéData) stays the English one, so the data already saved keep working
+const PD_REGION_IT = {'Europe':'Europa','US and Canada':'Stati Uniti e Canada','Latin America':'America Latina','Oceania':'Oceania','Middle East and South Africa':'Medio Oriente e Sudafrica'};
 const pdUrl = d => `https://www.pokedata.ovh/2027/?game=TCG&region=${encodeURIComponent(d.region||'Europe').replace(/%20/g,'+')}&division=Masters&search=${encodeURIComponent(d.player||'')}`;
 const LB = 'https://championships.pokemon.com/it-it/competitors/leaderboards?pillar=tcg&division=masters&region=global';
 let cpEditing = false;
@@ -400,7 +402,7 @@ function cpWidget(){
   const d=cpData();
   const form = (d) => `<form class="cp-form" id="cpForm">
       <label class="cp-wide">Nome su Play! Pokémon<input id="cpPlayer" autocomplete="off" placeholder="es. Mario Rossi" value="${esc(d&&d.player||'')}"></label>
-      <label class="cp-wide">Regione<select id="cpRegion">${PD_REGIONS.map(r=>`<option ${((d&&d.region)||'Europe')===r?'selected':''}>${r}</option>`).join('')}</select></label>
+      <label class="cp-wide">Regione<select id="cpRegion">${PD_REGIONS.map(r=>`<option value="${r}" ${((d&&d.region)||'Europe')===r?'selected':''}>${PD_REGION_IT[r]||r}</option>`).join('')}</select></label>
       <label>Punti TCG attuali<input id="cpTotal" type="number" min="0" inputmode="numeric" required placeholder="es. 245" value="${d?d.total:''}"></label>
       <label>Posizione in classifica<input id="cpRank" type="number" min="1" inputmode="numeric" placeholder="facoltativa, es. 1520" value="${d&&d.rank||''}"></label>
       <label>Obiettivo<input id="cpGoal" type="number" min="1" inputmode="numeric" placeholder="facoltativo, es. 500" value="${d&&d.goal||''}"></label>
