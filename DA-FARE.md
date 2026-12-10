@@ -7,7 +7,7 @@ Quando un punto si chiude, lo si sposta in fondo tra i **Fatti**, con la data. G
 **da fare**, **in corso**, **in pausa** (fermo per scelta), **serve una prova** (pronto, manca un test sul telefono o
 una partita), **da decidere**.
 
-Ultimo aggiornamento: 2026-12-09
+Ultimo aggiornamento: 2026-12-10
 
 ## Poke Report
 
@@ -15,7 +15,6 @@ Ultimo aggiornamento: 2026-12-09
 |---|---|---|---|
 | 5 | **App Android vera** (stesso codice, impacchettato con Capacitor): timer che scorre nella notifica e allarme di fine round garantito anche offline. | da decidere | Dipende da quanti nel gruppo usano Android. |
 | 6 | **Torneo live: round previsti e record per il top cut.** | serve una prova | Fatto il 9/12: giocatori, round svizzeri e top cut si inseriscono (all’inizio o durante il torneo), perché li annuncia l’organizzatore; il sito dice a che round sei, quanti punti bastano di solito (stima da tornei svizzeri simulati di quella grandezza) e quanti ne mancano, anche nel riquadro della Home. Prossimo passo: provarlo in un torneo vero e confrontare la soglia con il top cut reale. |
-| 13 | **Nuovo look del sito** (direzione "Pokédex"), con le stesse funzioni di adesso. | serve una prova | Fatti il passo 1 (colori, caratteri, riquadri, pulsanti) e il passo 2 (barra rossa in alto, barra in basso sul telefono con la lente del Pokémon preferito). Pagine: fatta la Home; I miei mazzi in rifacimento (bozza scelta: libreria a vetrina B, editor lista C + griglia B): fatte la libreria a vetrina (colori delle cartelle, copertina con le carte), l'intestazione dell'editor, la griglia e la modalità lista con lo schermo. Fatta anche Meta (con Consigli): fascia colorata con podio, numeri e pannelli con la striscia, medaglie ai primi 3. Fatto il Laboratorio (fascia verde acqua, schede in rilievo; la nota «In parole semplici» gialla ovunque), I miei tornei (fascia blu con i filtri, date a foglietto di calendario, storico con il bordo colorato per risultato), Gruppo (fascia arancione con codice e filtri, classifica con le medaglie e barre colorate per risultato); la ruota del menu ha al centro lo stesso vetrino blu del tasto Menu. Tutte le pagine principali sono fatte. Il 9/12 giro di controllo sul telefono: testi allineati, tutto ciò che si tocca da almeno 40 px, etichetta Menu leggibile, numeri di Tornei su due righe, nessun errore né scorrimento di lato. Prossimo passo: una prova vera sul telefono; se va bene passa tra i Fatti. |
 
 ## Simulatore e bot
 
@@ -31,6 +30,7 @@ In pausa dal 2026-12-08: per ora si lavora su Poke Report.
 
 ## Fatti
 
+- 2026-12-10 · Nuovo look del sito (direzione Pokédex): tutte le pagine (Home, I miei mazzi, Meta e Consigli, Laboratorio, I miei tornei, Gruppo), barra in basso con il tasto Menu e la ruota, giro di controllo sul telefono (testi, tocchi da 40 px, nessuno scorrimento di lato).
 - 2026-12-08 · Versioni alternative: le 67 promo senza immagine ora si scelgono, e l'import usa la versione scritta nella lista (es. SVP 189).
 - 2026-12-08 · Laboratorio: i risultati del gruppo accanto ai dati online (record per matchup e percentuale del gruppo con il mazzo).
 - 2026-12-08 · Contatore di utilizzo anonimo: aperture, pagine e azioni, con la sezione Statistiche nel profilo (solo per l'amministratore).
