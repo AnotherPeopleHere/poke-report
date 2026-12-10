@@ -30,6 +30,7 @@ In pausa dal 2026-12-08: per ora si lavora su Poke Report.
 
 ## Fatti
 
+- 2026-12-10 · Simulatore: look di Poke Report con tema chiaro e scuro condiviso, campo unico come un tappetino (lo Stadio colora il terreno), panchina fino a 8, scelte sulle carte assegnate divise per Pokémon, resoconto della partita in PDF e note dei mazzi salvate nell'account.
 - 2026-12-10 · Nuovo look del sito (direzione Pokédex): tutte le pagine (Home, I miei mazzi, Meta e Consigli, Laboratorio, I miei tornei, Gruppo), barra in basso con il tasto Menu e la ruota, giro di controllo sul telefono (testi, tocchi da 40 px, nessuno scorrimento di lato).
 - 2026-12-08 · Versioni alternative: le 67 promo senza immagine ora si scelgono, e l'import usa la versione scritta nella lista (es. SVP 189).
 - 2026-12-08 · Laboratorio: i risultati del gruppo accanto ai dati online (record per matchup e percentuale del gruppo con il mazzo).
