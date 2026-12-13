@@ -70,8 +70,8 @@ function drawSource(){
           <td class="n ${jp ? '' : w==null ? '' : w>=.55 ? 'good' : w<.45 ? 'bad' : ''}">${jp ? (a.win||'—') : w==null ? '—' : pct(w)}</td></tr>`; }).join('')}</tbody></table></div></div>
       <div class="panel ms-tours"><h3>Tornei recenti <span class="meta">${T.length} negli ultimi ${st.days} giorni</span></h3>
         <div class="ms-tl">${T.slice().sort((a,b)=>b.date.localeCompare(a.date) || b.players-a.players).slice(0, 12).map(t=>{ const w = t.win >= 0 ? { arch:t.win } : null;
-          return `<a class="ms-t" href="${esc(t.url)}" target="_blank" rel="noopener"><span class="ms-d">${esc(App.T && App.T.fmtDate ? App.T.fmtDate(t.date) : t.date)}</span>
-            <span class="ms-n"><b>${esc(t.name)}</b><small>${jp ? 'top 8' : `${t.players} giocatori`}${w ? ` · vince ${esc(archName(w.arch))}` : ''}</small></span>${w ? `<span class="dsp">${spr(archName(w.arch))}</span>` : ''}</a>`; }).join('')}</div></div>
+          return `<button type="button" class="ms-t" data-tview="${st.src}:${tid(t.url)}"><span class="ms-d">${esc(App.T && App.T.fmtDate ? App.T.fmtDate(t.date) : t.date)}</span>
+            <span class="ms-n"><b>${esc(t.name)}</b><small>${jp ? 'top 8' : `${t.players} giocatori`}${w ? ` · vince ${esc(archName(w.arch))}` : ''}</small></span>${w ? `<span class="dsp">${spr(archName(w.arch))}</span>` : ''}</button>`; }).join('')}</div></div>
     </div>`;
 }
 
@@ -95,9 +95,9 @@ function drawCard(){
     <div class="uc-sw"><div class="seg" role="group" aria-label="Fonte delle liste">${[['online','Online'],['jp','City League']].map(([k,l])=>`<button type="button" data-csrc="${k}" aria-pressed="${st.csrc===k}">${l}</button>`).join('')}</div><span class="src">ultimi ${st.days} giorni</span></div>
     ${archs.length ? `<h4 class="uc-h">Chi la gioca</h4><div class="uc-archs">${archs.slice(0, 10).map(a=>`<div class="uc-a"><span class="arch"><span class="dsp">${spr(archName(a.arch))}</span><span class="t">${esc(archName(a.arch))}</span></span>
         <span class="num">${pct(a.k/a.n)}</span><small>${a.k} di ${a.n} liste · ${a.avg.toLocaleString('it-IT',{maximumFractionDigits:1})} copie</small></div>`).join('')}</div>` : `<p class="src">Nessuna lista ${st.csrc==='jp'?'delle City League':'online'} con questa carta negli ultimi ${st.days} giorni.</p>`}
-    ${lists.length ? `<h4 class="uc-h">Le liste <span class="src">${seen > lists.length ? `le ${lists.length} più recenti di ${seen}` : lists.length}</span></h4><div class="uc-lists">${lists.slice(0, st.more).map(l=>`<a class="uc-l" href="${esc(l.t.url)}" target="_blank" rel="noopener">
+    ${lists.length ? `<h4 class="uc-h">Le liste <span class="src">${seen > lists.length ? `le ${lists.length} più recenti di ${seen}` : lists.length}</span></h4><div class="uc-lists">${lists.slice(0, st.more).map(l=>`<button type="button" class="uc-l" data-tview="${st.csrc}:${tid(l.t.url)}" data-tvfocus="${esc(l.player)}">
         <span class="uc-p num">${l.place ? l.place+'°' : '—'}</span><span class="uc-n"><span class="arch"><span class="dsp">${spr(archName(l.arch))}</span><span class="t"><b>${esc(archName(l.arch))}</b></span></span>
-        <small>${esc(l.player)} · ${esc(l.t.name)} · ${esc(App.T && App.T.fmtDate ? App.T.fmtDate(l.t.date) : l.t.date)}${l.rec ? ` · ${l.rec.W}-${l.rec.L}-${l.rec.T}` : ''}</small></span><span class="uc-x num">×${l.n}</span></a>`).join('')}</div>
+        <small>${esc(l.player)} · ${esc(l.t.name)} · ${esc(App.T && App.T.fmtDate ? App.T.fmtDate(l.t.date) : l.t.date)}${l.rec ? ` · ${l.rec.W}-${l.rec.L}-${l.rec.T}` : ''}</small></span><span class="uc-x num">×${l.n}</span></button>`).join('')}</div>
       ${lists.length > st.more ? `<button type="button" class="btn small" data-cmore style="margin-top:8px">Mostra altre (${lists.length - st.more})</button>` : ''}` : ''}`;
 }
 // suggestions while typing: the cards that appear in the lists, by English or Italian name
@@ -111,6 +111,84 @@ function suggest(q){
   box.hidden = false;
 }
 
+/* ---------- one tournament, on the same page: the standings and the decklists that were shared ----------
+   Online: asked to play.limitlesstcg.com when it is opened (its API is open to the browser). City League and Regional:
+   data/tours/<src>-<id>.json, made every day (scripts/build_tours.py). */
+const TV = { cache:new Map(), cur:null, open:-1, q:'' };
+const tid = url => (String(url).match(/tournaments?\/(?:jp\/)?([0-9a-f]+)/i) || [])[1] || '';
+async function tourData(src, id){
+  const k = src+':'+id; if(TV.cache.has(k)) return TV.cache.get(k);
+  let d;
+  if(src==='online'){
+    const r = await fetch(`https://play.limitlesstcg.com/api/tournaments/${id}/standings`); if(!r.ok) throw new Error(r.status);
+    const st = await r.json(), T = U && U.src.online.tours.find(t=>tid(t.url)===id);
+    d = { name:T ? T.name : 'Torneo online', date:T ? T.date : '', url:`https://play.limitlesstcg.com/tournament/${id}/standings`, players:st.length,
+      rows: st.map(x=>[x.placing || 0, x.name || x.player || '', x.country || '', (x.deck && x.deck.name) || '', (x.deck && x.deck.icons) || [],
+        x.decklist ? Object.entries(x.decklist).flatMap(([type, L])=>(L||[]).map(c=>`${c.count}|${c.name}|${c.set||''}|${c.number||''}|${type}`)) : null,
+        x.record ? [x.record.wins||0, x.record.losses||0, x.record.ties||0] : null, !!x.drop]) };
+  } else {
+    const r = await fetch(`data/tours/${src}-${id}.json?v=${Math.floor(Date.now()/36e5)}`); if(!r.ok) throw new Error(r.status);
+    d = await r.json();
+  }
+  d.rows.sort((a,b)=>(a[0]||9999)-(b[0]||9999));
+  TV.cache.set(k, d); return d;
+}
+const flag = cc => cc && /^[A-Z]{2}$/.test(cc) ? String.fromCodePoint(...[...cc].map(c=>0x1F1E6 + c.charCodeAt(0) - 65)) : '';
+const TYPES = [['pokemon','Pokémon'],['trainer','Allenatori'],['energy','Energie']];
+const parseRow = L => (L||[]).map(x=>{ const [n, name, set, num, type] = x.split('|'); return { n:+n, name, set, num, type:(type||'').toLowerCase().startsWith('poke') ? 'pokemon' : (type||'').toLowerCase().startsWith('energ') ? 'energy' : 'trainer' }; });
+const listText = cards => TYPES.map(([k, l])=>{ const L = cards.filter(c=>c.type===k); return L.length ? `${l==='Allenatori'?'Trainer':l==='Energie'?'Energy':'Pokémon'}: ${L.reduce((s,c)=>s+c.n,0)}\n`+L.map(c=>`${c.n} ${c.name}${c.set ? ` ${c.set} ${c.num}` : ''}`).join('\n') : ''; }).filter(Boolean).join('\n\n');
+function tvDlg(){
+  let d = document.getElementById('tvDlg'); if(d) return d;
+  d = document.createElement('dialog'); d.id = 'tvDlg'; d.className = 'tv'; document.body.appendChild(d);
+  d.addEventListener('click', e=>{ if(e.target === d) d.close(); });
+  return d;
+}
+async function openTour(src, id, focus){
+  const d = tvDlg(); TV.cur = { src, id }; TV.open = -1; TV.q = '';
+  d.innerHTML = `<div class="tv-h"><div><span class="tv-src">${src==='online'?'Online':src==='jp'?'City League':'Regional'}</span><b>Carico il torneo…</b></div><button type="button" class="xclose" data-tvclose aria-label="Chiudi">✕</button></div>`;
+  if(!d.open) d.showModal();
+  try{ const t = await tourData(src, id); if(focus != null){ TV.open = t.rows.findIndex(r=>r[1]===focus); } drawTour(t); }
+  catch(e){ d.querySelector('b').textContent = 'Non riesco ad aprire il torneo: riprova tra poco'; }
+}
+function drawTour(t){
+  const d = tvDlg(), src = TV.cur.src, f = fold(TV.q);
+  const rows = t.rows.map((r, i)=>({ r, i })).filter(({ r })=>!f || fold(r[1]+' '+r[3]).includes(f));
+  const nList = t.rows.filter(r=>r[5] && r[5].length).length;
+  d.innerHTML = `<div class="tv-h"><div><span class="tv-src">${src==='online'?'Online':src==='jp'?'City League':'Regional'}</span><b>${esc(t.name)}</b>
+      <small>${esc(App.T && App.T.fmtDate && t.date ? App.T.fmtDate(t.date) : t.date)} · ${t.players} giocatori · ${nList} ${nList===1?'lista condivisa':'liste condivise'}${t.shop ? ' · '+esc(t.shop) : ''}</small>
+      <a class="link" href="${esc(t.url)}" target="_blank" rel="noopener">su Limitless ↗</a></div><button type="button" class="xclose" data-tvclose aria-label="Chiudi">✕</button></div>
+    ${t.rows.length > 12 ? `<div class="tv-q"><input type="search" id="tvQ" placeholder="Cerca un giocatore o un mazzo" value="${esc(TV.q)}" autocomplete="off"></div>` : ''}
+    <div class="tv-rows">${rows.slice(0, 300).map(({ r, i })=>{ const [place, player, cc, deck, icons, L, rec, drop] = r, has = L && L.length, open = TV.open===i;
+      const sp = (DL && DL.archSprites ? DL.archSprites(deck) : '') || (icons && icons.length && DL && DL.iconSprite ? icons.slice(0,2).map(ic=>DL.iconSprite(ic)).join('') : '');
+      return `<div class="tv-r${open ? ' open' : ''}${has ? '' : ' nolist'}" data-tvrow="${i}"><button type="button" class="tv-rb" ${has ? '' : 'disabled'} aria-expanded="${open}">
+        <span class="tv-p num">${place ? place+'°' : '—'}</span><span class="tv-n"><b>${flag(cc)} ${esc(player)}</b><span class="arch"><span class="dsp">${sp}</span><span class="t">${esc(deck || '—')}</span></span></span>
+        <span class="tv-rec num">${rec ? `${rec[0]}-${rec[1]}-${rec[2]}${drop ? ' <small>drop</small>' : ''}` : ''}</span><span class="tv-l">${has ? (open ? '▾' : 'Lista') : ''}</span></button>
+        ${open ? listBox(r) : ''}</div>`; }).join('')}
+      ${rows.length > 300 ? `<p class="src">Altri ${rows.length - 300} giocatori: cercali per nome.</p>` : ''}
+      ${!rows.length ? '<p class="src">Nessun giocatore trovato.</p>' : ''}</div>`;
+  const q = d.querySelector('#tvQ'); if(q){ q.oninput = ()=>{ TV.q = q.value; const pos = q.selectionStart; drawTour(t); const q2 = d.querySelector('#tvQ'); q2.focus(); q2.setSelectionRange(pos, pos); }; }
+  const op = d.querySelector('.tv-r.open'); if(op) op.scrollIntoView({ block:'nearest' });
+}
+function listBox(r){
+  const cards = parseRow(r[5]);
+  return `<div class="tv-x">${TYPES.map(([k, l])=>{ const L = cards.filter(c=>c.type===k); if(!L.length) return '';
+      return `<div class="tv-sec"><h5>${l} <span>${L.reduce((s,c)=>s+c.n,0)}</span></h5>${L.map(c=>{ const pc = DL && DL.BY_KEY ? DL.BY_KEY.get(c.set+'-'+c.num) : null;
+        return `<div class="tv-c"${pc ? ` data-zoomkey="${esc(pc.key)}"` : ''}><span class="tv-cn num">${c.n}</span><span>${esc(c.name)}</span><small>${esc(c.set)} ${esc(c.num)}</small></div>`; }).join('')}</div>`; }).join('')}
+    <div class="tv-acts"><button type="button" class="btn primary" data-tvimport>Apri nel creatore di mazzi</button><button type="button" class="btn" data-tvcopy>Copia lista</button></div></div>`;
+}
+document.addEventListener('click', e=>{
+  const d = document.getElementById('tvDlg'); if(!d || !d.contains(e.target)) return;
+  if(e.target.closest('[data-tvclose]')){ d.close(); return; }
+  const t = TV.cache.get(TV.cur.src+':'+TV.cur.id); if(!t) return;
+  const rb = e.target.closest('.tv-rb'); if(rb){ const i = +rb.parentElement.dataset.tvrow; TV.open = TV.open===i ? -1 : i; drawTour(t); return; }
+  const row = e.target.closest('[data-tvrow]'); const r = row ? t.rows[+row.dataset.tvrow] : null; if(!r) return;
+  const text = listText(parseRow(r[5]));
+  if(e.target.closest('[data-tvcopy]')){ (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(()=>App.toast('Lista copiata: incollala in Pokémon TCG Live o nel creatore di mazzi'), ()=>App.toast('Non riesco a copiare: tieni premuto per selezionare')); return; }
+  if(e.target.closest('[data-tvimport]')){ d.close(); DL.importList(text, `${r[3] || 'Mazzo'} (${r[1]}, ${t.name})`); location.hash = 'deck'; return; }
+  const z = e.target.closest('[data-zoomkey]'); if(z && DL && DL.zoomCard){ const c = DL.BY_KEY.get(z.dataset.zoomkey); if(c) DL.zoomCard(c); }
+});
+App.openTour = openTour;
+
 /* ---------- events ---------- */
 function drawAll(){ drawSel(); drawSource(); drawCard(); }
 document.addEventListener('click', e=>{
@@ -119,6 +197,7 @@ document.addEventListener('click', e=>{
   const c = e.target.closest('[data-csrc]'); if(c){ st.csrc = c.dataset.csrc; st.more = 30; drawCard(); return; }
   const u = e.target.closest('[data-ucard]'); if(u){ st.card = +u.dataset.ucard; st.more = 30; const q = $('#cardQ'); if(q) q.value = U.cards[st.card][0]; suggest(''); drawCard(); return; }
   if(e.target.closest('[data-cmore]')){ st.more += 30; drawCard(); return; }
+  const tv = e.target.closest('[data-tview]'); if(tv){ const [src, id] = tv.dataset.tview.split(':'); openTour(src, id, tv.dataset.tvfocus); return; }
   if(!e.target.closest('#cardSug,#cardQ')){ const b = $('#cardSug'); if(b) b.hidden = true; }
 });
 document.addEventListener('input', e=>{ if(e.target.id !== 'cardQ') return; const q = e.target.value; if(!U){ load().then(()=>suggest($('#cardQ').value)); return; } suggest(q); });

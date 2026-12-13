@@ -57,7 +57,7 @@ for fn in sorted(os.listdir(ONLINE)) if os.path.isdir(ONLINE) else []:
         if not L:
             continue
         r = s.get("record") or {}
-        online["lists"].append([ti, s.get("placing") or 0, s.get("player") or s.get("name") or "", arch(dk.get("name")),
+        online["lists"].append([ti, s.get("placing") or 0, s.get("name") or s.get("player") or "", arch(dk.get("name")),
                                 r.get("wins", 0), r.get("losses", 0), r.get("ties", 0)] + flat(L))
 
 # the known archetypes also name the icons (meta of Limitless, recommendations)

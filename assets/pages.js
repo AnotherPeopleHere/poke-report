@@ -71,8 +71,9 @@ function renderRegional(){
   const t=TOURS[+regPick]; if(!t){ regPick='all'; return renderRegional(); }
   $('#regMeta').textContent = `${t.country} · ${t.players.toLocaleString('it-IT')} giocatori`;
   $('#regBody').innerHTML = `<div class="reg-chips">${summary(t.top).map(c=>`<span class="chip">${sprites(c.icons,c.deck)}${esc(c.deck)} <b>×${c.n}</b></span>`).join('')}</div>
-    <ol class="reg-top">${t.top.map(p=>`<li class="${p.rank===1?'win':''}"><span class="rank">${p.rank}</span>${archS(p.deck,p.icons,'')}<span class="p">${esc(p.player)}</span></li>`).join('')}</ol>
-    <a class="link" href="${esc(t.url)}" target="_blank" rel="noopener" style="font-size:13px">Classifica completa su Limitless ↗</a>`;
+    <ol class="reg-top">${t.top.map(p=>`<li class="${p.rank===1?'win':''}"><button type="button" class="reg-tb" data-tview="reg:${esc(t.url.replace(/\/$/,'').split('/').pop())}" data-tvfocus="${esc(p.player)}"><span class="rank">${p.rank}</span>${archS(p.deck,p.icons,'')}<span class="p">${esc(p.player)}</span></button></li>`).join('')}</ol>
+    <div class="reg-open"><button type="button" class="btn small primary" data-tview="reg:${esc(t.url.replace(/\/$/,'').split('/').pop())}">Classifica e liste</button>
+    <a class="link" href="${esc(t.url)}" target="_blank" rel="noopener" style="font-size:13px">su Limitless ↗</a></div>`;
 }
 App.metaTab = k => { const pg=$('#pg-meta'); if(k){ pg.dataset.mtab=k; window.scrollTo({top:0}); } return pg.dataset.mtab; };
 $('#regSel').addEventListener('change',e=>{ regPick=e.target.value; renderRegional(); });
