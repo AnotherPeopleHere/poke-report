@@ -2757,3 +2757,102 @@ svg.mh-deco{position:absolute;right:-10px;bottom:-26px;width:150px;height:150px;
 /* the "+ next round" pill of the live tournament shares the class "add" with the editor's + buttons: keep the pill's own look */
 .lv-r.add{display:flex;width:auto;height:auto;font-size:10.5px;font-weight:inherit;box-shadow:none;border-radius:8px;background:none;color:var(--muted)}
 .lv-r.add.on{background:var(--accent-soft);color:var(--fg)}
+
+/* ===== Meta: the source (Regional, online, City League) and the period, and the search of the lists by card ===== */
+.msrc{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:0 10px 10px}
+.msrc .seg button{font-weight:700}
+#pg-meta:not([data-src="reg"]) [data-regonly],#pg-meta:not([data-src="reg"]) #metaKpis{display:none!important}
+#pg-meta[data-src="jp"] #trendPanel{display:none!important}
+#srcBox{display:flex;flex-direction:column;gap:14px}
+.ms-note{margin:0;padding:10px 14px;border-radius:14px;background:color-mix(in srgb,var(--yel) 16%,var(--panel));border:2px solid color-mix(in srgb,var(--yel) 45%,var(--line));font-size:13px}
+.ms-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.ms-kpis > div{display:flex;flex-direction:column;gap:2px;min-width:0;padding:12px 14px;background:var(--panel);border:2px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}
+.ms-kpis span{font:700 11px var(--body);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)} .ms-kpis b{font:900 22px var(--display);overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .ms-kpis small{color:var(--muted);font-size:12px}
+.ms-arch td .bar{display:inline-block;width:calc(100% - 52px);vertical-align:middle;height:8px;border-radius:6px;background:var(--sunk);overflow:hidden} .ms-arch td .bar b{display:block;height:100%;background:#7c5cff;border-radius:6px}
+.ms-arch td.good{color:var(--ok);font-weight:700} .ms-arch td.bad{color:var(--bad);font-weight:700}
+.ms-tl{display:flex;flex-direction:column}
+.ms-t{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 2px;border-bottom:1px solid var(--sunk);color:var(--fg);text-decoration:none}
+.ms-t:last-child{border-bottom:0} .ms-t:hover b{color:var(--accent)}
+.ms-d{font:700 11.5px var(--mono);color:var(--muted)} .ms-n{display:flex;flex-direction:column;min-width:0} .ms-n b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .ms-n small{color:var(--muted);font-size:12px}
+#cardPanel{--ps:#e0652a}
+.uc-search{position:relative;display:flex;align-items:center;gap:8px;padding:0 12px;border:2px solid var(--line);border-radius:12px;background:var(--sunk);margin-bottom:12px}
+.uc-search .i{width:18px;height:18px;color:var(--muted);flex:none}
+.uc-search input{flex:1;min-width:0;border:0;background:none;padding:10px 0;font:inherit;color:var(--fg);outline:none}
+.uc-sug{position:absolute;left:-2px;right:-2px;top:calc(100% + 4px);z-index:20;background:var(--panel);border:2px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.18);padding:4px;max-height:340px;overflow:auto}
+.uc-sug button{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;width:100%;text-align:left;border:0;background:none;padding:8px 10px;border-radius:9px;color:var(--fg);font:inherit;cursor:pointer}
+.uc-sug button:hover{background:var(--sunk)} .uc-sug small{grid-column:1;color:var(--muted);font-size:12px} .uc-sug .src{grid-column:2;grid-row:1/3;align-self:center;font-size:12px}
+.uc-head{display:flex;align-items:center;gap:12px;margin-bottom:10px} .uc-img{width:64px;flex:none} .uc-img .card{width:64px}
+.uc-name{display:block;font:900 20px var(--display)}
+.uc-tbl td.uc-c b{display:block;font:800 18px var(--display)} .uc-tbl td.uc-c small{display:block;color:var(--muted);font-size:11.5px;line-height:1.3}
+.uc-sw{display:flex;align-items:center;gap:10px;margin:14px 0 6px}
+.uc-h{display:flex;align-items:center;gap:8px;margin:14px 0 8px;font:700 12.5px var(--body);text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+.uc-archs{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
+.uc-a{display:grid;grid-template-columns:minmax(0,1fr) auto;row-gap:2px;align-items:center;padding:9px 12px;border-radius:12px;background:var(--sunk)}
+.uc-a .arch{display:flex;align-items:center;min-width:0} .uc-a .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .uc-a .num{font:800 17px var(--display)} .uc-a small{grid-column:1/3;color:var(--muted);font-size:11.5px}
+.uc-lists{display:flex;flex-direction:column}
+.uc-l{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 2px;border-bottom:1px solid var(--sunk);color:var(--fg);text-decoration:none}
+.uc-l:last-child{border-bottom:0} .uc-l:hover b{color:var(--accent)}
+.uc-p{font:800 15px var(--display);color:var(--muted);text-align:center} .uc-n{display:flex;flex-direction:column;min-width:0} .uc-n .arch{display:flex;align-items:center;min-width:0} .uc-n small{color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.uc-x{font:800 14px var(--mono);color:var(--muted)}
+@media (max-width:760px){
+  .msrc .seg{width:100%} .msrc .seg button{flex:1;padding:8px 4px}
+  .ms-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #pg-meta[data-mtab="card"] [data-msec="card"]{display:flex;flex-direction:column}
+  .uc-tbl th:first-child,.uc-tbl td:first-child{min-width:84px}
+}
+@media (max-width:760px){
+  .ms-arch td .bar{display:none} .ms-arch th:nth-child(4){width:auto}
+  .uc-tbl{table-layout:fixed;width:100%} .uc-tbl th:first-child,.uc-tbl td:first-child{width:86px;min-width:0}
+  .uc-tbl th{font-size:11.5px} .uc-tbl td.uc-c b{font-size:16px} .uc-tbl td.uc-c small{font-size:10.5px}
+}
+#srcBox .cols-2 > *{min-width:0}
+@media (max-width:760px){ .ms-arch th:nth-child(3),.ms-arch td:nth-child(3){display:none} .ms-arch .tbl{width:100%} }
+@media (max-width:760px){
+  .ms-arch{max-width:100%} .ms-arch .tbl{table-layout:fixed}
+  .ms-arch th:nth-child(1){width:30px} .ms-arch th:nth-child(4){width:58px} .ms-arch th:nth-child(5){width:64px}
+  .ms-arch td .arch{display:flex;align-items:center;min-width:0} .ms-arch td .t{white-space:normal;line-height:1.2;overflow-wrap:anywhere}
+}
+
+/* ===== One tournament on the same page: standings, decklists, open in the deck builder ===== */
+.reg-top li{display:block;padding:0}
+.reg-tb{display:grid;grid-template-columns:22px 1fr auto;gap:8px;align-items:center;width:100%;padding:6px 2px;border:0;background:none;text-align:left;color:inherit;font:inherit;cursor:pointer;border-radius:8px}
+.reg-tb:hover{background:var(--sunk)}
+.reg-open{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.ms-t{width:100%;border:0;background:none;text-align:left;font:inherit;cursor:pointer}
+.uc-l{width:100%;border:0;border-bottom:1px solid var(--sunk);background:none;text-align:left;font:inherit;cursor:pointer}
+dialog.tv{width:min(760px,calc(100vw - 32px));max-height:calc(100dvh - 48px);padding:0;border:2px solid var(--line);border-radius:24px;background:var(--panel);color:var(--fg);overflow:hidden;display:none;flex-direction:column}
+dialog.tv[open]{display:flex}
+dialog.tv::backdrop{background:rgba(10,12,18,.55)}
+.tv-h{display:flex;align-items:flex-start;gap:10px;padding:16px 18px 12px;border-bottom:2px solid var(--line);background:linear-gradient(135deg,color-mix(in srgb,#7c5cff 14%,var(--panel)),var(--panel))}
+.tv-h > div{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.tv-h b{font:900 20px var(--display);line-height:1.15} .tv-h small{color:var(--muted);font-size:12.5px} .tv-h .link{font-size:12.5px}
+.tv-src{align-self:flex-start;font:800 10.5px var(--body);text-transform:uppercase;letter-spacing:.08em;color:#fff;background:#7c5cff;border-radius:99px;padding:2px 9px;margin-bottom:4px}
+.tv-q{padding:10px 18px;border-bottom:1px solid var(--line)} .tv-q input{width:100%;border:2px solid var(--line);border-radius:12px;background:var(--sunk);padding:9px 12px;color:var(--fg);font:inherit}
+.tv-top{flex:none;position:sticky;top:0;z-index:2;background:var(--panel)}
+.tv-rows{overflow:auto;overscroll-behavior:contain;padding:6px 10px 14px;flex:1;min-height:0}
+.tv-vw{grid-column:1/-1;justify-self:start;margin:0 0 4px}
+.tv-x.img{grid-template-columns:1fr}
+.tv-png .ex-prev{max-height:none;min-height:120px}
+.tv-png .row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;justify-content:flex-end}
+.tv-png .ex-msg{flex:1 1 100%}
+.tv-r{border-bottom:1px solid var(--sunk)} .tv-r:last-child{border-bottom:0}
+.tv-rb{display:grid;grid-template-columns:42px minmax(0,1fr) auto 44px;gap:10px;align-items:center;width:100%;padding:8px 6px;border:0;background:none;color:var(--fg);font:inherit;text-align:left;cursor:pointer;border-radius:10px}
+.tv-rb:hover:not(:disabled){background:var(--sunk)} .tv-rb:disabled{cursor:default}
+.tv-p{font:800 15px var(--display);color:var(--muted);text-align:center}
+.tv-n{display:flex;flex-direction:column;min-width:0} .tv-n b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .tv-n .arch{display:flex;align-items:center;min-width:0;color:var(--muted);font-size:12.5px} .tv-n .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tv-rec{font:700 13px var(--mono);color:var(--muted)} .tv-rec small{color:var(--bad)}
+.tv-l{font:700 12px var(--body);color:var(--accent);text-align:right}
+.tv-r.nolist .tv-l{display:none}
+.tv-r.open > .tv-rb{background:var(--accent-soft)}
+.tv-x{padding:8px 8px 14px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.tv-sec h5{margin:0 0 6px;font:800 11.5px var(--body);text-transform:uppercase;letter-spacing:.07em;color:var(--muted)} .tv-sec h5 span{color:var(--fg)}
+.tv-c{display:grid;grid-template-columns:22px minmax(0,1fr);column-gap:6px;padding:3px 4px;border-radius:6px;font-size:13px;line-height:1.25}
+.tv-c[data-zoomkey]{cursor:zoom-in} .tv-c[data-zoomkey]:hover{background:var(--sunk)}
+.tv-cn{font-weight:800;text-align:right} .tv-c small{grid-column:2;color:var(--muted);font-size:11px}
+.tv-acts{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+@media (max-width:760px){
+  dialog.tv{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border-radius:0;border:0;margin:0}
+  .tv-h{padding:calc(env(safe-area-inset-top,0px) + 14px) 14px 12px}
+  .tv-rb{grid-template-columns:36px minmax(0,1fr) auto 36px;gap:8px}
+  .tv-x{grid-template-columns:1fr}
+}
