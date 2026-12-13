@@ -114,7 +114,7 @@ function suggest(q){
 /* ---------- one tournament, on the same page: the standings and the decklists that were shared ----------
    Online: asked to play.limitlesstcg.com when it is opened (its API is open to the browser). City League and Regional:
    data/tours/<src>-<id>.json, made every day (scripts/build_tours.py). */
-const TV = { cache:new Map(), cur:null, open:-1, q:'' };
+const TV = { cache:new Map(), cur:null, open:-1, q:'', view:(()=>{ try{ return localStorage.getItem('pr.tvView')==='img' ? 'img' : 'list'; }catch(e){ return 'list'; } })() };
 const tid = url => (String(url).match(/tournaments?\/(?:jp\/)?([0-9a-f]+)/i) || [])[1] || '';
 async function tourData(src, id){
   const k = src+':'+id; if(TV.cache.has(k)) return TV.cache.get(k);
@@ -150,14 +150,14 @@ async function openTour(src, id, focus){
   try{ const t = await tourData(src, id); if(focus != null){ TV.open = t.rows.findIndex(r=>r[1]===focus); } drawTour(t); }
   catch(e){ d.querySelector('b').textContent = 'Non riesco ad aprire il torneo: riprova tra poco'; }
 }
-function drawTour(t){
-  const d = tvDlg(), src = TV.cur.src, f = fold(TV.q);
+function drawTour(t, keep){
+  const d = tvDlg(), src = TV.cur.src, f = fold(TV.q), sc = d.querySelector('.tv-rows'), top = sc ? sc.scrollTop : 0;
   const rows = t.rows.map((r, i)=>({ r, i })).filter(({ r })=>!f || fold(r[1]+' '+r[3]).includes(f));
   const nList = t.rows.filter(r=>r[5] && r[5].length).length;
-  d.innerHTML = `<div class="tv-h"><div><span class="tv-src">${src==='online'?'Online':src==='jp'?'City League':'Regional'}</span><b>${esc(t.name)}</b>
+  d.innerHTML = `<div class="tv-top"><div class="tv-h"><div><span class="tv-src">${src==='online'?'Online':src==='jp'?'City League':'Regional'}</span><b>${esc(t.name)}</b>
       <small>${esc(App.T && App.T.fmtDate && t.date ? App.T.fmtDate(t.date) : t.date)} · ${t.players} giocatori · ${nList} ${nList===1?'lista condivisa':'liste condivise'}${t.shop ? ' · '+esc(t.shop) : ''}</small>
       <a class="link" href="${esc(t.url)}" target="_blank" rel="noopener">su Limitless ↗</a></div><button type="button" class="xclose" data-tvclose aria-label="Chiudi">✕</button></div>
-    ${t.rows.length > 12 ? `<div class="tv-q"><input type="search" id="tvQ" placeholder="Cerca un giocatore o un mazzo" value="${esc(TV.q)}" autocomplete="off"></div>` : ''}
+    ${t.rows.length > 12 ? `<div class="tv-q"><input type="search" id="tvQ" placeholder="Cerca un giocatore o un mazzo" value="${esc(TV.q)}" autocomplete="off"></div>` : ''}</div>
     <div class="tv-rows">${rows.slice(0, 300).map(({ r, i })=>{ const [place, player, cc, deck, icons, L, rec, drop] = r, has = L && L.length, open = TV.open===i;
       const sp = (DL && DL.archSprites ? DL.archSprites(deck) : '') || (icons && icons.length && DL && DL.iconSprite ? icons.slice(0,2).map(ic=>DL.iconSprite(ic)).join('') : '');
       return `<div class="tv-r${open ? ' open' : ''}${has ? '' : ' nolist'}" data-tvrow="${i}"><button type="button" class="tv-rb" ${has ? '' : 'disabled'} aria-expanded="${open}">
@@ -167,19 +167,26 @@ function drawTour(t){
       ${rows.length > 300 ? `<p class="src">Altri ${rows.length - 300} giocatori: cercali per nome.</p>` : ''}
       ${!rows.length ? '<p class="src">Nessun giocatore trovato.</p>' : ''}</div>`;
   const q = d.querySelector('#tvQ'); if(q){ q.oninput = ()=>{ TV.q = q.value; const pos = q.selectionStart; drawTour(t); const q2 = d.querySelector('#tvQ'); q2.focus(); q2.setSelectionRange(pos, pos); }; }
-  const op = d.querySelector('.tv-r.open'); if(op) op.scrollIntoView({ block:'nearest' });
+  const rs = d.querySelector('.tv-rows'); if(rs && keep) rs.scrollTop = top;
+  const op = d.querySelector('.tv-r.open'); if(op && !keep) op.scrollIntoView({ block:'nearest' });
 }
+// a decklist: as a list (count, name, print) or as pictures (the cards with their count), Pokémon, Trainers, Energy
 function listBox(r){
-  const cards = parseRow(r[5]);
-  return `<div class="tv-x">${TYPES.map(([k, l])=>{ const L = cards.filter(c=>c.type===k); if(!L.length) return '';
-      return `<div class="tv-sec"><h5>${l} <span>${L.reduce((s,c)=>s+c.n,0)}</span></h5>${L.map(c=>{ const pc = DL && DL.BY_KEY ? DL.BY_KEY.get(c.set+'-'+c.num) : null;
-        return `<div class="tv-c"${pc ? ` data-zoomkey="${esc(pc.key)}"` : ''}><span class="tv-cn num">${c.n}</span><span>${esc(c.name)}</span><small>${esc(c.set)} ${esc(c.num)}</small></div>`; }).join('')}</div>`; }).join('')}
+  const cards = parseRow(r[5]), img = TV.view==='img';
+  const one = c => { const pc = DL && DL.BY_KEY ? DL.BY_KEY.get(c.set+'-'+c.num) || (DL.byName ? DL.byName(c.name) : null) : null;
+    if(img) return pc && DL.cardFace ? DL.cardFace(pc, `data-zoomkey="${esc(pc.key)}"`, { inner:`<span class="q">${c.n}</span>` })
+      : `<div class="card tv-miss"><span>${esc(c.name)}</span><span class="q">${c.n}</span></div>`;
+    return `<div class="tv-c"${pc ? ` data-zoomkey="${esc(pc.key)}"` : ''}><span class="tv-cn num">${c.n}</span><span>${esc(c.name)}</span><small>${esc(c.set)} ${esc(c.num)}</small></div>`; };
+  return `<div class="tv-x${img ? ' img' : ''}"><div class="seg tv-vw" role="group" aria-label="Come vedere la lista"><button type="button" data-tvview="list" aria-pressed="${!img}">Lista</button><button type="button" data-tvview="img" aria-pressed="${img}">Immagini</button></div>
+    ${TYPES.map(([k, l])=>{ const L = cards.filter(c=>c.type===k); if(!L.length) return '';
+      return `<div class="tv-sec"><h5>${l} <span>${L.reduce((s,c)=>s+c.n,0)}</span></h5>${img ? `<div class="grid kgrid tv-g">${L.map(one).join('')}</div>` : L.map(one).join('')}</div>`; }).join('')}
     <div class="tv-acts"><button type="button" class="btn primary" data-tvimport>Apri nel creatore di mazzi</button><button type="button" class="btn" data-tvcopy>Copia lista</button></div></div>`;
 }
 document.addEventListener('click', e=>{
   const d = document.getElementById('tvDlg'); if(!d || !d.contains(e.target)) return;
   if(e.target.closest('[data-tvclose]')){ d.close(); return; }
   const t = TV.cache.get(TV.cur.src+':'+TV.cur.id); if(!t) return;
+  const vw = e.target.closest('[data-tvview]'); if(vw){ TV.view = vw.dataset.tvview; try{ localStorage.setItem('pr.tvView', TV.view); }catch(_){} drawTour(t, true); return; }
   const rb = e.target.closest('.tv-rb'); if(rb){ const i = +rb.parentElement.dataset.tvrow; TV.open = TV.open===i ? -1 : i; drawTour(t); return; }
   const row = e.target.closest('[data-tvrow]'); const r = row ? t.rows[+row.dataset.tvrow] : null; if(!r) return;
   const text = listText(parseRow(r[5]));
