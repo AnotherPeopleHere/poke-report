@@ -31,10 +31,12 @@ jobs:
           key: online-${{ github.run_id }}
           restore-keys: online-
 
-      - name: Restore City League cache
+      - name: Restore City League and Regional cache
         uses: actions/cache@v4
         with:
-          path: .cache/jp
+          path: |
+            .cache/jp
+            .cache/reg
           key: jp-${{ github.run_id }}
           restore-keys: jp-
 
@@ -75,6 +77,7 @@ jobs:
         run: |
           python scripts/fetch_cityleague.py .cache/jp || echo "City League non raggiungibili: restano i dati di prima"
           python scripts/build_usage.py .cache/online .cache/jp data || echo "usage.json non aggiornato"
+          python scripts/build_tours.py data .cache/jp .cache/reg || echo "tornei della pagina Meta non aggiornati"
 
       # the new data are saved only if the site still opens with them (otherwise this run turns red and GitHub sends an email)
       - uses: actions/setup-node@v4
