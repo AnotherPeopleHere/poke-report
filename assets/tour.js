@@ -37,6 +37,8 @@ const TOURS = {
     ['#metaKpis', 'Il meta in breve', 'L’archetipo più forte, quanti ce ne sono e i Regional analizzati, dai dati di Limitless.'],
     ['#metaTable', 'Archetipi più forti', 'Quota sui punti dei tornei maggiori. La freccia accanto alla posizione dice se è in crescita o in calo nei tornei online.'],
     ['#regSel', 'Analizza un Regional', 'Scegli un evento per vederne la top 8, o “Tutti gli ultimi” per il riepilogo.'],
+    ['#metaSrc', 'Da dove vengono i dati', 'Regional: i tornei maggiori. Online: i tornei di Limitless da 16 giocatori in su. City League: i tornei giapponesi, che giocano le espansioni in anticipo. Il periodo sceglie gli ultimi 7, 15 o 30 giorni.'],
+    ['#cardQ', 'Cerca una carta', 'Scrivi il nome, anche in italiano: vedi in quante liste è giocata online e nelle City League, in quali mazzi e le liste che la usano.'],
     ['#trendDrop', 'Cosa cambia nei mazzi', 'Scegli un archetipo: vedi le carte che le liste giocano di più o di meno rispetto alla settimana scorsa.'],
   ],
   consigli: [

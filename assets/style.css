@@ -2761,12 +2761,12 @@ svg.mh-deco{position:absolute;right:-10px;bottom:-26px;width:150px;height:150px;
 /* ===== Meta: the source (Regional, online, City League) and the period, and the search of the lists by card ===== */
 .msrc{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:0 10px 10px}
 .msrc .seg button{font-weight:700}
-#pg-meta:not([data-src="reg"]) [data-regonly]{display:none!important}
+#pg-meta:not([data-src="reg"]) [data-regonly],#pg-meta:not([data-src="reg"]) #metaKpis{display:none!important}
 #pg-meta[data-src="jp"] #trendPanel{display:none!important}
 #srcBox{display:flex;flex-direction:column;gap:14px}
 .ms-note{margin:0;padding:10px 14px;border-radius:14px;background:color-mix(in srgb,var(--yel) 16%,var(--panel));border:2px solid color-mix(in srgb,var(--yel) 45%,var(--line));font-size:13px}
 .ms-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-.ms-kpis > div{display:flex;flex-direction:column;gap:2px;padding:12px 14px;background:var(--panel);border:2px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}
+.ms-kpis > div{display:flex;flex-direction:column;gap:2px;min-width:0;padding:12px 14px;background:var(--panel);border:2px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}
 .ms-kpis span{font:700 11px var(--body);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)} .ms-kpis b{font:900 22px var(--display);overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .ms-kpis small{color:var(--muted);font-size:12px}
 .ms-arch td .bar{display:inline-block;width:calc(100% - 52px);vertical-align:middle;height:8px;border-radius:6px;background:var(--sunk);overflow:hidden} .ms-arch td .bar b{display:block;height:100%;background:#7c5cff;border-radius:6px}
 .ms-arch td.good{color:var(--ok);font-weight:700} .ms-arch td.bad{color:var(--bad);font-weight:700}
@@ -2796,7 +2796,19 @@ svg.mh-deco{position:absolute;right:-10px;bottom:-26px;width:150px;height:150px;
 .uc-x{font:800 14px var(--mono);color:var(--muted)}
 @media (max-width:760px){
   .msrc .seg{width:100%} .msrc .seg button{flex:1;padding:8px 4px}
-  .ms-kpis{grid-template-columns:1fr 1fr}
+  .ms-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
   #pg-meta[data-mtab="card"] [data-msec="card"]{display:flex;flex-direction:column}
   .uc-tbl th:first-child,.uc-tbl td:first-child{min-width:84px}
+}
+@media (max-width:760px){
+  .ms-arch td .bar{display:none} .ms-arch th:nth-child(4){width:auto}
+  .uc-tbl{table-layout:fixed;width:100%} .uc-tbl th:first-child,.uc-tbl td:first-child{width:86px;min-width:0}
+  .uc-tbl th{font-size:11.5px} .uc-tbl td.uc-c b{font-size:16px} .uc-tbl td.uc-c small{font-size:10.5px}
+}
+#srcBox .cols-2 > *{min-width:0}
+@media (max-width:760px){ .ms-arch th:nth-child(3),.ms-arch td:nth-child(3){display:none} .ms-arch .tbl{width:100%} }
+@media (max-width:760px){
+  .ms-arch{max-width:100%} .ms-arch .tbl{table-layout:fixed}
+  .ms-arch th:nth-child(1){width:30px} .ms-arch th:nth-child(4){width:58px} .ms-arch th:nth-child(5){width:64px}
+  .ms-arch td .arch{display:flex;align-items:center;min-width:0} .ms-arch td .t{white-space:normal;line-height:1.2;overflow-wrap:anywhere}
 }

@@ -69,13 +69,21 @@ for f, key in (("meta.json", None), ("reco.json", "archetypes")):
                 icon_name.setdefault(tuple(a["icons"]), a["name"])
     except Exception:
         pass
+icon_sorted = {}
+for k, v in icon_name.items(): icon_sorted.setdefault(tuple(sorted(k)), v)
+def pretty(slug):
+    # "kangaskhan-mega" -> "Mega Kangaskhan", "lucario-mega-z" -> "Mega Lucario Z"
+    w = slug.split("-")
+    mega = "mega" in w
+    w = [x for x in w if x != "mega"]
+    return ("Mega " if mega else "") + " ".join(x.title() for x in w)
 def jp_arch(icons):
     if not icons:
         return "Altro"
-    n = icon_name.get(tuple(icons))
+    n = icon_name.get(tuple(icons)) or icon_sorted.get(tuple(sorted(icons)))
     if n:
         return n
-    return " ".join(w.replace("-", " ").title() for w in icons)
+    return " ".join(pretty(w) for w in icons)
 
 # City League: the top of every tournament in the cache, with its decklist
 jp = {"tours": [], "lists": []}
@@ -98,8 +106,56 @@ if os.path.isdir(JP):
                 jp["tours"].append([f"City League {t['city']}", t["date"], len(t.get("top", [])), t["url"]])
             jp["lists"].append([ti, x["place"], x["player"], arch(jp_arch(x.get("icons")))] + flat(L))
 
-out = {"date": today.isoformat(), "days": DAYS, "cards": cards, "archs": archs, "src": {"online": online, "jp": jp}}
-if len(online["lists"]) + len(jp["lists"]) < 50:
+# the numbers the Meta page shows, made here so the page loads a small file (all the lists would be several MB):
+#   tours: [name, date, players, url, winner archetype]
+#   total: lists in the last 7, 15, 30 days
+#   arch:  {archetype: [[lists, top 8, 1st, wins, losses, ties] for 7, 15, 30 days]}
+#   card:  {card: [lists 7, 15, 30, copies 7, 15, 30, [list, copies, list, copies… the REFS newest], {archetype: [lists 7, 15, 30, copies 30]}]}
+#   lists: [tour, place, player, archetype, wins, losses, ties] only the lists some card refers to
+WIN = (7, 15, 30)
+REFS = int(os.environ.get("REFS", "30"))
+def summarize(S, online_src):
+    tours, lists = S["tours"], S["lists"]
+    age = [(today - datetime.date.fromisoformat(t[1])).days for t in tours]
+    head = 7 if online_src else 4
+    L = []
+    for x in lists:
+        cards_n = {}
+        for j in range(head, len(x), 2): cards_n[x[j]] = cards_n.get(x[j], 0) + x[j + 1]
+        L.append({"t": x[0], "place": x[1], "player": x[2], "arch": x[3], "rec": x[4:7] if online_src else [0, 0, 0], "cards": cards_n, "age": age[x[0]]})
+    total = [sum(1 for l in L if l["age"] < w) for w in WIN]
+    arch = {}
+    for l in L:
+        a = arch.setdefault(l["arch"], [[0, 0, 0, 0, 0, 0] for _ in WIN])
+        for k, w in enumerate(WIN):
+            if l["age"] < w:
+                r = a[k]; r[0] += 1; r[1] += 1 if 0 < l["place"] <= 8 else 0; r[2] += 1 if l["place"] == 1 else 0
+                r[3] += l["rec"][0]; r[4] += l["rec"][1]; r[5] += l["rec"][2]
+    order = sorted(range(len(L)), key=lambda i: (L[i]["age"], L[i]["place"] or 999))
+    card, refd = {}, set()
+    for i in order:
+        l = L[i]
+        for ci, n in l["cards"].items():
+            c = card.setdefault(ci, [0, 0, 0, 0, 0, 0, [], {}])
+            for k, w in enumerate(WIN):
+                if l["age"] < w: c[k] += 1; c[3 + k] += n
+            if len(c[6]) < REFS: c[6].append([i, n]); refd.add(i)
+            b = c[7].setdefault(l["arch"], [0, 0, 0, 0])
+            for k, w in enumerate(WIN):
+                if l["age"] < w: b[k] += 1
+            b[3] += n
+    # the lists that are referred to, renumbered
+    keep = sorted(refd); pos = {i: k for k, i in enumerate(keep)}
+    for c in card.values(): c[6] = [x for r in c[6] for x in (pos[r[0]], r[1])]
+    winner = {}
+    for l in L:
+        if l["place"] == 1: winner.setdefault(l["t"], l["arch"])
+    return {"tours": [t + [winner.get(k, -1)] for k, t in enumerate(tours)], "total": total, "arch": arch, "card": card,
+            "lists": [[L[i]["t"], L[i]["place"], L[i]["player"], L[i]["arch"]] + L[i]["rec"] for i in keep]}
+
+nl = (len(online["lists"]), len(jp["lists"]))
+out = {"date": today.isoformat(), "days": DAYS, "cards": cards, "archs": archs, "src": {"online": summarize(online, True), "jp": summarize(jp, False)}}
+if sum(nl) < 50:
     sys.exit("too few decklists: data/usage.json not written")
 json.dump(out, open(os.path.join(DATA, "usage.json"), "w"), ensure_ascii=False, separators=(",", ":"))
-print(f"usage: {len(online['tours'])} online tournaments / {len(online['lists'])} lists, {len(jp['tours'])} City League / {len(jp['lists'])} lists, {len(cards)} cards, {len(archs)} archetypes")
+print(f"usage: {len(online['tours'])} online tournaments / {nl[0]} lists, {len(jp['tours'])} City League / {nl[1]} lists, {len(cards)} cards, {len(archs)} archetypes")
