@@ -7,7 +7,7 @@ const esc = App.esc, DL = window.DeckLab;
 const fold = s => String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[’`´]/g,"'").replace(/\s+/g,' ').trim();
 const pct = (x, d=0) => (x*100).toLocaleString('it-IT',{maximumFractionDigits:d, minimumFractionDigits:d})+'%';
 const SRC = [['reg','Regional'],['online','Online'],['jp','City League']], DAYS = [7,15,30];
-const st = { src:'reg', days:7, card:null, csrc:'online', more:30 };
+const st = { amore:25, tmore:20, src:'reg', days:7, card:null, csrc:'online', more:30 };
 let U = null, loading = null;
 
 /* ---------- the data ---------- */
@@ -40,7 +40,7 @@ const toursWin = (S, days) => S.tours.filter(t=>t.age < days);
 function drawSel(){
   const box = $('#metaSrc'); if(!box) return;
   box.innerHTML = `<div class="seg ms-src" role="group" aria-label="Fonte dei dati">${SRC.map(([k,l])=>`<button type="button" data-msrc="${k}" aria-pressed="${st.src===k}">${l}</button>`).join('')}</div>
-    <div class="seg ms-days" role="group" aria-label="Periodo"${st.src==='reg'?' hidden':''}>${DAYS.map(d=>`<button type="button" data-mdays="${d}" aria-pressed="${st.days===d}">${d} giorni</button>`).join('')}</div>`;
+    <div class="seg ms-days" role="group" aria-label="Periodo"${st.src==='reg'?' hidden':''}>${DAYS.map(d=>`<button type="button" data-mdays="${d}" aria-pressed="${st.days===d}" aria-label="${d} giorni">${d}<span class="dw"> giorni</span><span class="dg"> gg</span></button>`).join('')}</div>`;
   $('#pg-meta').dataset.src = st.src;
 }
 
@@ -52,27 +52,30 @@ function archRows(S){
 const archName = i => { const n = U.archs[i] || 'Altro'; return /^(other|altro)$/i.test(n) ? 'Altri mazzi' : n; };
 const spr = n => (DL && DL.archSprites ? DL.archSprites(n) : '') || '';
 function drawSource(){
-  const box = $('#srcBox'); if(!box) return;
-  if(st.src==='reg'){ box.hidden = true; return; }
-  box.hidden = false;
-  if(!U){ box.innerHTML = '<div class="panel"><p class="src">Carico i tornei…</p></div>'; load().then(drawSource).catch(()=>{ box.innerHTML = '<div class="panel"><div class="empty-state"><b>Dati non raggiungibili</b>Riprova tra poco.</div></div>'; }); return; }
+  const box = $('#srcBox'), tb = $('#srcTours'); if(!box || !tb) return;
+  if(st.src==='reg'){ box.hidden = tb.hidden = true; return; }
+  box.hidden = tb.hidden = false;
+  if(!U){ box.innerHTML = tb.innerHTML = '<div class="panel"><p class="src">Carico i tornei…</p></div>'; load().then(drawSource).catch(()=>{ box.innerHTML = tb.innerHTML = '<div class="panel"><div class="empty-state"><b>Dati non raggiungibili</b>Riprova tra poco.</div></div>'; }); return; }
   const S = U.src[st.src], jp = st.src==='jp', A = archRows(S), T = toursWin(S, st.days), top = A.rows[0];
   const winRate = a => a.W+a.Lo+a.T ? a.W/(a.W+a.Lo+a.T) : null;
+  const note = jp ? `<p class="ms-note">Il Giappone gioca con le espansioni in anticipo di qualche mese: queste liste dicono dove va il meta, non sono il formato di oggi da noi.</p>` : '';
   const kpis = [['Tornei', T.length, jp ? 'City League giapponesi' : 'online, da 16 giocatori in su'], ['Liste', A.total, jp ? 'top 8 di ogni torneo' : 'pubblicate'],
     ['Archetipi', A.rows.length, 'diversi'], ['Il più giocato', top ? esc(archName(top.arch)) : '—', top ? pct(top.n/A.total,1)+' delle liste' : '']];
-  box.innerHTML = `${jp ? `<p class="ms-note">Il Giappone gioca con le espansioni in anticipo di qualche mese: queste liste dicono dove va il meta, non sono il formato di oggi da noi.</p>` : ''}
-    <div class="kpis ms-kpis">${kpis.map(([l,v,s])=>`<div><span>${l}</span><b>${v}</b><small>${s}</small></div>`).join('')}</div>
-    <div class="cols-2">
+  // Archetipi: the numbers and the table
+  box.innerHTML = `${note}<div class="kpis ms-kpis">${kpis.map(([l,v,s])=>`<div><span>${l}</span><b>${v}</b><small>${s}</small></div>`).join('')}</div>
       <div class="panel ms-arch"><h3>Archetipi <span class="meta">ultimi ${st.days} giorni · ${jp ? 'presenze in top 8' : 'quota delle liste'}</span></h3>
         <div class="tbl-wrap"><table class="tbl"><thead><tr><th class="n">#</th><th>Archetipo</th><th class="n">Liste</th><th style="width:26%">Quota</th>${jp ? '<th class="n" title="Tornei vinti">1°</th>' : '<th class="n" title="Round vinti">Vittorie</th>'}</tr></thead>
-        <tbody>${A.rows.slice(0, 25).map((a,i)=>{ const w = winRate(a); return `<tr><td class="n rk" data-r="${i+1}">${i+1}</td><td><span class="arch"><span class="dsp">${spr(archName(a.arch))}</span><span class="t">${esc(archName(a.arch))}</span></span></td>
+        <tbody>${A.rows.slice(0, st.amore).map((a,i)=>{ const w = winRate(a); return `<tr><td class="n rk" data-r="${i+1}">${i+1}</td><td><span class="arch"><span class="dsp">${spr(archName(a.arch))}</span><span class="t">${esc(archName(a.arch))}</span></span></td>
           <td class="n">${a.n}</td><td><span class="bar"><b style="width:${Math.round(a.n/A.rows[0].n*100)}%"></b></span> <span class="num">${pct(a.n/A.total,1)}</span></td>
-          <td class="n ${jp ? '' : w==null ? '' : w>=.55 ? 'good' : w<.45 ? 'bad' : ''}">${jp ? (a.win||'—') : w==null ? '—' : pct(w)}</td></tr>`; }).join('')}</tbody></table></div></div>
-      <div class="panel ms-tours"><h3>Tornei recenti <span class="meta">${T.length} negli ultimi ${st.days} giorni</span></h3>
-        <div class="ms-tl">${T.slice().sort((a,b)=>b.date.localeCompare(a.date) || b.players-a.players).slice(0, 12).map(t=>{ const w = t.win >= 0 ? { arch:t.win } : null;
+          <td class="n ${jp ? '' : w==null ? '' : w>=.55 ? 'good' : w<.45 ? 'bad' : ''}">${jp ? (a.win||'—') : w==null ? '—' : pct(w)}</td></tr>`; }).join('')}</tbody></table></div>
+        ${A.rows.length > st.amore ? `<button class="btn small ms-more" type="button" data-amore>Mostra tutti (${A.rows.length})</button>` : ''}</div>`;
+  // Tornei: every tournament of the period, newest first; a tap opens it here
+  const TL = T.slice().sort((a,b)=>b.date.localeCompare(a.date) || b.players-a.players);
+  tb.innerHTML = `${note}<div class="panel ms-tours"><h3>${jp ? 'City League' : 'Tornei online'} <span class="meta">${T.length} negli ultimi ${st.days} giorni · tocca un torneo per classifica e liste</span></h3>
+        <div class="ms-tl">${TL.slice(0, st.tmore).map(t=>{ const w = t.win >= 0 ? { arch:t.win } : null;
           return `<button type="button" class="ms-t" data-tview="${st.src}:${tid(t.url)}"><span class="ms-d">${esc(App.T && App.T.fmtDate ? App.T.fmtDate(t.date) : t.date)}</span>
-            <span class="ms-n"><b>${esc(t.name)}</b><small>${jp ? 'top 8' : `${t.players} giocatori`}${w ? ` · vince ${esc(archName(w.arch))}` : ''}</small></span>${w ? `<span class="dsp">${spr(archName(w.arch))}</span>` : ''}</button>`; }).join('')}</div></div>
-    </div>`;
+            <span class="ms-n"><b>${esc(t.name)}</b><small>${jp ? 'top 8' : `${t.players} giocatori`}${w ? ` · vince ${esc(archName(w.arch))}` : ''}</small></span>${w ? `<span class="dsp">${spr(archName(w.arch))}</span>` : ''}</button>`; }).join('')}</div>
+        ${TL.length > st.tmore ? `<button class="btn small ms-more" type="button" data-tmore>Mostra altri (${TL.length - st.tmore})</button>` : ''}</div>`;
 }
 
 /* ---------- the search of a card ---------- */
@@ -206,10 +209,13 @@ App.openTour = openTour;
 /* ---------- events ---------- */
 function drawAll(){ drawSel(); drawSource(); drawCard(); }
 document.addEventListener('click', e=>{
-  const s = e.target.closest('[data-msrc]'); if(s){ st.src = s.dataset.msrc; if(st.src !== 'reg') st.csrc = st.src; drawAll(); return; }
-  const d = e.target.closest('[data-mdays]'); if(d){ st.days = +d.dataset.mdays; drawAll(); return; }
+  const s = e.target.closest('[data-msrc]'); if(s){ st.src = s.dataset.msrc; if(st.src !== 'reg') st.csrc = st.src; st.amore = 25; st.tmore = 20; drawAll(); return; }
+  const d = e.target.closest('[data-mdays]'); if(d){ st.days = +d.dataset.mdays; st.tmore = 20; drawAll(); return; }
+  const mt = e.target.closest('[data-mt]'); if(mt){ App.metaTab(mt.dataset.mt, true); return; }
   const c = e.target.closest('[data-csrc]'); if(c){ st.csrc = c.dataset.csrc; st.more = 30; drawCard(); return; }
   const u = e.target.closest('[data-ucard]'); if(u){ st.card = +u.dataset.ucard; st.more = 30; const q = $('#cardQ'); if(q) q.value = U.cards[st.card][0]; suggest(''); drawCard(); return; }
+  if(e.target.closest('[data-amore]')){ st.amore = 999; drawSource(); return; }
+  if(e.target.closest('[data-tmore]')){ st.tmore += 30; drawSource(); return; }
   if(e.target.closest('[data-cmore]')){ st.more += 30; drawCard(); return; }
   const tv = e.target.closest('[data-tview]'); if(tv){ const [src, id] = tv.dataset.tview.split(':'); openTour(src, id, tv.dataset.tvfocus); return; }
   if(!e.target.closest('#cardSug,#cardQ')){ const b = $('#cardSug'); if(b) b.hidden = true; }

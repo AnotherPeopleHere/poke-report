@@ -1407,8 +1407,6 @@ dialog.livedlg #dlg2Body{flex:1;min-height:0;overflow:auto}
 @media (max-width:760px){
   #pg-meta .d-only{display:none}
   #pg-meta .m-only{display:flex}
-  #pg-meta [data-msec]{display:none}
-  #pg-meta[data-mtab="arch"] [data-msec="arch"],#pg-meta[data-mtab="reg"] [data-msec="reg"],#pg-meta[data-mtab="trend"] [data-msec="trend"]{display:flex;flex-direction:column}
   #pg-meta .cols-2{display:flex;flex-direction:column;gap:14px}
   #metaKpis[data-msec]{display:none!important}
   #pg-meta[data-mtab="arch"] #metaKpis{display:flex!important;flex-direction:row;overflow-x:auto;gap:8px;scrollbar-width:none;scroll-snap-type:x mandatory;margin:0 -16px;padding:0 16px}
@@ -2479,7 +2477,7 @@ header.site .tour-btn.new::after{background:var(--yel);box-shadow:0 0 0 2px var(
 /* panels */
 :is(#pg-meta,#pg-consigli) .panel{position:relative;padding-top:18px;border-width:2px}
 :is(#pg-meta,#pg-consigli) .panel::before{content:'';position:absolute;top:0;left:20px;right:20px;height:6px;border-radius:0 0 6px 6px;background:var(--ps,var(--accent));pointer-events:none}
-#pg-meta [data-msec=reg]{--ps:#2b8fe0} #pg-meta [data-msec=trend]{--ps:#2f9e4f} #pg-consigli [data-csec=you]{--ps:var(--yel)} #pg-consigli [data-csec=all]{--ps:#7c5cff}
+#pg-meta [data-msec=tour]{--ps:#2b8fe0} #pg-meta [data-msec=trend]{--ps:#2f9e4f} #pg-consigli [data-csec=you]{--ps:var(--yel)} #pg-consigli [data-csec=all]{--ps:#7c5cff}
 :is(#pg-meta,#pg-consigli) .panel > h3{font:700 12.5px var(--body);text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
 :is(#pg-meta,#pg-consigli) .panel > h3 .meta{text-transform:none;letter-spacing:0;font-weight:500}
 #metaMore{box-shadow:0 3px 0 var(--line);font-weight:700}
@@ -2759,10 +2757,20 @@ svg.mh-deco{position:absolute;right:-10px;bottom:-26px;width:150px;height:150px;
 .lv-r.add.on{background:var(--accent-soft);color:var(--fg)}
 
 /* ===== Meta: the source (Regional, online, City League) and the period, and the search of the lists by card ===== */
+.mtabs{margin:0 10px 10px}
+.mtabs button{flex:1}
+/* one section at a time, on every screen */
+#pg-meta:not([data-mtab="arch"]) [data-msec="arch"],#pg-meta:not([data-mtab="tour"]) [data-msec="tour"],
+#pg-meta:not([data-mtab="card"]) [data-msec="card"],#pg-meta:not([data-mtab="trend"]) [data-msec="trend"]{display:none!important}
+/* the source and the period matter only to Archetipi and Tornei */
+#pg-meta[data-mtab="card"] #metaSrc,#pg-meta[data-mtab="trend"] #metaSrc{display:none}
+.ms-more{margin-top:10px}
+.reg-tl{margin:10px 0 4px}
+.reg-sub{margin:14px 0 6px;font:800 12px var(--display);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.ms-days .dg{display:none}
 .msrc{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:0 10px 10px}
 .msrc .seg button{font-weight:700}
 #pg-meta:not([data-src="reg"]) [data-regonly],#pg-meta:not([data-src="reg"]) #metaKpis{display:none!important}
-#pg-meta[data-src="jp"] #trendPanel{display:none!important}
 #srcBox{display:flex;flex-direction:column;gap:14px}
 .ms-note{margin:0;padding:10px 14px;border-radius:14px;background:color-mix(in srgb,var(--yel) 16%,var(--panel));border:2px solid color-mix(in srgb,var(--yel) 45%,var(--line));font-size:13px}
 .ms-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
@@ -2795,9 +2803,11 @@ svg.mh-deco{position:absolute;right:-10px;bottom:-26px;width:150px;height:150px;
 .uc-p{font:800 15px var(--display);color:var(--muted);text-align:center} .uc-n{display:flex;flex-direction:column;min-width:0} .uc-n .arch{display:flex;align-items:center;min-width:0} .uc-n small{color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .uc-x{font:800 14px var(--mono);color:var(--muted)}
 @media (max-width:760px){
-  .msrc .seg{width:100%} .msrc .seg button{flex:1;padding:8px 4px}
+  .msrc{flex-wrap:nowrap;gap:6px}
+  .msrc .seg{min-width:0;width:auto} .mtabs{width:calc(100% - 20px);display:flex} .msrc .seg button{flex:1;padding:8px 4px;white-space:nowrap}
+  .msrc .ms-src{flex:3} .msrc .ms-days{flex:2}
+  .ms-days .dw{display:none} .ms-days .dg{display:inline}
   .ms-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
-  #pg-meta[data-mtab="card"] [data-msec="card"]{display:flex;flex-direction:column}
   .uc-tbl th:first-child,.uc-tbl td:first-child{min-width:84px}
 }
 @media (max-width:760px){
