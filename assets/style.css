@@ -2832,10 +2832,9 @@ dialog.tv::backdrop{background:rgba(10,12,18,.55)}
 .tv-rows{overflow:auto;overscroll-behavior:contain;padding:6px 10px 14px;flex:1;min-height:0}
 .tv-vw{grid-column:1/-1;justify-self:start;margin:0 0 4px}
 .tv-x.img{grid-template-columns:1fr}
-.tv-x.img .tv-g{grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:8px}
-.tv-x.img .card{cursor:zoom-in}
-.tv-miss{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;aspect-ratio:63/88;border:2px dashed var(--line);border-radius:8px;padding:6px;font-size:11.5px;text-align:center;position:relative}
-@media (max-width:760px){ .tv-x.img .tv-g{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px} }
+.tv-png .ex-prev{max-height:none;min-height:120px}
+.tv-png .row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;justify-content:flex-end}
+.tv-png .ex-msg{flex:1 1 100%}
 .tv-r{border-bottom:1px solid var(--sunk)} .tv-r:last-child{border-bottom:0}
 .tv-rb{display:grid;grid-template-columns:42px minmax(0,1fr) auto 44px;gap:10px;align-items:center;width:100%;padding:8px 6px;border:0;background:none;color:var(--fg);font:inherit;text-align:left;cursor:pointer;border-radius:10px}
 .tv-rb:hover:not(:disabled){background:var(--sunk)} .tv-rb:disabled{cursor:default}

@@ -168,18 +168,25 @@ function drawTour(t, keep){
       ${!rows.length ? '<p class="src">Nessun giocatore trovato.</p>' : ''}</div>`;
   const q = d.querySelector('#tvQ'); if(q){ q.oninput = ()=>{ TV.q = q.value; const pos = q.selectionStart; drawTour(t); const q2 = d.querySelector('#tvQ'); q2.focus(); q2.setSelectionRange(pos, pos); }; }
   const rs = d.querySelector('.tv-rows'); if(rs && keep) rs.scrollTop = top;
+  const ph = d.querySelector('.tv-png'); if(ph) pngInto(ph, t.rows[TV.open], TV.cur.src+':'+TV.cur.id+':'+TV.open, t);
   const op = d.querySelector('.tv-r.open'); if(op && !keep) op.scrollIntoView({ block:'nearest' });
 }
-// a decklist: as a list (count, name, print) or as pictures (the cards with their count), Pokémon, Trainers, Energy
+// the picture is made once per list and kept, so searching or reopening does not make it again
+function pngInto(ph, r, k, t){
+  if(TV.png && TV.png.k===k){ ph.replaceWith(TV.png.el); return; }
+  const keys = []; parseRow(r[5]).forEach(c=>{ const pc = DL.BY_KEY.get(c.set+'-'+c.num) || (DL.byName ? DL.byName(c.name) : null); if(pc) for(let i=0;i<c.n;i++) keys.push(pc.key); });
+  const el = document.createElement('div'); el.className = 'tv-png'; ph.replaceWith(el);
+  DL.imagePanel(el, keys, (r[3] || 'Mazzo')+' - '+r[1], `${keys.length} carte · ${t.name}`);
+  TV.png = { k, el };
+}
+// a decklist: as a list (count, name, print), Pokémon, Trainers, Energy, or as one picture of the whole deck (the same as the deck editor's export)
 function listBox(r){
   const cards = parseRow(r[5]), img = TV.view==='img';
   const one = c => { const pc = DL && DL.BY_KEY ? DL.BY_KEY.get(c.set+'-'+c.num) || (DL.byName ? DL.byName(c.name) : null) : null;
-    if(img) return pc && DL.cardFace ? DL.cardFace(pc, `data-zoomkey="${esc(pc.key)}"`, { inner:`<span class="q">${c.n}</span>` })
-      : `<div class="card tv-miss"><span>${esc(c.name)}</span><span class="q">${c.n}</span></div>`;
     return `<div class="tv-c"${pc ? ` data-zoomkey="${esc(pc.key)}"` : ''}><span class="tv-cn num">${c.n}</span><span>${esc(c.name)}</span><small>${esc(c.set)} ${esc(c.num)}</small></div>`; };
   return `<div class="tv-x${img ? ' img' : ''}"><div class="seg tv-vw" role="group" aria-label="Come vedere la lista"><button type="button" data-tvview="list" aria-pressed="${!img}">Lista</button><button type="button" data-tvview="img" aria-pressed="${img}">Immagini</button></div>
-    ${TYPES.map(([k, l])=>{ const L = cards.filter(c=>c.type===k); if(!L.length) return '';
-      return `<div class="tv-sec"><h5>${l} <span>${L.reduce((s,c)=>s+c.n,0)}</span></h5>${img ? `<div class="grid kgrid tv-g">${L.map(one).join('')}</div>` : L.map(one).join('')}</div>`; }).join('')}
+    ${img ? '<div class="tv-png"></div>' : TYPES.map(([k, l])=>{ const L = cards.filter(c=>c.type===k); if(!L.length) return '';
+      return `<div class="tv-sec"><h5>${l} <span>${L.reduce((s,c)=>s+c.n,0)}</span></h5>${L.map(one).join('')}</div>`; }).join('')}
     <div class="tv-acts"><button type="button" class="btn primary" data-tvimport>Apri nel creatore di mazzi</button><button type="button" class="btn" data-tvcopy>Copia lista</button></div></div>`;
 }
 document.addEventListener('click', e=>{
