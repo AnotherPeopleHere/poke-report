@@ -2757,3 +2757,46 @@ svg.mh-deco{position:absolute;right:-10px;bottom:-26px;width:150px;height:150px;
 /* the "+ next round" pill of the live tournament shares the class "add" with the editor's + buttons: keep the pill's own look */
 .lv-r.add{display:flex;width:auto;height:auto;font-size:10.5px;font-weight:inherit;box-shadow:none;border-radius:8px;background:none;color:var(--muted)}
 .lv-r.add.on{background:var(--accent-soft);color:var(--fg)}
+
+/* ===== Meta: the source (Regional, online, City League) and the period, and the search of the lists by card ===== */
+.msrc{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:0 10px 10px}
+.msrc .seg button{font-weight:700}
+#pg-meta:not([data-src="reg"]) [data-regonly]{display:none!important}
+#pg-meta[data-src="jp"] #trendPanel{display:none!important}
+#srcBox{display:flex;flex-direction:column;gap:14px}
+.ms-note{margin:0;padding:10px 14px;border-radius:14px;background:color-mix(in srgb,var(--yel) 16%,var(--panel));border:2px solid color-mix(in srgb,var(--yel) 45%,var(--line));font-size:13px}
+.ms-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.ms-kpis > div{display:flex;flex-direction:column;gap:2px;padding:12px 14px;background:var(--panel);border:2px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}
+.ms-kpis span{font:700 11px var(--body);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)} .ms-kpis b{font:900 22px var(--display);overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .ms-kpis small{color:var(--muted);font-size:12px}
+.ms-arch td .bar{display:inline-block;width:calc(100% - 52px);vertical-align:middle;height:8px;border-radius:6px;background:var(--sunk);overflow:hidden} .ms-arch td .bar b{display:block;height:100%;background:#7c5cff;border-radius:6px}
+.ms-arch td.good{color:var(--ok);font-weight:700} .ms-arch td.bad{color:var(--bad);font-weight:700}
+.ms-tl{display:flex;flex-direction:column}
+.ms-t{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 2px;border-bottom:1px solid var(--sunk);color:var(--fg);text-decoration:none}
+.ms-t:last-child{border-bottom:0} .ms-t:hover b{color:var(--accent)}
+.ms-d{font:700 11.5px var(--mono);color:var(--muted)} .ms-n{display:flex;flex-direction:column;min-width:0} .ms-n b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .ms-n small{color:var(--muted);font-size:12px}
+#cardPanel{--ps:#e0652a}
+.uc-search{position:relative;display:flex;align-items:center;gap:8px;padding:0 12px;border:2px solid var(--line);border-radius:12px;background:var(--sunk);margin-bottom:12px}
+.uc-search .i{width:18px;height:18px;color:var(--muted);flex:none}
+.uc-search input{flex:1;min-width:0;border:0;background:none;padding:10px 0;font:inherit;color:var(--fg);outline:none}
+.uc-sug{position:absolute;left:-2px;right:-2px;top:calc(100% + 4px);z-index:20;background:var(--panel);border:2px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.18);padding:4px;max-height:340px;overflow:auto}
+.uc-sug button{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;width:100%;text-align:left;border:0;background:none;padding:8px 10px;border-radius:9px;color:var(--fg);font:inherit;cursor:pointer}
+.uc-sug button:hover{background:var(--sunk)} .uc-sug small{grid-column:1;color:var(--muted);font-size:12px} .uc-sug .src{grid-column:2;grid-row:1/3;align-self:center;font-size:12px}
+.uc-head{display:flex;align-items:center;gap:12px;margin-bottom:10px} .uc-img{width:64px;flex:none} .uc-img .card{width:64px}
+.uc-name{display:block;font:900 20px var(--display)}
+.uc-tbl td.uc-c b{display:block;font:800 18px var(--display)} .uc-tbl td.uc-c small{display:block;color:var(--muted);font-size:11.5px;line-height:1.3}
+.uc-sw{display:flex;align-items:center;gap:10px;margin:14px 0 6px}
+.uc-h{display:flex;align-items:center;gap:8px;margin:14px 0 8px;font:700 12.5px var(--body);text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+.uc-archs{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
+.uc-a{display:grid;grid-template-columns:minmax(0,1fr) auto;row-gap:2px;align-items:center;padding:9px 12px;border-radius:12px;background:var(--sunk)}
+.uc-a .arch{display:flex;align-items:center;min-width:0} .uc-a .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .uc-a .num{font:800 17px var(--display)} .uc-a small{grid-column:1/3;color:var(--muted);font-size:11.5px}
+.uc-lists{display:flex;flex-direction:column}
+.uc-l{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 2px;border-bottom:1px solid var(--sunk);color:var(--fg);text-decoration:none}
+.uc-l:last-child{border-bottom:0} .uc-l:hover b{color:var(--accent)}
+.uc-p{font:800 15px var(--display);color:var(--muted);text-align:center} .uc-n{display:flex;flex-direction:column;min-width:0} .uc-n .arch{display:flex;align-items:center;min-width:0} .uc-n small{color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.uc-x{font:800 14px var(--mono);color:var(--muted)}
+@media (max-width:760px){
+  .msrc .seg{width:100%} .msrc .seg button{flex:1;padding:8px 4px}
+  .ms-kpis{grid-template-columns:1fr 1fr}
+  #pg-meta[data-mtab="card"] [data-msec="card"]{display:flex;flex-direction:column}
+  .uc-tbl th:first-child,.uc-tbl td:first-child{min-width:84px}
+}

@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Press+Start+2P&display=swap">
-<link rel="stylesheet" href="assets/style.css?v=2026-12-10.2">
+<link rel="stylesheet" href="assets/style.css?v=2026-12-13.1">
 </head>
 <body>
 <!-- opening animation: an original Pokédex-style device (drawn in CSS) that opens while the data loads, then zooms into its screen -->
@@ -245,16 +245,21 @@
     <div><span class="mh-kicker">Formato Standard</span><h2>Meta report</h2><p>Dati di <a class="link" href="https://limitlesstcg.com/decks" target="_blank" rel="noopener">Limitless</a>: punti e quota per archetipo nei tornei maggiori (formato TEF–30C). Aggiornato al <b id="metaDate"></b>.</p></div>
   </div>
   <nav class="seg mc-sw" aria-label="Meta e consigli"><button type="button" data-go="meta" aria-pressed="true">Meta report</button><button type="button" data-go="consigli" aria-pressed="false">Consigli per te</button></nav>
+  <div class="msrc" id="metaSrc"></div>
   </div>
-  <div id="metaPlain" data-msec="arch"></div>
-  <div class="kpis" id="metaKpis" data-msec="arch"></div>
-  <div class="cols-2">
+  <div id="metaPlain" data-msec="arch" data-regonly></div>
+  <div class="kpis" id="metaKpis" data-msec="arch" data-regonly></div>
+  <div id="srcBox" data-msec="arch" hidden></div>
+  <div class="cols-2" data-regonly>
     <div class="panel" data-msec="arch"><h3>Archetipi più forti <span class="meta">quota sui punti · freccia: utilizzo online nell’ultima settimana</span></h3><div class="tbl-wrap d-only"><table class="tbl" id="metaTable"></table></div><div class="mrows m-only" id="metaRowsM"></div>
       <button class="btn small" id="metaMore" type="button" style="margin-top:8px">Mostra tutti</button></div>
     <div class="panel" data-msec="reg"><h3>Analizza un Regional <span class="meta" id="regMeta"></span></h3>
       <select id="regSel" aria-label="Scegli il Regional da analizzare"></select>
       <div id="regBody"></div></div>
   </div>
+  <div class="panel" id="cardPanel" data-msec="card"><h3>Cerca una carta <span class="meta">liste online e City League degli ultimi 30 giorni</span></h3>
+    <div class="uc-search"><svg class="i"><use href="#i-search"/></svg><input id="cardQ" type="search" placeholder="Nome della carta, anche in italiano" autocomplete="off" aria-label="Cerca una carta nelle liste"><div id="cardSug" class="uc-sug" hidden></div></div>
+    <div id="cardBody"></div></div>
   <div class="panel" id="trendPanel" data-msec="trend"><h3>Cosa cambia nei mazzi <span class="meta" id="trendMeta"></span></h3>
     <div class="adrop" id="trendDrop"></div>
     <div id="trendBody"></div></div>
@@ -399,13 +404,13 @@ function dexOpen(){
 /* Load the data files, expose them to the app as JSON script blocks, then start the app scripts in order. */
 (async function(){
   const files = {cardData:'cards.json', sampleData:'sample.json', metaData:'meta.json', tourData:'tourneys.json', newsData:'news.json', coachData:'coaches.json', recoData:'reco.json', snapData:'snap.json', namesData:'names.json', dexData:'pokedex.json'};
-  const BUILD='2026-12-10.2'; window.PR_BUILD=BUILD;               // bump on every change to assets/ so browsers load the new files
+  const BUILD='2026-12-13.1'; window.PR_BUILD=BUILD;               // bump on every change to assets/ so browsers load the new files
   const v = Math.floor(Date.now()/36e5);
   try{
     const texts = await Promise.all(Object.values(files).map(f=>fetch('data/'+f+'?v='+v).then(r=>{ if(!r.ok) throw new Error(f); return r.text(); })));
     Object.keys(files).forEach((id,i)=>{ const s=document.createElement('script'); s.type='application/json'; s.id=id; s.textContent=texts[i]; document.body.appendChild(s); });
     // all the scripts are downloaded together and run in this order (async = false)
-    await Promise.all(['assets/segnala.js','assets/core.js','assets/seg.js','assets/glossary.js','assets/deck.js','assets/consigli.js','assets/pages.js','assets/gruppo.js','assets/tcglive.js','assets/scan.js','assets/tour.js','assets/welcome.js','assets/novita.js','assets/tlive.js','assets/push.js','assets/stats.js','assets/share.js','assets/lab.js','assets/wheel.js'].map(src=>
+    await Promise.all(['assets/segnala.js','assets/core.js','assets/seg.js','assets/glossary.js','assets/deck.js','assets/consigli.js','assets/pages.js','assets/usage.js','assets/gruppo.js','assets/tcglive.js','assets/scan.js','assets/tour.js','assets/welcome.js','assets/novita.js','assets/tlive.js','assets/push.js','assets/stats.js','assets/share.js','assets/lab.js','assets/wheel.js'].map(src=>
       new Promise((res,rej)=>{ const s=document.createElement('script'); s.src=src+'?v='+BUILD; s.async=false; s.onload=res; s.onerror=()=>rej(new Error(src)); document.body.appendChild(s); })));
     App.route(); App.boot();
     dexOpen();

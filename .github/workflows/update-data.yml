@@ -31,6 +31,13 @@ jobs:
           key: online-${{ github.run_id }}
           restore-keys: online-
 
+      - name: Restore City League cache
+        uses: actions/cache@v4
+        with:
+          path: .cache/jp
+          key: jp-${{ github.run_id }}
+          restore-keys: jp-
+
       - name: Card pool (Standard-legal cards)
         run: |
           git clone --depth 1 https://github.com/PokemonTCG/pokemon-tcg-data.git .cache/ptcg-data
@@ -59,8 +66,15 @@ jobs:
 
       - name: Online tournaments and recommendations (play.limitlesstcg.com)
         run: |
-          python scripts/fetch_online.py .cache/online
+          DAYS=30 python scripts/fetch_online.py .cache/online
           python scripts/analyze.py .cache/online data/cards.json data/reco.json
+
+      # the decklists of the last 30 days for the Meta page (online and Japanese City League, search by card); the first
+      # runs fill the City League cache a piece at a time; if a source does not answer, the data of the day before stay
+      - name: City League (limitlesstcg.com) and decklists by card
+        run: |
+          python scripts/fetch_cityleague.py .cache/jp || echo "City League non raggiungibili: restano i dati di prima"
+          python scripts/build_usage.py .cache/online .cache/jp data || echo "usage.json non aggiornato"
 
       # the new data are saved only if the site still opens with them (otherwise this run turns red and GitHub sends an email)
       - uses: actions/setup-node@v4
