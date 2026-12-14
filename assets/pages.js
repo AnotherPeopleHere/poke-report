@@ -64,8 +64,11 @@ function renderRegional(){
   if(regPick==='all'){
     const all=TOURS.flatMap(t=>t.top), cl=summary(all);
     $('#regMeta').textContent = `${TOURS.length} tornei · ${all.length} posti`;
-    $('#regBody').innerHTML = `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Variante</th><th class="n">Top 8</th><th class="n">Vittorie</th></tr></thead><tbody>${cl.slice(0,14).map(c=>`<tr><td>${archS(c.deck,c.icons,'')}</td><td class="n">${c.n}</td><td class="n">${c.wins||'—'}</td></tr>`).join('')}</tbody></table></div>
-      <p class="src" style="margin-top:8px">Nomi delle varianti come li riporta Limitless nelle classifiche. Scegli un torneo qui sopra per vederne la top 8.</p>`;
+    const id = t => esc(t.url.replace(/\/$/,'').split('/').pop());
+    $('#regBody').innerHTML = `<div class="ms-tl reg-tl">${TOURS.map(t=>{ const w=t.top.find(p=>p.rank===1);
+        return `<button type="button" class="ms-t" data-tview="reg:${id(t)}"><span class="ms-d">${esc(fmtDate(t.date))}</span><span class="ms-n"><b>${esc(t.name)}</b><small>${t.players.toLocaleString('it-IT')} giocatori${w ? ` · vince ${esc(w.deck)}` : ''}</small></span>${w ? `<span class="dsp">${sprites(w.icons,w.deck)}</span>` : ''}</button>`; }).join('')}</div>
+      <h4 class="reg-sub">Le varianti nelle top 8</h4><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Variante</th><th class="n">Top 8</th><th class="n">Vittorie</th></tr></thead><tbody>${cl.slice(0,14).map(c=>`<tr><td>${archS(c.deck,c.icons,'')}</td><td class="n">${c.n}</td><td class="n">${c.wins||'—'}</td></tr>`).join('')}</tbody></table></div>
+      <p class="src" style="margin-top:8px">Nomi delle varianti come li riporta Limitless nelle classifiche. Tocca un torneo per classifica e liste, o sceglilo dal menu per vederne la top 8.</p>`;
     return;
   }
   const t=TOURS[+regPick]; if(!t){ regPick='all'; return renderRegional(); }
@@ -75,7 +78,11 @@ function renderRegional(){
     <div class="reg-open"><button type="button" class="btn small primary" data-tview="reg:${esc(t.url.replace(/\/$/,'').split('/').pop())}">Classifica e liste</button>
     <a class="link" href="${esc(t.url)}" target="_blank" rel="noopener" style="font-size:13px">su Limitless ↗</a></div>`;
 }
-App.metaTab = k => { const pg=$('#pg-meta'); if(k){ pg.dataset.mtab=k; window.scrollTo({top:0}); } return pg.dataset.mtab; };
+// the Meta page shows one section at a time (Archetipi, Tornei, Carte, Tendenze): tabs at the top, the wheel, remembered
+App.metaTab = (k, keep) => { const pg=$('#pg-meta'); if(k){ if(k==='reg') k='tour'; pg.dataset.mtab=k; try{ localStorage.setItem('pr.metaTab',k); }catch(e){}
+  document.querySelectorAll('#metaTabs [data-mt]').forEach(b=>b.setAttribute('aria-pressed', b.dataset.mt===k));
+  const h=$('#metaTabs'); if(!keep || (h && h.getBoundingClientRect().top<0)) window.scrollTo({top:0}); } return pg.dataset.mtab; };
+try{ const k=localStorage.getItem('pr.metaTab'); if(/^(arch|tour|card|trend)$/.test(k||'')) App.metaTab(k, true); }catch(e){}
 $('#regSel').addEventListener('change',e=>{ regPick=e.target.value; renderRegional(); });
 /* card trends inside each deck (online lists, this week against the week before) */
 function renderTrends(){

@@ -34,6 +34,7 @@ const TOURS = {
     ['#bLab', 'Laboratorio del Prof.', 'Studia il tuo mazzo: contro chi fatica, quali carte lo aiutano e idee per sorprendere il meta. Scegli tu se in linguaggio Semplice o Esperto.'],
   ],
   meta: [
+    ['#metaTabs', 'Le sezioni del meta', 'Archetipi: chi gioca cosa. Tornei: apri un torneo con classifica e liste. Carte: cerca una carta nelle liste. Tendenze: le carte che entrano ed escono dai mazzi.'],
     ['#metaKpis', 'Il meta in breve', 'L’archetipo più forte, quanti ce ne sono e i Regional analizzati, dai dati di Limitless.'],
     ['#metaTable', 'Archetipi più forti', 'Quota sui punti dei tornei maggiori. La freccia accanto alla posizione dice se è in crescita o in calo nei tornei online.'],
     ['#regSel', 'Analizza un Regional', 'Scegli un evento per vederne la top 8, o “Tutti gli ultimi” per il riepilogo.'],
