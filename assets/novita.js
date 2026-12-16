@@ -5,10 +5,15 @@
 (function(){
 "use strict";
 const $ = s => document.querySelector(s);
+const inApp = !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform());
+const goOf = n => n.go && !(n.go.web && inApp) ? n.go : null;   // web:true: a link for the website only (the app download)
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 // newest first
 const NEWS = [
+  { id:'2026-12-16-app-android', date:'2026-12-16', big:true, title:'L’app per Android',
+    text:'Poke Report ora è anche un’app: il timer del round resta nella notifica e suona anche con il telefono bloccato. Quando esce una versione nuova, te lo dice l’app.',
+    go:{ href:'https://github.com/AnotherPeopleHere/poke-report/releases/latest/download/poke-report.apk', label:'Scarica l’app', web:true } },
   { id:'2026-12-06-bot-livelli', date:'2026-12-06', big:true, title:'Il bot ha tre livelli',
     text:'Nel simulatore scegli la difficoltà del bot: Base, Intermedio o Avanzato. Scegli anche il tuo allenatore, e ora le carte si muovono sul tavolo.',
     items:[
@@ -75,7 +80,7 @@ const entry = (n, fresh) => `<article class="nv-e${fresh?' fresh':''}">
   <div class="nv-m"><time datetime="${n.date}">${when(n.date)}</time>${fresh?'<span class="nv-new">Nuovo</span>':''}</div>
   <h3>${esc(n.title)}</h3><p>${esc(n.text)}</p>
   ${n.items?`<ul>${n.items.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
-  ${n.go?`<a class="btn small${fresh?' primary':''}" href="${esc(n.go.href)}" data-nv-go>${esc(n.go.label)}</a>`:''}</article>`;
+  ${goOf(n)?`<a class="btn small${fresh?' primary':''}" href="${esc(n.go.href)}" data-nv-go>${esc(n.go.label)}</a>`:''}</article>`;
 
 // onlyNew: the big news since the last visit (opened by itself), with a link to all the others
 function open(onlyNew){
@@ -106,7 +111,7 @@ function banner(n){
   if(!n || document.getElementById('nvBanner')) return;
   const first=document.querySelector('section.page'); if(!first) return;   // above every page: it stays while you move around
   const b=document.createElement('aside'); b.id='nvBanner'; b.className='nv-banner'; b.setAttribute('role','status');
-  const go=n.go||{href:'',label:'Scopri'};
+  const go=goOf(n)||{href:'',label:'Scopri'};
   b.innerHTML=`<div class="nv-b-ic"><svg class="i"><use href="#i-spark"/></svg></div>
     <div class="nv-b-tx"><span class="nv-new">Novità</span><b>${esc(n.title)}</b><p>${esc(n.text)}</p>
       <div class="nv-b-act"><a class="btn small primary" href="${esc(go.href||'#')}" data-nvb-go>${esc(go.label)}</a><button type="button" class="btn small" data-nvb-all>Tutte le novità</button></div></div>
@@ -116,7 +121,7 @@ function banner(n){
   b.addEventListener('click',e=>{
     if(e.target.closest('[data-nvb-x]')){ close(); return; }
     if(e.target.closest('[data-nvb-all]')){ close(); open(false); return; }
-    const a=e.target.closest('[data-nvb-go]'); if(a){ if(!n.go){ e.preventDefault(); open(false); } close(); }
+    const a=e.target.closest('[data-nvb-go]'); if(a){ if(!goOf(n)){ e.preventDefault(); open(false); } close(); }
   });
 }
 let done=false;
