@@ -1,0 +1,9 @@
+{
+  "name": "poke-report-android",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Poke Report on Android: the published site in an app, with the round timer in the notification and the end-of-round alarm",
+  "scripts": { "sync": "cap sync android" },
+  "dependencies": { "@capacitor/android": "9.2.0", "@capacitor/core": "9.2.0" },
+  "devDependencies": { "@capacitor/cli": "9.2.0" }
+}

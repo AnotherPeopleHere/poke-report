@@ -1,0 +1,66 @@
+name: App Android
+
+# The APK of the Android app, signed with the app's fixed key (GitHub secrets POKE_KEYSTORE_B64 and
+# POKE_KEYSTORE_PASSWORD). On main, a new versionName in android-app/android/app/build.gradle becomes a
+# release "app-v<version>" with poke-report.apk, the file app.json points to.
+on:
+  push:
+    branches: [main, bozza-app-android]   # on the draft: only the signed APK to download, no release
+    paths: ['android-app/**', '.github/workflows/android.yml']
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-app
+  cancel-in-progress: false
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: android-app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci
+      - run: npx cap sync android
+      - name: Android SDK 37
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0" "build-tools;37.0.0" > /dev/null || true
+      - name: Signed APK
+        env:
+          KS_B64: ${{ secrets.POKE_KEYSTORE_B64 }}
+          POKE_KEYSTORE_PASSWORD: ${{ secrets.POKE_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$KS_B64" ] || [ -z "$POKE_KEYSTORE_PASSWORD" ]; then echo "::error::Mancano i segreti POKE_KEYSTORE_B64 e POKE_KEYSTORE_PASSWORD"; exit 1; fi
+          echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/release.p12"
+          export POKE_KEYSTORE="$RUNNER_TEMP/release.p12"
+          (cd android && ./gradlew assembleRelease --no-daemon -q)
+          rm -f "$RUNNER_TEMP/release.p12"
+          cp android/app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/poke-report.apk"
+      - name: Check the signature
+        run: |
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$BT/apksigner" verify --print-certs "$RUNNER_TEMP/poke-report.apk" | grep -E "DN|SHA-256"
+          "$BT/aapt2" dump badging "$RUNNER_TEMP/poke-report.apk" | grep -E "^package" | cut -d' ' -f2-4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: poke-report-apk
+          path: ${{ runner.temp }}/poke-report.apk
+      - name: Release
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V=$(grep -oP 'versionName "\K[^"]+' android/app/build.gradle)
+          if gh release view "app-v$V" > /dev/null 2>&1; then echo "app-v$V esiste già: niente di nuovo da pubblicare"; exit 0; fi
+          gh release create "app-v$V" "$RUNNER_TEMP/poke-report.apk" --title "App Android $V" --latest \
+            --notes "Scarica poke-report.apk sul telefono Android e installalo. Le versioni successive si installano sopra questa."
