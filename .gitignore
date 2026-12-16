@@ -2,3 +2,14 @@
 __pycache__/
 *.pyc
 tests/node_modules/
+# Android app (android-app/): downloaded packages and build output, on every branch
+android-app/node_modules/
+android-app/android/.gradle/
+android-app/android/**/build/
+android-app/android/local.properties
+android-app/android/capacitor-cordova-android-plugins/
+android-app/android/app/src/main/assets/public/
+android-app/android/app/src/main/assets/capacitor.config.json
+android-app/android/app/src/main/assets/capacitor.plugins.json
+android-app/android/app/src/main/res/xml/config.xml
+*.apk
