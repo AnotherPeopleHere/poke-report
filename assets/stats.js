@@ -30,7 +30,8 @@ App.count = name => add('act', name);
 /* the opening, then every page shown (not the same page twice in a row) */
 const app = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 const phone = matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 700;
-add('open', (app ? 'app' : 'browser') + '-' + (phone ? 'telefono' : 'computer'));
+const android = !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform());
+add('open', android ? 'android-telefono' : (app ? 'app' : 'browser') + '-' + (phone ? 'telefono' : 'computer'));
 let last = '';
 App.on(w => { if(w === 'page' && App.page && App.page !== last){ last = App.page; add('page', App.page); } });
 
@@ -38,7 +39,7 @@ App.on(w => { if(w === 'page' && App.page && App.page !== last){ last = App.page
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const PAGE = {home:'Home', deck:'Mazzi', meta:'Meta', consigli:'Consigli', lab:'Laboratorio', news:'Notizie', tornei:'Tornei', gruppo:'Gruppo', metafy:'Metafy'};
 const ACT = {allenati:'Allenati (simulatore)', torneo_live:'Torneo live avviato', importa_mazzo:'Mazzo importato (testo)', importa_foto:'Mazzo importato (foto)', lab_carta:'Carta cercata nel Lab'};
-const OPEN = {'app-telefono':'App installata · telefono', 'app-computer':'App installata · computer', 'browser-telefono':'Browser · telefono', 'browser-computer':'Browser · computer'};
+const OPEN = {'android-telefono':'App Android', 'app-telefono':'App installata · telefono', 'app-computer':'App installata · computer', 'browser-telefono':'Browser · telefono', 'browser-computer':'Browser · computer'};
 let admin = null;
 App.statsAdmin = async () => {
   if(!App.sb || !App.Store.user) return false;
