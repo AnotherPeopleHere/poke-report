@@ -39,10 +39,12 @@ public class RoundTimerPlugin extends Plugin {
         try {
             JSONArray p = new JSONArray(RoundTimer.prefs(getContext()).getString("pending", "[]"));
             String open = RoundTimer.prefs(getContext()).getString("open", null);
-            RoundTimer.prefs(getContext()).edit().remove("pending").remove("open").apply();
+            String auth = RoundTimer.prefs(getContext()).getString("auth", null);
+            RoundTimer.prefs(getContext()).edit().remove("pending").remove("open").remove("auth").apply();
             JSObject r = new JSObject();
             r.put("items", new JSArray(p.toString()));
             if (open != null) r.put("open", open);
+            if (auth != null) r.put("auth", auth);
             call.resolve(r);
         } catch (Exception e) { call.reject("lettura non riuscita", e); }
     }

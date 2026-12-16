@@ -32,9 +32,12 @@ public class MainActivity extends BridgeActivity {
         if (bridge != null) bridge.eval("window.App && App.nativeSync && App.nativeSync()", v -> {});
     }
 
-    /** A tap on the notification: the site opens that tournament when it asks (RoundTimer.pending). */
+    /** A tap on the notification or the login link: the site reads them when it asks (RoundTimer.pending). */
     private void keepOpen(Intent i) {
         String id = i == null ? null : i.getStringExtra("live");
         if (id != null) RoundTimer.prefs(this).edit().putString("open", id).apply();
+        // the login link of the email: the site finishes the login with it (App.authReturn)
+        android.net.Uri u = i == null ? null : i.getData();
+        if (u != null && "pokereport".equals(u.getScheme())) RoundTimer.prefs(this).edit().putString("auth", u.toString()).apply();
     }
 }
