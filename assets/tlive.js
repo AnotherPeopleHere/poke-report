@@ -378,6 +378,7 @@ function noteOpts(t, icon){ const last=t.rounds[t.rounds.length-1], lr=last?T.ro
   const info={id:t.id, name:t.name, rec:T.recStr(T.record(t)), n:t.rounds.length+1, last:last?`${last.bye?'BYE':last.id?'ID':GL[lr]||'—'}${last.opp?' vs '+last.opp:''}`:'', timer:tm};
   return {tag:'pr-live-'+t.id, renotify:false, silent:true, requireInteraction:true, data:info, icon, badge:'assets/favicon-64.png'}; }
 async function notify(){
+  if(await nativeNotify()) return;
   if(!canNotify() || !wantsNotify() || Notification.permission!=='granted') return;
   const r=await swReg(); if(!r) return; const L=live();
   (await r.getNotifications()).filter(n=>String(n.tag).startsWith('pr-live') && !L.some(t=>n.tag==='pr-live-'+t.id)).forEach(n=>n.close());
@@ -385,6 +386,27 @@ async function notify(){
     const time = tm.run ? (l>0 ? `⏱ ${tmFmt(l)} · fine alle ${hm(tm.end)}` : '⏱ Tempo scaduto') : (l<tm.dur ? `⏸ In pausa · ${tmFmt(l)}` : `⏱ ${tmFmt(l)} · timer fermo`);
     await r.showNotification(`● LIVE · ${d.name} · Round ${d.n}`, {...o, body:`Record ${d.rec}${d.last?` · ultimo round: ${d.last}`:''}\n${time}`,
       actions:[{action:'timer', title: tm.run ? '❚❚ Pausa' : '▶ Avvia timer'}, {action:'open', title:'Apri'}]}); }
+}
+/* ---------- inside the Android app: the round notification and the alarm are the phone's own (android-app/), so the
+   countdown runs and the alarm rings with the app closed and without internet; Pause / Start pressed there reaches the site here ---------- */
+const NT = () => { const C=window.Capacitor; return C && C.isNativePlatform && C.isNativePlatform() && C.Plugins && C.Plugins.RoundTimer || null; };
+async function nativeNotify(){ const N=NT(); if(!N) return false; const t=live()[0];
+  try{ if(!t){ await N.clear(); return true; }
+    const d=noteOpts(t,'').data;
+    await N.show({id:t.id, title:`● LIVE · ${d.name} · Round ${d.n}`, body:`Record ${d.rec}${d.last?` · ultimo round: ${d.last}`:''}`, name:t.name, round:String(d.n), timer:JSON.stringify(d.timer)});
+  }catch(e){} return true; }
+App.nativeSync = async () => { const N=NT(); if(!N) return;
+  try{ const r=await N.pending(); (r.items||[]).forEach(x=>{ try{ adoptTimer(x.id, JSON.parse(x.timer)); }catch(e){} });
+    if(r.open){ location.hash='tornei'; setTimeout(()=>{ const t=live().find(x=>x.id===r.open)||live()[0]; if(t) App.liveView(t.id); },400); } }catch(e){} };
+if(NT()){
+  App.on(w=>{ if(w==='data') App.nativeSync(); });
+  document.addEventListener('visibilitychange',()=>{ if(!document.hidden) App.nativeSync(); });
+  // a newer app to download (app.json, written when a new APK is published): told once a day
+  NT().info().then(v=>fetch('app.json?v='+Math.floor(Date.now()/36e5)).then(r=>r.ok?r.json():null).then(a=>{
+    if(!a || !(a.versionCode > v.versionCode)) return; const k='pr.appSeen.'+a.versionCode, now=Date.now();
+    try{ if(now-(+localStorage.getItem(k)||0) < 864e5) return; localStorage.setItem(k, now); }catch(e){}
+    setTimeout(()=>{ if(confirm(`È pronta la nuova versione dell'app (${a.versionName}).${a.note ? '\n'+a.note : ''}\n\nVuoi scaricarla adesso?`)) window.open(a.apk, '_blank'); }, 2500);
+  })).catch(()=>{});
 }
 /* ---------- time is up: vibration, a notification with sound and a message (while the app is open or still alive in the background) ---------- */
 let alarmT=0; const rang=new Set();

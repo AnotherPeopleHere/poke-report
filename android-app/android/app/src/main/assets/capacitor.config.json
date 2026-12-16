@@ -1,0 +1,12 @@
+{
+	"appId": "io.github.anotherpeoplehere.pokereport",
+	"appName": "Poke Report",
+	"webDir": "www",
+	"server": {
+		"url": "https://anotherpeoplehere.github.io/poke-report/",
+		"errorPath": "offline.html"
+	},
+	"android": {
+		"allowMixedContent": false
+	}
+}
