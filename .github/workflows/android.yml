@@ -5,7 +5,7 @@ name: App Android
 # release "app-v<version>" with poke-report.apk, the file app.json points to.
 on:
   push:
-    branches: [main]
+    branches: [main, bozza-app-android]   # on the draft: only the signed APK to download, no release
     paths: ['android-app/**', '.github/workflows/android.yml']
   workflow_dispatch: {}
 
@@ -46,6 +46,11 @@ jobs:
           (cd android && ./gradlew assembleRelease --no-daemon -q)
           rm -f "$RUNNER_TEMP/release.p12"
           cp android/app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/poke-report.apk"
+      - name: Check the signature
+        run: |
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$BT/apksigner" verify --print-certs "$RUNNER_TEMP/poke-report.apk" | grep -E "DN|SHA-256"
+          "$BT/aapt2" dump badging "$RUNNER_TEMP/poke-report.apk" | grep -E "^package" | cut -d' ' -f2-4
       - uses: actions/upload-artifact@v4
         with:
           name: poke-report-apk
