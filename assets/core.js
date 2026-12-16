@@ -395,19 +395,32 @@ function accountDialog(){
   const d=$('#dlg2'), body=$('#dlg2Body');
   if(!sb){ body.innerHTML=`<h2>Account</h2><p>L’accesso non è ancora attivo su questo sito: mazzi e tornei restano salvati in questo browser.</p><div class="pf-body" style="margin-top:12px">${settingsHtml()}</div><div class="row"><button class="btn" value="close">Chiudi</button></div>`; d.showModal(); bindSettings(); return; }
   if(!Store.user){
+    const inApp = !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform());
     body.innerHTML=`<h2>Accedi</h2>
-      <p class="hint">Inserisci la tua email: ti mandiamo un link per entrare, senza password. Aprilo su questo stesso dispositivo e browser.</p>
+      <p class="hint">${inApp ? 'Inserisci la tua email: ti mandiamo un codice per entrare, senza password. Scrivilo qui sotto: il link della mail si aprirebbe nel browser, non nell’app.' : 'Inserisci la tua email: ti mandiamo un link per entrare, senza password. Aprilo su questo stesso dispositivo e browser, oppure scrivi qui il codice della mail.'}</p>
       <div class="form"><label class="full">Email<input id="lgMail" type="email" autocomplete="email" placeholder="nome@esempio.it"></label></div>
-      <div class="row"><span class="hint" id="lgMsg"></span><button class="btn" value="close">Annulla</button><button class="btn primary" type="button" id="lgGo">Mandami il link</button></div>
+      <div class="form lg-code" id="lgCodeBox" hidden><label class="full">Codice della mail<input id="lgCode" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="123456"></label></div>
+      <div class="row"><span class="hint" id="lgMsg"></span><button class="btn" value="close">Annulla</button><button class="btn" type="button" id="lgHave">Ho già un codice</button><button class="btn primary" type="button" id="lgGo">${inApp ? 'Mandami il codice' : 'Mandami il link'}</button></div>
       <div class="pf-body" style="margin-top:12px">${settingsHtml()}</div>`;
     d.showModal(); bindSettings();
     $('#lgGo').addEventListener('click', async ()=>{
       const email=$('#lgMail').value.trim(); if(!/^\S+@\S+\.\S+$/.test(email)){ $('#lgMsg').textContent='Controlla l’indirizzo email.'; return; }
+      if($('#lgGo').dataset.code){ const token=$('#lgCode').value.replace(/\D/g,''); if(token.length<6){ $('#lgMsg').textContent='Il codice ha almeno 6 cifre.'; return; }
+        $('#lgGo').disabled=true; $('#lgMsg').textContent='Controllo il codice…';
+        const {error} = await sb.auth.verifyOtp({email, token, type:'email'}); $('#lgGo').disabled=false;
+        if(error){ $('#lgMsg').textContent = /rate|limit/i.test(error.message) ? 'Troppi tentativi: riprova tra qualche minuto.' : 'Codice non valido o scaduto: controlla le cifre o chiedine uno nuovo.'; return; }
+        d.close(); return; }
       $('#lgGo').disabled=true; $('#lgMsg').textContent='Invio in corso…';
       const {error} = await sb.auth.signInWithOtp({email, options:{emailRedirectTo: location.origin + location.pathname}});
       $('#lgGo').disabled=false;
-      $('#lgMsg').textContent = error ? (/rate|limit/i.test(error.message)?'Troppe richieste: riprova tra qualche minuto.':'Non sono riuscito a inviare il link: riprova.') : 'Fatto! Controlla la posta (anche lo spam) e apri il link.';
+      if(error){ $('#lgMsg').textContent = /rate|limit/i.test(error.message)?'Troppe richieste: riprova tra qualche minuto.':'Non sono riuscito a inviare la mail: riprova.'; return; }
+      $('#lgMsg').textContent = inApp ? 'Fatto! Controlla la posta (anche lo spam) e scrivi qui il codice.' : 'Fatto! Controlla la posta (anche lo spam): apri il link o scrivi qui il codice.';
+      codeStep();
     });
+    // the code of the email: the same login as the link, typed on this device (in the app the link would open the browser)
+    const codeStep = () => { $('#lgCodeBox').hidden=false; $('#lgHave').hidden=true; const g=$('#lgGo'); g.textContent='Entra'; g.dataset.code='1'; $('#lgCode').focus(); };
+    $('#lgHave').addEventListener('click',()=>{ if(!/^\S+@\S+\.\S+$/.test($('#lgMail').value.trim())){ $('#lgMsg').textContent='Scrivi prima la tua email.'; $('#lgMail').focus(); return; } $('#lgMsg').textContent=''; codeStep(); });
+    $('#lgCode').addEventListener('keydown',e=>{ if(e.key==='Enter') $('#lgGo').click(); });
     return;
   }
   const p=Store.profile||{};
