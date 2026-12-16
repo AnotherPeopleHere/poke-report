@@ -13,6 +13,14 @@ Il codice nativo è in `android/app/src/main/java/io/github/anotherpeoplehere/po
 Un APK nuovo serve solo quando cambia questa cartella. Quando succede, alzare `versionCode` e `versionName` in
 `android/app/build.gradle` e gli stessi numeri in `/app.json`: l'app avvisa chi ha la versione vecchia.
 
+## La chiave di firma
+
+Ogni APK dato al gruppo è firmato con la stessa chiave: è il motivo per cui un aggiornamento si installa sopra la versione
+vecchia. La chiave non è nel repository: sta nei segreti di GitHub (`POKE_KEYSTORE_B64`, la chiave in base64, e
+`POKE_KEYSTORE_PASSWORD`). Il flusso `.github/workflows/android.yml` la usa per firmare e, su main, pubblica la release
+`app-v<versione>` con `poke-report.apk`. Se la chiave va persa, gli aggiornamenti non si installano più sopra: tenerne una copia
+di sicurezza fuori da GitHub.
+
 ## Compilare
 
 Servono Node 24, Java 21 e l'Android SDK (piattaforma 37).
@@ -23,4 +31,5 @@ npx cap sync android
 cd android && ./gradlew assembleDebug
 ```
 
-L'APK è in `android/app/build/outputs/apk/debug/app-debug.apk`.
+L'APK è in `android/app/build/outputs/apk/debug/app-debug.apk` (firmato con la chiave di prova del computer: solo per provare).
+Per un APK firmato con la chiave vera: `POKE_KEYSTORE=/percorso/chiave.p12 POKE_KEYSTORE_PASSWORD=… ./gradlew assembleRelease`.

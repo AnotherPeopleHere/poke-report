@@ -13,8 +13,8 @@ android {
     defaultConfig {
         applicationId "io.github.anotherpeoplehere.pokereport"
         minSdkVersion rootProject.ext.minSdkVersion
-        versionCode 2
-        versionName "0.2"
+        versionCode 3
+        versionName "0.3"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -22,10 +22,25 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    // the fixed key of the app: it lives in the GitHub secrets (workflow android.yml), never in the repository.
+    // Every APK given to the group must be signed with it, or Android refuses to install it over the previous one.
+    def ks = System.getenv("POKE_KEYSTORE")
+    signingConfigs {
+        if (ks) {
+            release {
+                storeFile file(ks)
+                storeType "pkcs12"
+                storePassword System.getenv("POKE_KEYSTORE_PASSWORD")
+                keyAlias System.getenv("POKE_KEY_ALIAS") ?: "pokereport"
+                keyPassword System.getenv("POKE_KEYSTORE_PASSWORD")
+            }
+        }
+    }
     buildTypes {
         release {
-            minifyEnabled true
+            minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            if (ks) signingConfig signingConfigs.release
         }
     }
 }
