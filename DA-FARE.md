@@ -13,7 +13,7 @@ Ultimo aggiornamento: 2026-12-16
 
 | # | Cosa | Stato | Prossimo passo |
 |---|---|---|---|
-| 5 | **App Android vera**: il sito pubblicato dentro un'app (Capacitor), con il round nella notifica che scorre anche ad app chiusa, Pausa / Avvia dalla notifica e allarme di fine round esatto anche in standby e senza internet. | serve una prova | Bozza 0.1 il 16/12 (ramo `bozza-app-android`, cartella `android-app/`); il collegamento è già sul sito e nel browser non cambia nulla. Prossimo passo: provarla su un telefono Android vero (notifica, pausa, allarme a schermo spento), poi una chiave di firma fissa e l'APK scaricabile da GitHub per il gruppo. |
+| 5 | **App Android vera**: il sito pubblicato dentro un'app, con il round nella notifica, l'allarme di fine round, l'accesso dal link della mail e la firma fissa. | serve una prova | La 0.3 è pubblicata il 16/12 (release `app-v0.3`, link fisso `releases/latest/download/poke-report.apk`); accesso provato sul telefono. Prossimo passo: provare notifica, pausa e allarme a schermo spento in un torneo vero, poi girare il link al gruppo. |
 | 6 | **Torneo live: round previsti e record per il top cut.** | serve una prova | Fatto il 9/12: giocatori, round svizzeri e top cut si inseriscono (all’inizio o durante il torneo), perché li annuncia l’organizzatore; il sito dice a che round sei, quanti punti bastano di solito (stima da tornei svizzeri simulati di quella grandezza) e quanti ne mancano, anche nel riquadro della Home. Prossimo passo: provarlo in un torneo vero e confrontare la soglia con il top cut reale. |
 
 ## Simulatore e bot

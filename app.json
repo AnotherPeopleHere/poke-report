@@ -1,6 +1,6 @@
 {
-  "versionCode": 1,
-  "versionName": "0.1",
+  "versionCode": 3,
+  "versionName": "0.3",
   "apk": "https://github.com/AnotherPeopleHere/poke-report/releases/latest/download/poke-report.apk",
-  "note": ""
+  "note": "Se hai una versione di prova (0.1 o 0.2), disinstallala prima di installare questa."
 }
