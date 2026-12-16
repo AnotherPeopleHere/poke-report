@@ -1,6 +1,22 @@
 [
  {
   "date": "2026-12",
+  "cat": "Digitale",
+  "title": "Pocket: svelate tutte le 132 carte di “Legend of the Silver Ocean”",
+  "summary": "Legend of the Silver Ocean, secondo set del nuovo blocco C del GCC Pokémon Pocket con protagonista Lugia ex, esce il 16 dicembre. Contiene 132 carte: 88 del set base e 44 rare segrete.",
+  "source": "PokéBeach",
+  "url": "https://www.pokebeach.com/2026/12/legend-of-the-silver-ocean-all-132-cards-revealed-from-pocket"
+ },
+ {
+  "date": "2026-12",
+  "cat": "Prodotti",
+  "title": "Flowing Fists: preordini aperti sul Pokémon Center",
+  "summary": "Sul Pokémon Center sono aperti i preordini di alcuni prodotti di Flowing Fists, tra cui Elite Trainer Box, Booster Bundle e Booster Box con limiti per cliente. Il set esce sabato 6 febbraio.",
+  "source": "PokéBeach",
+  "url": "https://www.pokebeach.com/2026/12/flowing-fists-preorders-now-live-on-pokemon-center"
+ },
+ {
+  "date": "2026-12",
   "cat": "Annunci",
   "title": "Film “Pokémon: Wild Card” nell'estate 2027",
   "summary": "È uscito un nuovo trailer di Pokémon: Wild Card, film d'animazione dedicato al GCC che arriverà nei cinema giapponesi nell'estate 2027. Il protagonista, Mikiya, gira il Giappone sfidando altri giocatori insieme al suo Mimikyu.",
@@ -142,21 +158,5 @@
   "summary": "In Giappone la serie Pokémon ex★ partirà il 21 maggio con tre set in contemporanea (Magma Heartbeat, Lightning Impact e Aurora Ripples). Insieme usciranno quattro Mini Collection File Set, sei Battle Start Deck e accessori a tema Gold & Silver con Meganium, Typhlosion e Feraligatr.",
   "source": "PokéBeach",
   "url": "https://www.pokebeach.com/2026/11/gold-silver-tcg-products-to-release-alongside-pokemon-ex%E2%98%85-series"
- },
- {
-  "date": "2026-11",
-  "cat": "Prodotti",
-  "title": "Annunciata la Pokémon Day 2027 Collection",
-  "summary": "Esce il 29 gennaio a 14,99 dollari: contiene un Pikachu olografico di Ascended Heroes con timbro Pokémon Day 2027, tre buste di espansione, una moneta metallica e un codice per TCG Live.",
-  "source": "PokéBeach",
-  "url": "https://www.pokebeach.com/2026/11/pokemon-day-2027-collection-revealed-for-january"
- },
- {
-  "date": "2026-11",
-  "cat": "Espansioni",
-  "title": "Aura Seeker: continuano le rivelazioni",
-  "summary": "Nuove carte svelate dall'espansione giapponese Aura Seeker, tra cui Kubfu e le due forme di Urshifu, Meowth e Persian, Vulpix e Ninetales e Kecleon. Esce in Giappone il 27 novembre; la versione inglese, Flowing Fists, è attesa per il 5 febbraio.",
-  "source": "PokéBeach",
-  "url": "https://www.pokebeach.com/2026/11/kubfu-single-strike-urshifu-and-rapid-strike-urshifu-revealed-from-aura-seeker"
  }
 ]
