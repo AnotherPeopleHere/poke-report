@@ -1,6 +1,6 @@
 /* ===== Novità del sito: what changed on Poke Report, written by hand (only what is worth knowing, not every small fix).
    A button in the header (with a dot while there is something you have not seen) opens the list; the first time the site
-   is opened after a big update (big:true) the new entries open by themselves. To add one: put it at the TOP of NEWS with a
+   is opened after a big update (big:true) a banner on top of the page shows the biggest one (top:true, or the newest big). To add one: put it at the TOP of NEWS with a
    new id, and bump BUILD in index.html. */
 (function(){
 "use strict";
@@ -96,15 +96,38 @@ document.addEventListener('click',e=>{
 });
 App.news = () => open(false);
 
-/* the first opening after a big update: the new entries open by themselves (once). Someone who opens the site for the
-   first time sees the welcome instead, and the news so far count as seen. */
+/* the banner of the biggest news: on top of the page, once per news. The news marked top:true, otherwise the newest big
+   one. Someone who opens the site (or the app) for the first time sees it after the welcome; someone who comes back sees it
+   after a big update. “Scopri” opens the news (or its page), ✕ closes it; either way it does not come back. */
+const BKEY='pr.news.banner';
+const topNews = () => NEWS.find(n=>n.top) || NEWS.find(n=>n.big);
+const bannerSeen = id => { try{ return localStorage.getItem(BKEY)===id; }catch(_){ return true; } };
+function banner(n){
+  if(!n || document.getElementById('nvBanner')) return;
+  const first=document.querySelector('section.page'); if(!first) return;   // above every page: it stays while you move around
+  const b=document.createElement('aside'); b.id='nvBanner'; b.className='nv-banner'; b.setAttribute('role','status');
+  const go=n.go||{href:'',label:'Scopri'};
+  b.innerHTML=`<div class="nv-b-ic"><svg class="i"><use href="#i-spark"/></svg></div>
+    <div class="nv-b-tx"><span class="nv-new">Novità</span><b>${esc(n.title)}</b><p>${esc(n.text)}</p>
+      <div class="nv-b-act"><a class="btn small primary" href="${esc(go.href||'#')}" data-nvb-go>${esc(go.label)}</a><button type="button" class="btn small" data-nvb-all>Tutte le novità</button></div></div>
+    <button type="button" class="xclose nv-b-x" aria-label="Chiudi" data-nvb-x>✕</button>`;
+  first.before(b);
+  const close = () => { try{ localStorage.setItem(BKEY, n.id); }catch(_){} markSeen(); b.classList.add('out'); setTimeout(()=>b.remove(), 250); };
+  b.addEventListener('click',e=>{
+    if(e.target.closest('[data-nvb-x]')){ close(); return; }
+    if(e.target.closest('[data-nvb-all]')){ close(); open(false); return; }
+    const a=e.target.closest('[data-nvb-go]'); if(a){ if(!n.go){ e.preventDefault(); open(false); } close(); }
+  });
+}
 let done=false;
 function maybe(){ if(done) return;
   let asked=false; try{ asked=!!localStorage.getItem('pr.levelAsked'); }catch(_){ done=true; return; }
-  if(!asked && !App.level()){ done=true; if(get()==null) markSeen(); return; }
-  if(document.getElementById('boot') || document.querySelector('dialog[open]') || document.querySelector('.tour.on')){ setTimeout(maybe, 800); return; }
+  // the first time: after the welcome (“Quanto giochi?”), then the banner
+  if(document.getElementById('boot') || document.querySelector('dialog[open]') || document.querySelector('.tour.on') || (!asked && !App.level())){ setTimeout(maybe, 800); return; }
   done=true;
-  if(unseen().some(n=>n.big)) open(true);
+  const n=topNews();
+  if(n && !bannerSeen(n.id) && (get()==null || unseen().some(x=>x.id===n.id))) banner(n);
+  else if(get()==null) markSeen();
 }
 App.on(w=>{ if(w==='data') setTimeout(maybe, 1400); });
 })();
