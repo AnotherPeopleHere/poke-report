@@ -497,7 +497,11 @@ App.authReturn = async url => { if(!sb || !url) return; let u; try{ u=new URL(ur
   const q=new URLSearchParams(u.search + '&' + u.hash.slice(1)), code=q.get('code');
   if(q.get('error') || !code){ App.toast(/expired/i.test(q.get('error_description')||'') ? 'Link scaduto: chiedine uno nuovo dal profilo' : 'Accesso non riuscito: chiedi un nuovo link dal profilo'); return; }
   const {error} = await sb.auth.exchangeCodeForSession(code);
-  if(error) App.toast('Accesso non riuscito: chiedi il link dall’app e aprilo sullo stesso telefono'); };
+  if(error){ App.toast('Accesso non riuscito: chiedi il link dall’app e aprilo sullo stesso telefono'); return; }
+  // logged in: the app starts again from the Home, with the account loaded (the login sheet stays behind)
+  try{ sessionStorage.setItem('pr.justIn','1'); }catch(e){}
+  location.hash = 'home'; location.reload(); };
+try{ if(sessionStorage.getItem('pr.justIn')){ sessionStorage.removeItem('pr.justIn'); setTimeout(()=>App.toast('Accesso effettuato'), 1500); } }catch(e){}
 
 /* ---------- boot ---------- */
 // send what waits offline as soon as the network is back (and from time to time)
