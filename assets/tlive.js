@@ -396,7 +396,7 @@ async function nativeNotify(){ const N=NT(); if(!N) return false; const t=live()
     await N.show({id:t.id, title:`● LIVE · ${d.name} · Round ${d.n}`, body:`Record ${d.rec}${d.last?` · ultimo round: ${d.last}`:''}`, name:t.name, round:String(d.n), timer:JSON.stringify(d.timer)});
   }catch(e){} return true; }
 App.nativeSync = async () => { const N=NT(); if(!N) return;
-  try{ const r=await N.pending(); (r.items||[]).forEach(x=>{ try{ adoptTimer(x.id, JSON.parse(x.timer)); }catch(e){} });
+  try{ const r=await N.pending(); if(r.auth && App.authReturn) App.authReturn(r.auth); (r.items||[]).forEach(x=>{ try{ adoptTimer(x.id, JSON.parse(x.timer)); }catch(e){} });
     if(r.open){ location.hash='tornei'; setTimeout(()=>{ const t=live().find(x=>x.id===r.open)||live()[0]; if(t) App.liveView(t.id); },400); } }catch(e){} };
 if(NT()){
   App.on(w=>{ if(w==='data') App.nativeSync(); });
