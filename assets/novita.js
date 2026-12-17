@@ -1,6 +1,6 @@
 /* ===== Novità del sito: what changed on Poke Report, written by hand (only what is worth knowing, not every small fix).
    A button in the header (with a dot while there is something you have not seen) opens the list; the first time the site
-   is opened after a big update (big:true) a banner on top of the page shows the biggest one (top:true, or the newest big). To add one: put it at the TOP of NEWS with a
+   is opened after a big update (big:true) a popup in the middle of the screen shows the biggest one (top:true, or the newest big). To add one: put it at the TOP of NEWS with a
    new id, and bump BUILD in index.html. */
 (function(){
 "use strict";
@@ -104,25 +104,34 @@ document.addEventListener('click',e=>{
 });
 App.news = () => open(false);
 
-/* the banner of the biggest news: on top of the page, once per news. The news marked top:true, otherwise the newest big
+/* the popup of the biggest news: in the middle of the screen, once per news. The news marked top:true, otherwise the newest big
    one. Someone who opens the site (or the app) for the first time sees it after the welcome; someone who comes back sees it
-   after a big update. “Scopri” opens the news (or its page), ✕ closes it; either way it does not come back. */
+   after a big update. “Scopri” opens the news (or its page), ✕ (or a tap outside, or Esc) closes it; either way it does not come back. */
 const BKEY='pr.news.banner';
 const topNews = () => NEWS.find(n=>n.top) || NEWS.find(n=>n.big);
 const bannerSeen = id => { try{ return localStorage.getItem(BKEY)===id; }catch(_){ return true; } };
 function banner(n){
   if(!n || document.getElementById('nvBanner')) return;
-  const first=document.querySelector('section.page'); if(!first) return;   // above every page: it stays while you move around
-  const b=document.createElement('aside'); b.id='nvBanner'; b.className='nv-banner'; b.setAttribute('role','status');
   const go=goOf(n)||{href:'',label:'Scopri'};
-  b.innerHTML=`<div class="nv-b-ic"><svg class="i"><use href="#i-spark"/></svg></div>
-    <div class="nv-b-tx"><span class="nv-new">Novità</span><b>${esc(n.title)}</b><p>${esc(n.text)}</p>
-      <div class="nv-b-act"><a class="btn small primary" href="${esc(go.href||'#')}" data-nvb-go>${esc(go.label)}</a><button type="button" class="btn small" data-nvb-all>Tutte le novità</button></div></div>
-    <button type="button" class="xclose nv-b-x" aria-label="Chiudi" data-nvb-x>✕</button>`;
-  first.before(b);
-  const close = () => { try{ localStorage.setItem(BKEY, n.id); }catch(_){} markSeen(); b.classList.add('out'); setTimeout(()=>b.remove(), 250); };
+  const b=document.createElement('div'); b.id='nvBanner'; b.className='nv-pop';
+  b.innerHTML=`<div class="nv-pop-card" role="dialog" aria-modal="true" aria-labelledby="nvPopT" tabindex="-1">
+    <button type="button" class="xclose nv-b-x" aria-label="Chiudi" data-nvb-x>✕</button>
+    <div class="nv-b-ic"><svg class="i"><use href="#i-spark"/></svg></div>
+    <span class="nv-new">Novità</span><b id="nvPopT">${esc(n.title)}</b><p>${esc(n.text)}</p>
+    <div class="nv-b-act"><a class="btn primary" href="${esc(go.href||'#')}" data-nvb-go>${esc(go.label)}</a><button type="button" class="btn" data-nvb-all>Tutte le novità</button></div></div>`;
+  document.body.append(b);
+  const prev=document.activeElement;
+  requestAnimationFrame(()=>{ b.classList.add('on'); b.querySelector('.nv-pop-card').focus({preventScroll:true}); });
+  const key = e => { if(e.key==='Escape') close(); };
+  document.addEventListener('keydown', key);
+  function close(){ if(b.classList.contains('out')) return;
+    try{ localStorage.setItem(BKEY, n.id); }catch(_){} markSeen();
+    document.removeEventListener('keydown', key);
+    b.classList.remove('on'); b.classList.add('out'); setTimeout(()=>b.remove(), 260);
+    if(prev && prev.focus) try{ prev.focus({preventScroll:true}); }catch(_){}
+  }
   b.addEventListener('click',e=>{
-    if(e.target.closest('[data-nvb-x]')){ close(); return; }
+    if(e.target===b || e.target.closest('[data-nvb-x]')){ close(); return; }   // tap outside the card closes it too
     if(e.target.closest('[data-nvb-all]')){ close(); open(false); return; }
     const a=e.target.closest('[data-nvb-go]'); if(a){ if(!goOf(n)){ e.preventDefault(); open(false); } close(); }
   });
