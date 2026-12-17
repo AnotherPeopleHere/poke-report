@@ -23,9 +23,39 @@ async function load(){
   if(!cache) state('<p class="src">Carico il gruppo…</p>');
   try{ cache = await App.Store.group();
     // live tournaments of friends: shown on their own (rounds and record, no deck) and kept out of the statistics
-    cache.live = cache.tournaments.filter(t=>t.ongoing); cache.tournaments = cache.tournaments.filter(t=>!t.ongoing); remember(cache.live); render(); }
+    cache.live = cache.tournaments.filter(t=>t.ongoing); cache.tournaments = cache.tournaments.filter(t=>!t.ongoing); remember(cache.live);
+    cache.games = await sharedGames(); render(); }
   catch(e){ console.error(e); state('<div class="empty-state"><b>Non riesco a caricare il gruppo</b>Controlla la connessione e riprova.</div>'); }
   loading = false;
+}
+
+/* ---------- partite condivise (simulatore, supabase/partite.sql) ---------- */
+// the games of the simulator shared with the group, the newest first, with how many comments each has (without the game
+// itself: it is read by the simulator when one is opened). null: the tables are not there yet (partite.sql not run)
+async function sharedGames(){
+  try{
+    const g = await App.sb.from('shared_games').select('id,user_id,title,description,decks,result,notes,created_at').order('created_at',{ascending:false}).limit(60);
+    if(g.error) throw g.error;
+    const ids = (g.data||[]).map(x=>x.id), n = {};
+    if(ids.length){ const c = await App.sb.from('shared_game_comments').select('game_id').in('game_id', ids); (c.data||[]).forEach(x=>{ n[x.game_id]=(n[x.game_id]||0)+1; }); }
+    return (g.data||[]).map(x=>({...x, comments:n[x.id]||0}));
+  }catch(e){ console.warn('partite condivise', e); return null; }
+}
+const SIM = '../poke-sim/';
+function gamesPanel(){
+  const L = cache.games;
+  const how = '<p class="src">Nel simulatore, durante o dopo una partita, apri il menu <b>⋯</b> e tocca <b>Condividi con il gruppo</b>. Gli amici la rivedono mossa per mossa, con le tue note, e commentano.</p>';
+  if(L===null) return `<div class="panel"><div class="empty-state"><b>Le partite condivise non sono ancora attive</b>Manca un passaggio su Supabase: il file supabase/partite.sql.</div></div>`;
+  if(!L.length) return `<div class="panel"><div class="empty-state"><b>Ancora nessuna partita condivisa</b>${how}<br><a class="btn primary" href="${SIM}">Apri il simulatore</a></div></div>`;
+  const day = d => new Date(d).toLocaleDateString('it-IT',{day:'numeric',month:'short'});
+  return `<div class="panel"><h3>Partite del gruppo <span class="meta">${L.length} ${L.length===1?'partita':'partite'} dal simulatore</span></h3>
+    <div class="sg-list">${L.map(x=>`<a class="sg" href="${SIM}?partita=${encodeURIComponent(x.id)}">
+      <span class="sg-who">${av(x.user_id)}<span><b>${esc(nameOf(x.user_id))}</b> <span class="src">· ${day(x.created_at)}</span></span></span>
+      <b class="sg-t">${esc(x.title)}</b>
+      ${x.description?`<span class="sg-d">${esc(x.description)}</span>`:''}
+      <span class="sg-m src">${esc((x.decks||[]).filter(Boolean).join(' contro '))}${x.result?` · ${esc(x.result)}`:''}</span>
+      <span class="sg-c">${x.notes?`<span>✎ ${x.notes} ${x.notes===1?'nota':'note'}</span>`:''}<span>💬 ${x.comments} ${x.comments===1?'commento':'commenti'}</span><span class="sg-go">Rivedi →</span></span>
+    </a>`).join('')}</div>${how}</div>`;
 }
 
 /* ---------- data shaping ---------- */
@@ -118,7 +148,7 @@ function render(){
   const ts = filteredTournaments(), rs = filteredRounds(), a = agg(rs);
   const players = members.map(m=>[m.id, m.display_name||'Amico']);
   const nf = ['player','deck','period','bo','src'].filter(k=>F[k]).length;
-  const TABS = [['over','Panoramica'],['match','Matchup'],['players','Giocatori'],['tours','Tornei']];
+  const TABS = [['over','Panoramica'],['match','Matchup'],['players','Giocatori'],['tours','Tornei'],['games','Partite']];
   const sec = (k, html) => `<section class="gsec${F.tab===k?' on':''}" data-gsec="${k}" role="tabpanel">${html}</section>`;
   const top = `
     <div class="gtop">
@@ -156,7 +186,8 @@ function render(){
     </div>`)}
     ${sec('players', `<div class="panel"><h3>Giocatori e liste <span class="meta">mazzo più giocato da ognuno, nel periodo scelto</span></h3>${playersTable(members, tournaments)}</div>`)}
     ${sec('tours', `<div class="panel"><h3>Tornei del gruppo <span class="meta">${realT(ts).length} nei filtri scelti</span></h3>${F.src==='live'?'<p class="src">Hai scelto solo le partite TCG Live: qui compaiono solo i tornei veri.</p>':recent(realT(ts))}</div>`
-      + (F.src==='tour' ? '' : `<div class="panel"><h3>Sessioni TCG Live <span class="meta">partite importate o veloci, raggruppate per giorno</span></h3>${recent(ts.filter(isLive))}</div>`))}`, top);
+      + (F.src==='tour' ? '' : `<div class="panel"><h3>Sessioni TCG Live <span class="meta">partite importate o veloci, raggruppate per giorno</span></h3>${recent(ts.filter(isLive))}</div>`))}
+    ${sec('games', gamesPanel())}`, top);
   moveTabInd(false);
   drawSub();
 }
@@ -307,7 +338,7 @@ function moveTabInd(animate){
   if(!animate) requestAnimationFrame(()=>requestAnimationFrame(()=>nav.classList.add('ready')));
 }
 // phone: the group's sections live in the bottom bar's sheet (the "Gruppo" item), not in a tab bar at the top
-const TAB_L = {over:'Panoramica',match:'Matchup',players:'Giocatori',tours:'Tornei'};
+const TAB_L = {over:'Panoramica',match:'Matchup',players:'Giocatori',tours:'Tornei',games:'Partite'};
 function drawSub(){ const box=document.getElementById('bmoreSub'); if(!box) return;
   box.innerHTML = `<div class="bsub-h">Sezioni del gruppo</div><div class="bsub">${Object.entries(TAB_L).map(([k,l])=>`<button type="button" data-gtab="${k}" aria-pressed="${F.tab===k}">${l}</button>`).join('')}</div>`;
   const lbl=document.querySelector('#bnMore .bn-sub'); if(lbl) lbl.textContent=TAB_L[F.tab]||''; }

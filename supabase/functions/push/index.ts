@@ -2,6 +2,8 @@
 //  1. Database Webhook on "tournaments" (insert/update): a friend saved a round of a live tournament → notify the other
 //     members of the group (only if the friend shares their tournaments).
 //  2. Cron every minute, body {"mode":"timer"}: a live round timer has just run out → notify its owner.
+//  3. Database Webhooks on "shared_games" and "shared_game_comments" (insert): a game of the simulator shared with the
+//     group → the other members; a comment on it → its author and the others who commented.
 // Secrets to set in Supabase (Edge Functions → Secrets): VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, VAPID_SUBJECT (mailto:…).
 // SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are provided by Supabase itself.
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
@@ -64,6 +66,29 @@ async function friendRound(rec: any, old: any) {
   });
 }
 
+// a game of the simulator shared with the group: the other members of the group
+async function sharedGame(rec: any) {
+  if (!rec?.group_code) return 0;
+  const [{ data: owner }, { data: members }] = await Promise.all([
+    db.from("profiles").select("display_name").eq("id", rec.user_id).maybeSingle(),
+    db.from("profiles").select("id").eq("group_code", rec.group_code).neq("id", rec.user_id)]);
+  const name = owner?.display_name || "Un amico";
+  return sendTo((members || []).map((m: any) => m.id), {
+    title: `🎴 ${name} ha condiviso una partita`, body: `${rec.title}${(rec.decks || []).filter(Boolean).length ? " · " + rec.decks.filter(Boolean).join(" contro ") : ""}`,
+    tag: `pr-game-${rec.id}`, url: `../poke-sim/?partita=${rec.id}`,
+  });
+}
+// a comment on a shared game: its author and whoever else commented it (not who wrote this comment)
+async function gameComment(rec: any) {
+  const { data: g } = await db.from("shared_games").select("id,user_id,title").eq("id", rec.game_id).maybeSingle();
+  if (!g) return 0;
+  const { data: others } = await db.from("shared_game_comments").select("user_id").eq("game_id", g.id);
+  const to = [...new Set([g.user_id, ...(others || []).map((x: any) => x.user_id)])].filter((u) => u !== rec.user_id);
+  const { data: who } = await db.from("profiles").select("display_name").eq("id", rec.user_id).maybeSingle();
+  const text = String(rec.text || ""), short = text.length > 120 ? text.slice(0, 117) + "…" : text;
+  return sendTo(to, { title: `💬 ${who?.display_name || "Un amico"} · ${g.title}`, body: short, tag: `pr-game-${g.id}-c`, url: `../poke-sim/?partita=${g.id}` });
+}
+
 async function timers() {
   const now = Date.now();
   const { data } = await db.from("tournaments").select("user_id,id,data").eq("data->>ongoing", "true");
@@ -92,5 +117,7 @@ Deno.serve(async (req) => {
   if (body.mode === "test") sent = await test(req);
   else if (body.mode === "timer") sent = await timers();
   else if (body.table === "tournaments" && (body.type === "INSERT" || body.type === "UPDATE")) sent = await friendRound(body.record, body.old_record);
+  else if (body.table === "shared_games" && body.type === "INSERT") sent = await sharedGame(body.record);
+  else if (body.table === "shared_game_comments" && body.type === "INSERT") sent = await gameComment(body.record);
   return new Response(JSON.stringify({ ok: true, ...report }), { headers: JSONH });
 });

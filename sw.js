@@ -70,7 +70,7 @@ self.addEventListener('push', e => {
   let d = {}; try { d = e.data ? e.data.json() : {}; } catch (_) {}
   e.waitUntil(self.registration.showNotification(d.title || 'Poke Report', { body: d.body || '', tag: d.tag, renotify: true,
     icon: 'assets/icon-192.png', badge: 'assets/favicon-64.png', vibrate: d.vibrate ? [300,120,300,120,600] : undefined,
-    data: { group: !!d.group, id: d.id } }));
+    data: { group: !!d.group, id: d.id, url: d.url } }));
 });
 // the app asks for the notification to be drawn (or redrawn)
 self.addEventListener('message', e => { if(e.data && e.data.type==='live-note') e.waitUntil(show(e.data.opts)); });
@@ -88,6 +88,9 @@ self.addEventListener('notificationclick', e => {
     return;
   }
   n.close();
+  // a page to open (a shared game of the simulator: ../poke-sim/?partita=…), next to the site
+  if(d.url){ const u=new URL(d.url, self.registration.scope).href; e.waitUntil((async()=>{ const all=await self.clients.matchAll({type:'window', includeUncontrolled:true}); const c=all.find(w=>w.url.startsWith(self.registration.scope));
+    if(c){ await c.focus(); if(c.navigate){ try{ await c.navigate(u); return; }catch(_){} } } await self.clients.openWindow(u); })()); return; }
   if(d.group){ e.waitUntil((async()=>{ const all=await self.clients.matchAll({type:'window', includeUncontrolled:true}); const c=all.find(w=>w.url.startsWith(self.registration.scope));
     if(c){ await c.focus(); c.navigate && c.navigate(self.registration.scope+'#gruppo').catch(()=>{}); return; } await self.clients.openWindow(self.registration.scope+'#gruppo'); })()); return; }   // a friend's round
   e.waitUntil(openApp(d.id));
