@@ -7,7 +7,7 @@ Quando un punto si chiude, lo si sposta in fondo tra i **Fatti**, con la data. G
 **da fare**, **in corso**, **in pausa** (fermo per scelta), **serve una prova** (pronto, manca un test sul telefono o
 una partita), **da decidere**.
 
-Ultimo aggiornamento: 2026-12-16
+Ultimo aggiornamento: 2026-12-17
 
 ## Poke Report
 
@@ -15,7 +15,6 @@ Ultimo aggiornamento: 2026-12-16
 |---|---|---|---|
 | 5 | **App Android vera**: il sito pubblicato dentro un'app, con il round nella notifica, l'allarme di fine round, l'accesso dal link della mail e la firma fissa. | serve una prova | La 0.3 è pubblicata il 16/12 (release `app-v0.3`, link fisso `releases/latest/download/poke-report.apk`); accesso provato sul telefono. Prossimo passo: provare notifica, pausa e allarme a schermo spento in un torneo vero, poi girare il link al gruppo. |
 | 6 | **Torneo live: round previsti e record per il top cut.** | serve una prova | Fatto il 9/12: giocatori, round svizzeri e top cut si inseriscono (all’inizio o durante il torneo), perché li annuncia l’organizzatore; il sito dice a che round sei, quanti punti bastano di solito (stima da tornei svizzeri simulati di quella grandezza) e quanti ne mancano, anche nel riquadro della Home. Prossimo passo: provarlo in un torneo vero e confrontare la soglia con il top cut reale. |
-| 13 | **Pulizia dei rami su GitHub** e prima versione del sito salvata come etichetta `v1`. | da fare | Da fare a mano su GitHub (da qui GitHub non lo permette): Releases → Draft a new release → tag `v1` con target il ramo `site-v1` (commit `d144e34`), titolo "Prima versione del sito Poke Report"; poi cancellare i rami `site-v1`, `bozza-app-android`, `bozza-banner-novita`, `bozza-login-app`, `bozza-login-codice`, `bozza-login-ritorno`, `bozza-meta-fonti`, `bozza-meta-ordine`, `bozza-barra-menu`, `bozza-torneo-live`. |
 
 ## Simulatore e bot
 
@@ -31,6 +30,7 @@ In pausa dal 2026-12-08: per ora si lavora su Poke Report.
 
 ## Fatti
 
+- 2026-12-17 · Prima versione del sito salvata come etichetta `v1` (release su GitHub) e rami di prova già uniti cancellati: resta solo main.
 - 2026-12-14 · Meta riordinata in quattro schede visibili (Archetipi, Tornei, Carte, Tendenze) su telefono e computer; fonte e periodo solo dove servono; elenco dei Regional da aprire come gli altri tornei.
 - 2026-12-13 · Meta: fonti Regional, Online e City League giapponesi con periodo 7/15/30 giorni; ricerca per carta con % d'uso, archetipi che la giocano e liste; torneo aperto sulla stessa pagina con classifica, liste in testo o immagine unica, apertura nel creatore di mazzi e copia.
 - 2026-12-10 · Simulatore: look di Poke Report con tema chiaro e scuro condiviso, campo unico come un tappetino (lo Stadio colora il terreno), panchina fino a 8, scelte sulle carte assegnate divise per Pokémon, resoconto della partita in PDF e note dei mazzi salvate nell'account.
