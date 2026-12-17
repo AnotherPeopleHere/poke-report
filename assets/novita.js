@@ -11,6 +11,9 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 
 // newest first
 const NEWS = [
+  { id:'2026-12-17-partite-condivise', date:'2026-12-17', big:true, title:'Partite condivise con il gruppo',
+    text:'Nel simulatore, dal menu ⋯, puoi condividere una partita con il tuo gruppo. Gli amici la trovano in Gruppo → Partite, la rivedono mossa per mossa, lasciano commenti sulle mosse e possono riprenderla con “Gioca da qui”. Ti arriva una notifica quando qualcuno condivide una partita o commenta la tua.',
+    go:{ href:'../poke-sim/', label:'Apri il simulatore' } },
   { id:'2026-12-16-app-android', date:'2026-12-16', big:true, title:'L’app per Android',
     text:'Poke Report ora è anche un’app: il timer del round resta nella notifica e suona anche con il telefono bloccato. Quando esce una versione nuova, te lo dice l’app.',
     go:{ href:'https://github.com/AnotherPeopleHere/poke-report/releases/latest/download/poke-report.apk', label:'Scarica l’app', web:true } },
