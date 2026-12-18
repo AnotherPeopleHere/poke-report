@@ -2019,7 +2019,7 @@ nav.tabs > .seg-ind{border-radius:8px}
 /* Novità del sito: the button next to the “?”, and the list */
 .news-btn{display:grid;place-items:center;padding:0;color:var(--accent)}
 .news-btn .i{width:17px;height:17px}
-@media (max-width:760px){ header.site .news-btn{margin-left:auto} header.site .news-btn + .tour-btn{margin-left:0} }
+@media (max-width:760px){ header.site .tour-btn{margin-left:0} header.site #tourBtn{margin-left:auto} }
 .nv-list{display:flex;flex-direction:column;gap:10px;margin-top:14px}
 .nv-e{border:1px solid var(--line);background:var(--sunk);border-radius:14px;padding:12px 14px}
 .nv-e.fresh{border-color:color-mix(in srgb,var(--accent) 55%,var(--line));background:color-mix(in srgb,var(--accent) 7%,var(--sunk))}
@@ -2193,8 +2193,12 @@ header.site .tour-btn.new::after{background:var(--yel);box-shadow:0 0 0 2px var(
 @media (min-width:761px) and (max-width:1499px){ header.site .brand small{display:none} }
 @media (min-width:761px) and (max-width:1199px){
   header.site .sitenav{order:3;width:100%;margin-right:0}
-  header.site #acct{margin-left:auto}
+  header.site #acct{margin-left:0}
 }
+/* the buttons on the right of the header, together: the guide (the first of them) takes the free space */
+@media (min-width:761px){ header.site #tourBtn{margin-left:auto} }
+@media (min-width:1200px) and (max-width:1499px){ header.site{column-gap:10px} header.site .sitenav a{padding-left:9px;padding-right:9px}
+  header.site button.sync.has-av{padding:3px} header.site button.sync.has-av > span:not(.av){display:none} }   /* only the photo of the profile: its name is in the menu */
 /* phone: like the draft. Title with a short subtitle; when signed in the account is only the round avatar */
 @media (max-width:760px){
   header.site .brand > div:last-child{min-width:0}
@@ -2202,7 +2206,7 @@ header.site .tour-btn.new::after{background:var(--yel);box-shadow:0 0 0 2px var(
   header.site .brand small{display:block;font-size:11px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   header.site .sm-tcg{display:none}
   header.site button.sync.has-av{padding:0;background:none;border-radius:50%;flex:none}
-  header.site button.sync.has-av > span{display:none}
+  header.site button.sync.has-av > span:not(.av){display:none}
   header.site button.sync.has-av .av{width:38px!important;height:38px!important;font-size:15px!important;border:2px solid #fff;box-shadow:0 2px 0 var(--accent-2)}
   header.site button.sync.has-av .av img{width:100%;height:100%;border-radius:50%;object-fit:cover}
 }

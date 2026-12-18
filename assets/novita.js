@@ -82,6 +82,8 @@ bug.type='button'; bug.id='bugBtn'; bug.className='tour-btn bug-btn'; bug.title=
 bug.innerHTML='<svg class="i"><use href="#i-bug"/></svg>';
 head.insertBefore(bug, btn);
 bug.addEventListener('click',()=>App.report && App.report());
+// order on the right of the header, from the right: profile, news, report a problem, guide
+{ const acct=document.getElementById('acct'), q=document.getElementById('tourBtn'); [q, bug, btn, acct].forEach(e=>{ if(e) head.appendChild(e); }); }
 function mark(){ btn.classList.toggle('new', unseen().length>0); }
 mark();
 btn.addEventListener('click',()=>open(false));
