@@ -442,7 +442,7 @@ function settingsHtml(){
 }
 function bindSettings(){
   $('#pfTheme').addEventListener('click',e=>{ const b=e.target.closest('[data-theme-set]'); if(!b) return; ls.set('hub.theme',b.dataset.themeSet); applyTheme(b.dataset.themeSet); });
-  $('#pfIntro').addEventListener('change',e=>ls.set('pr.noIntro',!e.target.checked));
+  $('#pfIntro').addEventListener('change',e=>{ ls.set('pr.noIntro',!e.target.checked); if(e.target.checked){ try{ localStorage.removeItem('pr.wallDay'); }catch(_){} App.toast('La rivedi alla prossima apertura del sito'); } });   // switched on: shown again at the next opening
   $('#pfLang').addEventListener('click',e=>{ const b=e.target.closest('[data-lang-set]'); if(!b||!App.setLang) return; App.setLang(b.dataset.langSet); $('#pfLang').querySelectorAll('[data-lang-set]').forEach(x=>x.setAttribute('aria-pressed',x===b)); });
   $('#pfLevel').addEventListener('click',e=>{ const b=e.target.closest('[data-lv-set]'); if(!b||!App.setLevel) return; App.setLevel(b.dataset.lvSet, false);
     $('#pfLevel').querySelectorAll('[data-lv-set]').forEach(x=>x.setAttribute('aria-pressed',x===b)); $('#pfLang').querySelectorAll('[data-lang-set]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.langSet===App.lang()));

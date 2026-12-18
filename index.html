@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Press+Start+2P&display=swap">
-<link rel="stylesheet" id="mainCss" href="assets/style.css?v=2026-12-18.9">
+<link rel="stylesheet" id="mainCss" href="assets/style.css?v=2026-12-18.10">
 </head>
 <body>
 <!-- opening animation: the Pokédex closed like a red wall; a white Pokéball is drawn around the blue sphere, turns and opens,
@@ -369,14 +369,19 @@
    or switched off in the profile, the wall only fades. To remove it, delete .wallboot from the #boot element above. */
 function dexOpen(){
   const b=document.getElementById('boot'); if(!b) return;
-  const done=()=>{ if(b.classList.contains('gone')) return; b.classList.add('gone'); setTimeout(()=>b.remove(),320); };
+  // the day is marked as seen only when the animation ends or is skipped: a reload in the middle (a new version of the
+  // site, the app that reopens) does not use it up. A new key: the old animation of today does not count
+  const DAY='pr.wallDay', today=new Date().toISOString().slice(0,10);
+  let played=false;
+  const done=()=>{ if(b.classList.contains('gone')) return; if(played) try{ localStorage.setItem(DAY,today); }catch(_){}
+    b.classList.add('gone'); setTimeout(()=>b.remove(),320); };
   if(!b.classList.contains('wallboot')) return b.remove();
   try{ if(localStorage.getItem('pr.noIntro')==='true') return done(); }catch(_){}
   let seen=false, who='';
-  try{ const today=new Date().toISOString().slice(0,10), last=localStorage.getItem('pr.dexDay'); seen=!!last; if(last===today) return done();
-    localStorage.setItem('pr.dexDay',today); who=localStorage.getItem('pr.who')||''; }catch(_){}
+  try{ const last=localStorage.getItem(DAY); seen=!!(last || localStorage.getItem('pr.dexDay')); if(last===today) return done();
+    who=localStorage.getItem('pr.who')||''; }catch(_){}
   if(matchMedia('(prefers-reduced-motion: reduce)').matches || !b.animate) return done();
-  b.addEventListener('click',done,{once:true}); b.classList.add('run');
+  played=true; b.addEventListener('click',done,{once:true}); b.classList.add('run');
   const $=s=>b.querySelector(s), R=s=>{ const e=document.querySelector(s); return e && e.getBoundingClientRect(); };
   const wait=ms=>new Promise(r=>setTimeout(r,ms)), alive=()=>!b.classList.contains('gone');
   const go=(el,k,o)=>el.animate(k,{fill:'forwards',...o});
@@ -421,7 +426,7 @@ function dexOpen(){
 /* Load the data files, expose them to the app as JSON script blocks, then start the app scripts in order. */
 (async function(){
   const files = {cardData:'cards.json', sampleData:'sample.json', metaData:'meta.json', tourData:'tourneys.json', newsData:'news.json', coachData:'coaches.json', recoData:'reco.json', snapData:'snap.json', namesData:'names.json', dexData:'pokedex.json'};
-  const BUILD='2026-12-18.9'; window.PR_BUILD=BUILD;               // bump on every change to assets/ so browsers load the new files
+  const BUILD='2026-12-18.10'; window.PR_BUILD=BUILD;               // bump on every change to assets/ so browsers load the new files
   // the stylesheet follows BUILD too: if its ?v= in the <head> was not bumped with it, load it again with BUILD
   { const css=document.getElementById('mainCss'); if(css && !css.href.endsWith('v='+BUILD)) css.href='assets/style.css?v='+BUILD; }
   const v = Math.floor(Date.now()/36e5);
