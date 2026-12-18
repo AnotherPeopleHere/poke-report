@@ -5,6 +5,8 @@
 //  3. Database Webhooks on "shared_games" and "shared_game_comments" (insert): a game of the simulator shared with the
 //     group → the other members; a comment on it → its author and the others who commented.
 // Secrets to set in Supabase (Edge Functions → Secrets): VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, VAPID_SUBJECT (mailto:…).
+// For the Android app (Firebase Cloud Messaging): FCM_SERVICE_ACCOUNT, the whole JSON of the service account key of the
+// Firebase project. The phones with the app are in push_subscriptions too, with endpoint "fcm:<token>".
 // SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are provided by Supabase itself.
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 import webpush from "npm:web-push@3.6.7";
@@ -20,6 +22,36 @@ try {
   if (!pub || !priv) throw new Error("mancano i secrets VAPID_PUBLIC_KEY o VAPID_PRIVATE_KEY");
   webpush.setVapidDetails(subj || "mailto:poke-report@example.com", pub, priv); vapidOk = true;
 } catch (e) { vapidError = String(e && (e as Error).message || e); console.error("VAPID non configurato:", vapidError); }
+
+// ---------- Firebase Cloud Messaging (the Android app): an access token from the service account, then one message per phone
+let fcmAcc: { project: string; email: string; key: string } | null = null, fcmError = "";
+try { const j = JSON.parse(Deno.env.get("FCM_SERVICE_ACCOUNT") || "null"); if (j) fcmAcc = { project: j.project_id, email: j.client_email, key: j.private_key }; }
+catch (e) { fcmError = "FCM_SERVICE_ACCOUNT non è un JSON valido"; console.error(fcmError); }
+let fcmTok = { value: "", until: 0 };
+const b64u = (b: ArrayBuffer | Uint8Array | string) => { const u = typeof b === "string" ? new TextEncoder().encode(b) : new Uint8Array(b);
+  let s = ""; u.forEach((x) => s += String.fromCharCode(x)); return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); };
+async function fcmAccess(): Promise<string> {
+  if (fcmTok.value && Date.now() < fcmTok.until) return fcmTok.value;
+  const now = Math.floor(Date.now() / 1000), head = b64u(JSON.stringify({ alg: "RS256", typ: "JWT" }));
+  const claim = b64u(JSON.stringify({ iss: fcmAcc!.email, scope: "https://www.googleapis.com/auth/firebase.messaging", aud: "https://oauth2.googleapis.com/token", iat: now, exp: now + 3600 }));
+  const pem = fcmAcc!.key.replace(/-----[^-]+-----/g, "").replace(/\s+/g, ""), der = Uint8Array.from(atob(pem), (c) => c.charCodeAt(0));
+  const key = await crypto.subtle.importKey("pkcs8", der, { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["sign"]);
+  const sig = await crypto.subtle.sign("RSASSA-PKCS1-v1_5", key, new TextEncoder().encode(`${head}.${claim}`));
+  const r = await fetch("https://oauth2.googleapis.com/token", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({ grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer", assertion: `${head}.${claim}.${b64u(sig)}` }) });
+  const j = await r.json(); if (!j.access_token) throw new Error("token Firebase: " + JSON.stringify(j).slice(0, 200));
+  fcmTok = { value: j.access_token, until: Date.now() + (j.expires_in - 120) * 1000 }; return fcmTok.value;
+}
+// true = sent; "gone" = the app was removed or the token changed (the row is deleted)
+async function sendFcm(token: string, payload: Record<string, unknown>): Promise<true | "gone"> {
+  const data: Record<string, string> = {}; for (const [k, v] of Object.entries(payload)) if (v !== undefined && v !== null) data[k] = String(v);
+  const r = await fetch(`https://fcm.googleapis.com/v1/projects/${fcmAcc!.project}/messages:send`, { method: "POST",
+    headers: { Authorization: "Bearer " + await fcmAccess(), "Content-Type": "application/json" },
+    body: JSON.stringify({ message: { token, data, android: { priority: "HIGH", ttl: "3600s" } } }) });
+  if (r.ok) return true;
+  const t = await r.text(); if (r.status === 404 || /UNREGISTERED|registration-token-not-registered/.test(t)) return "gone";
+  throw Object.assign(new Error(t.slice(0, 300)), { statusCode: r.status });
+}
 
 const RES: Record<string, string> = { W: "vinto", L: "perso", T: "pareggiato" };
 function roundRes(x: any): string {
@@ -37,7 +69,17 @@ async function sendTo(userIds: string[], payload: Record<string, unknown>) {
   report.phones += (subs || []).length;
   let sent = 0;
   for (const s of subs || []) {
-    try { await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, JSON.stringify(payload), { TTL: 3600, urgency: "high" }); sent++; report.sent++; }
+    // a phone with the Android app: Firebase. The end of the round is not sent there: the app rings its own alarm.
+    if (s.endpoint.startsWith("fcm:")) {
+      if (payload.app === false) { report.phones--; continue; }
+      if (!fcmAcc) { report.failed++; report.errors.push("app: " + (fcmError || "manca il secret FCM_SERVICE_ACCOUNT")); continue; }
+      try { const r = await sendFcm(s.endpoint.slice(4), payload);
+        if (r === "gone") { report.failed++; await db.from("push_subscriptions").delete().eq("endpoint", s.endpoint); } else { sent++; report.sent++; } }
+      catch (e: any) { report.failed++; const msg = `app ${e?.statusCode || ""} ${e?.message || e}`.trim(); report.errors.push(msg); console.error("invio all'app fallito:", msg); }
+      continue;
+    }
+    if (!vapidOk) { report.failed++; report.errors.push("VAPID: " + vapidError); continue; }
+    try { await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, JSON.stringify({ ...payload, app: undefined }), { TTL: 3600, urgency: "high" }); sent++; report.sent++; }
     catch (e: any) {
       report.failed++; const msg = `${e?.statusCode || ""} ${e?.body || e?.message || e}`.trim(); report.errors.push(msg); console.error("invio fallito:", msg, s.endpoint.slice(0, 60));
       if (e && (e.statusCode === 404 || e.statusCode === 410)) await db.from("push_subscriptions").delete().eq("endpoint", s.endpoint);   // the phone unsubscribed
@@ -97,7 +139,7 @@ async function timers() {
     const tm = r.data?.timer; if (!tm || !tm.run || !tm.end) continue;
     console.log("timer in corso:", r.id, "scade tra", Math.round((tm.end - now) / 1000), "s");
     if (tm.end <= now && tm.end > now - 65000) {   // ran out during the last minute (the cron runs every minute)
-      sent += await sendTo([r.user_id], { title: `⏰ Tempo scaduto · Round ${(r.data.rounds || []).length + 1}`, body: `${r.data.name}: si gioca il tempo supplementare. Tocca per segnare il round.`, tag: `pr-live-end-${r.id}`, id: r.id, vibrate: true });
+      sent += await sendTo([r.user_id], { title: `⏰ Tempo scaduto · Round ${(r.data.rounds || []).length + 1}`, body: `${r.data.name}: si gioca il tempo supplementare. Tocca per segnare il round.`, tag: `pr-live-end-${r.id}`, id: r.id, vibrate: true, app: false });
     }
   }
   return sent;
@@ -111,7 +153,7 @@ const JSONH = { ...CORS, "Content-Type": "application/json" };
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   report.sent = 0; report.failed = 0; report.phones = 0; report.errors = [];
-  if (!vapidOk) return new Response(JSON.stringify({ ok: false, error: "VAPID: " + vapidError }), { status: 200, headers: JSONH });
+  if (!vapidOk && !fcmAcc) return new Response(JSON.stringify({ ok: false, error: "VAPID: " + vapidError }), { status: 200, headers: JSONH });
   let body: any = {}; try { body = await req.json(); } catch (_) {}
   let sent = 0;
   if (body.mode === "test") sent = await test(req);
