@@ -11,6 +11,8 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 
 // newest first
 const NEWS = [
+  { id:'2026-12-18-app-file', date:'2026-12-18', title:'L’app si aggiorna: Scarica e Condividi',
+    text:'Nell’app Android ora funzionano Scarica e Condividi: immagini delle liste, riepiloghi dei tornei, registri e PDF del simulatore. I file finiscono in Download/Poke Report. Il tasto Indietro chiude prima le finestre aperte, non l’app.' },
   { id:'2026-12-17-partite-condivise', date:'2026-12-17', big:true, title:'Partite condivise con il gruppo',
     text:'Nel simulatore, dal menu ⋯, puoi condividere una partita con il tuo gruppo. Gli amici la trovano in Gruppo → Partite, la rivedono mossa per mossa, lasciano commenti sulle mosse e possono riprenderla con “Gioca da qui”. Ti arriva una notifica quando qualcuno condivide una partita o commenta la tua.',
     go:{ href:'../poke-sim/', label:'Apri il simulatore' } },
