@@ -29,8 +29,8 @@ language sql stable security definer set search_path = public as $$
   select exists (select 1 from public.group_members a join public.group_members b on a.code = b.code
                  where a.user_id = auth.uid() and b.user_id = other)
 $$;
-revoke all on function public.my_groups() from public;
-revoke all on function public.shares_group(uuid) from public;
+revoke all on function public.my_groups() from public, anon;
+revoke all on function public.shares_group(uuid) from public, anon;
 grant execute on function public.my_groups() to authenticated;
 grant execute on function public.shares_group(uuid) to authenticated;
 
@@ -60,7 +60,7 @@ begin
   update public.profiles set group_code = c, updated_at = now() where id = auth.uid();
   return query select g.code, g.name, made from public.groups g where g.code = c;
 end $$;
-revoke all on function public.join_group(text, text) from public;
+revoke all on function public.join_group(text, text) from public, anon;
 grant execute on function public.join_group(text, text) to authenticated;
 
 -- the group shown is always one of yours: writing a new code in the profile (as the site did before) joins that group too
