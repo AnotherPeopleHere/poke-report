@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "975469060165",
+    "project_id": "poke-report",
+    "storage_bucket": "poke-report.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:975469060165:android:6ea54470c62d1aea21432c",
+        "android_client_info": {
+          "package_name": "io.github.anotherpeoplehere.pokereport"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDeYaHv5n5WZxDxEUPBMKAyIZxUiuWOhuk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
