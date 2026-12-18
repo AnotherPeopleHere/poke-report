@@ -1,6 +1,22 @@
 [
  {
   "date": "2026-12",
+  "cat": "Prodotti",
+  "title": "Stacking Tins della serie Megaevoluzione a marzo",
+  "summary": "Il 6 marzo escono tre nuove Stacking Tins a 14,99 dollari l'una, ciascuna con tre buste e due fogli di adesivi. Le grafiche mostrano gruppi di Pokémon Mega, guidati da Mega Gengar, Mega Lucario e Mega Diancie.",
+  "source": "PokéBeach",
+  "url": "https://www.pokebeach.com/2026/12/mega-evolution-tcg-stacking-tins-revealed-for-march"
+ },
+ {
+  "date": "2026-12",
+  "cat": "Prodotti",
+  "title": "Mega Lucario Z ex Premium Collection a marzo",
+  "summary": "Il 6 marzo esce la Mega Lucario Z ex Premium Collection a 39,99 dollari. Contiene otto buste e una nuova promo di Mega Lucario Z ex con illustrazione alternativa, anche in versione jumbo lenticolare.",
+  "source": "PokéBeach",
+  "url": "https://www.pokebeach.com/2026/12/mega-lucario-z-ex-premium-collection-revealed-for-march"
+ },
+ {
+  "date": "2026-12",
   "cat": "Digitale",
   "title": "Pocket: svelate tutte le 132 carte di “Legend of the Silver Ocean”",
   "summary": "Legend of the Silver Ocean, secondo set del nuovo blocco C del GCC Pokémon Pocket con protagonista Lugia ex, esce il 16 dicembre. Contiene 132 carte: 88 del set base e 44 rare segrete.",
@@ -142,21 +158,5 @@
   "summary": "Calvin Connor vince lo Special Event di Buenos Aires (553 giocatori) con Dragapult. In top 8 tre Dragapult, Festival Lead al secondo posto, poi Crustle, Alakazam Dudunsparce, Basic Box e Rocket's Mewtwo.",
   "source": "Limitless",
   "url": "https://limitlesstcg.com/tournaments/585"
- },
- {
-  "date": "2026-11",
-  "cat": "Espansioni",
-  "title": "Serie Pokémon ex★: tre set da 66 carte",
-  "summary": "Magma Heartbeat, Lightning Impact e Aurora Ripples, i tre set giapponesi che aprono la serie Pokémon ex★ il 21 maggio 2027, avranno 66 carte ciascuno nel set base, rare segrete escluse.",
-  "source": "PokéBeach",
-  "url": "https://www.pokebeach.com/2026/11/pokemon-ex%E2%98%85-series-set-sizes-revealed-a-return-to-huge-sets"
- },
- {
-  "date": "2026-11",
-  "cat": "Prodotti",
-  "title": "Prodotti Gold & Silver con la serie Pokémon ex★",
-  "summary": "In Giappone la serie Pokémon ex★ partirà il 21 maggio con tre set in contemporanea (Magma Heartbeat, Lightning Impact e Aurora Ripples). Insieme usciranno quattro Mini Collection File Set, sei Battle Start Deck e accessori a tema Gold & Silver con Meganium, Typhlosion e Feraligatr.",
-  "source": "PokéBeach",
-  "url": "https://www.pokebeach.com/2026/11/gold-silver-tcg-products-to-release-alongside-pokemon-ex%E2%98%85-series"
  }
 ]
