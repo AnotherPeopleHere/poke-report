@@ -6,6 +6,7 @@ import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Bundle;
 import androidx.activity.EdgeToEdge;
+import androidx.activity.OnBackPressedCallback;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 import com.getcapacitor.BridgeActivity;
@@ -15,10 +16,24 @@ public class MainActivity extends BridgeActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         registerPlugin(RoundTimerPlugin.class);
+        registerPlugin(FilesPlugin.class);
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         RoundTimer.channels(this);
         keepOpen(getIntent());
+        // the back button: first the site closes what is open (a window, a menu), then the previous page, then the app
+        // goes to the background (it keeps the round timer and the page as they are)
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                if (bridge == null || bridge.getWebView() == null) { moveTaskToBack(true); return; }
+                bridge.getWebView().evaluateJavascript("(function(){try{return !!(window.__prBack&&window.__prBack())}catch(e){return false}})()", v -> {
+                    if ("true".equals(v)) return;
+                    if (bridge.getWebView().canGoBack()) bridge.getWebView().goBack();
+                    else moveTaskToBack(true);
+                });
+            }
+        });
         if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
             ActivityCompat.requestPermissions(this, new String[] { Manifest.permission.POST_NOTIFICATIONS }, 1);
         }

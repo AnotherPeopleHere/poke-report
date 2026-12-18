@@ -5,9 +5,14 @@ Dentro l'app aggiunge le cose che il browser non garantisce:
 
 - la notifica del round in corso, con il conto alla rovescia che scorre anche ad app chiusa, e il pulsante Pausa / Avvia;
 - l'allarme di fine round, esatto, anche con il telefono in standby e senza internet;
-- dopo un riavvio del telefono l'allarme viene rimesso da solo.
+- dopo un riavvio del telefono l'allarme viene rimesso da solo;
+- i file: salvare un'immagine o un registro nella cartella Download/Poke Report, condividerli con le altre app, stampare o
+  salvare in PDF il resoconto del simulatore (il browser dentro l'app non sa scaricare file né aprire la condivisione);
+- il tasto Indietro: chiude prima la finestra o il menu aperto, poi torna alla pagina prima, poi mette l'app in secondo piano.
 
-Il sito parla con l'app da `assets/tlive.js` (`window.Capacitor.Plugins.RoundTimer`: `show`, `clear`, `pending`, `info`).
+Il sito parla con l'app da `assets/tlive.js` (`window.Capacitor.Plugins.RoundTimer`: `show`, `clear`, `pending`, `info`) e da
+`assets/core.js` (`window.Capacitor.Plugins.Files`: `save`, `share`, `print`; `window.__prBack` per il tasto Indietro); il
+simulatore fa lo stesso in `poke-sim/ui/app.js`. Con un'app vecchia senza `Files` il sito fa come nel browser.
 Il codice nativo è in `android/app/src/main/java/io/github/anotherpeoplehere/pokereport/`.
 
 Un APK nuovo serve solo quando cambia questa cartella. Quando succede, alzare `versionCode` e `versionName` in
