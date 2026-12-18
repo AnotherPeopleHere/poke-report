@@ -1,6 +1,6 @@
 {
-  "versionCode": 4,
-  "versionName": "0.4",
+  "versionCode": 5,
+  "versionName": "0.5",
   "apk": "https://github.com/AnotherPeopleHere/poke-report/releases/latest/download/poke-report.apk",
-  "note": "Novità: Scarica e Condividi funzionano (immagini delle liste, tornei, registri del simulatore, PDF) e il tasto Indietro chiude le finestre invece dell'app."
+  "note": "Novità: le notifiche del gruppo arrivano anche con l'app chiusa (round degli amici, partite condivise, commenti). Attivale dal profilo."
 }
