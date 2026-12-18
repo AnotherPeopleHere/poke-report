@@ -1,6 +1,7 @@
 -- Notifiche con l'app chiusa: incolla in Supabase → SQL Editor → New query → Run. Si può rieseguire.
 -- Each phone that allows notifications stores here its push "address" (endpoint and keys). Only its owner can read or change it;
 -- the Edge Function "push" reads them with the service role to send the notifications.
+-- The Android app saves here its Firebase token as endpoint "fcm:<token>" (p256dh and auth are just "fcm"): no change needed.
 create table if not exists public.push_subscriptions (
   user_id    uuid not null references auth.users(id) on delete cascade default auth.uid(),
   endpoint   text primary key,
