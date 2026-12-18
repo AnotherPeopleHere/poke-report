@@ -92,12 +92,12 @@ App.shareTournament = async (t, opts={}) => {
   try{ const c=await render(t); blob=await new Promise(ok=>c.toBlob(ok,'image/png'));
     const url=URL.createObjectURL(blob); document.getElementById('shPrev').innerHTML=`<img src="${url}" alt="Riepilogo del torneo ${esc(t.name)}">`; }
   catch(e){ console.error(e); document.getElementById('shPrev').innerHTML='<span class="src">Non sono riuscito a creare l’immagine.</span>'; return; }
-  const file=new File([blob], name, {type:'image/png'}), canShare=navigator.canShare && navigator.canShare({files:[file]});
+  const canShare=App.canShareFile(blob, name);
   const dl=document.getElementById('shDl'), go=document.getElementById('shGo'); dl.disabled=false; go.disabled=false;
   if(!canShare){ go.textContent='Scarica l’immagine'; dl.hidden=true; }
-  const download=()=>{ const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); a.remove(); };
+  const download=()=>App.saveFile(blob, name);
   dl.onclick=download;
-  go.onclick=async()=>{ if(!canShare) return download(); try{ await navigator.share({files:[file], title:t.name, text:`${t.name} · ${T.recStr(T.record(t))}`}); }catch(e){ if(e && e.name!=='AbortError') download(); } };
+  go.onclick=()=>{ if(!canShare) return download(); App.shareFile(blob, name, {title:t.name, text:`${t.name} · ${T.recStr(T.record(t))}`}); };
 };
 App.tournamentImage = render;
 })();

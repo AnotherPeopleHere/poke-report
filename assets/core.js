@@ -201,6 +201,34 @@ const App = window.App = {
   esc
 };
 
+/* ---------- files inside the Android app: the browser of the app cannot download a file nor open the share sheet, the app
+   does it (android-app: FilesPlugin). Outside the app (or an app too old for it) the browser does it as before. ---------- */
+App.nativeFiles = () => { const C=window.Capacitor; return C && C.isNativePlatform && C.isNativePlatform() && C.Plugins && C.Plugins.Files || null; };
+const b64Of = blob => new Promise((ok,ko)=>{ const r=new FileReader(); r.onload=()=>ok(String(r.result).split(',')[1]||''); r.onerror=ko; r.readAsDataURL(blob); });
+// save a file: Download/Poke Report on the phone, the downloads of the browser elsewhere
+App.saveFile = async (blob, name) => {
+  const F=App.nativeFiles();
+  if(F){ try{ const r=await F.save({data:await b64Of(blob), name, mime:blob.type||'application/octet-stream'}); App.toast(r && r.folder ? `Salvato nel telefono: ${r.folder}` : 'Fatto'); }
+    catch(e){ console.error(e); App.toast('Non sono riuscito a salvare il file'); } return; }
+  const a=document.createElement('a'), u=URL.createObjectURL(blob); a.href=u; a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u), 4000);
+};
+// the share sheet of the phone works for files (always in the app, in the browser when it can)
+App.canShareFile = (blob, name) => { if(App.nativeFiles()) return true; try{ return !!(navigator.canShare && navigator.canShare({files:[new File([blob], name, {type:blob.type})]})); }catch(_){ return false; } };
+App.shareFile = async (blob, name, {title='Poke Report', text}={}) => {
+  const F=App.nativeFiles();
+  if(F){ try{ await F.share({data:await b64Of(blob), name, mime:blob.type||'image/png', title, text}); }catch(e){ console.error(e); App.toast('Non sono riuscito ad aprire la condivisione'); } return; }
+  try{ await navigator.share({files:[new File([blob], name, {type:blob.type})], title, ...(text?{text}:{})}); }
+  catch(e){ if(e && e.name!=='AbortError') App.saveFile(blob, name); }
+};
+/* the back button of the Android app (android-app: MainActivity) asks this first: true = something was closed, the page stays */
+window.__prBack = () => {
+  const pop=document.querySelector('#nvBanner [data-nvb-x]'); if(pop){ pop.click(); return true; }
+  if(App.wheelBack && App.wheelBack()) return true;
+  const m=document.getElementById('bmore'); if(m && !m.hidden){ bmoreOpen(false); return true; }
+  const dl=[...document.querySelectorAll('dialog[open]')].pop(); if(dl){ dl.close(); return true; }
+  return false;
+};
+
 /* ---------- the simulator (../poke-sim/, same site): “Allenati” opens it with the two decks already chosen ----------
    me / opp: {kind:'arch', id} (the typical list of an archetype of the meta) or {name, cards:[card keys]}; opp may be null */
 App.train = (me, opp) => {

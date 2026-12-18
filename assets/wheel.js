@@ -111,6 +111,7 @@ ov.querySelector('.wh-c').addEventListener('click',hide);
 document.getElementById('whEdit').addEventListener('click',()=>{ hide(); setTimeout(()=>{ App.accountDialog(); const r=document.getElementById('pfBarRow'); if(r){ r.scrollIntoView({block:'center'}); r.classList.add('flash'); } },280); });
 ov.addEventListener('click',e=>{ if(e.target===ov) hide(); });
 document.addEventListener('keydown',e=>{ if(e.key==='Escape') hide(); });
+App.wheelBack = () => { if(!open) return false; hide(); return true; };   // the back button of the app (assets/core.js)
 // keyboard: the slices are reachable with Tab when the wheel is open
 ov.querySelectorAll('.wh-s').forEach((g,i)=>{ g.setAttribute('tabindex','0'); g.setAttribute('role','menuitem'); g.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); go(i); } }); });
 
