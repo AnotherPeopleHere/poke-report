@@ -17,27 +17,17 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Press+Start+2P&display=swap">
-<link rel="stylesheet" id="mainCss" href="assets/style.css?v=2026-12-18.7">
+<link rel="stylesheet" id="mainCss" href="assets/style.css?v=2026-12-18.8">
 </head>
 <body>
-<!-- opening animation: an original Pokédex-style device (drawn in CSS) that opens while the data loads, then zooms into its screen -->
-<div id="boot" class="boot dexboot" role="status" aria-live="polite">
-  <div class="dex" id="dex" aria-hidden="true">
-    <div class="dex-body">
-      <div class="dex-top"><span class="dex-lens"></span><span class="dex-led r"></span><span class="dex-led y"></span><span class="dex-led g"></span></div>
-      <div class="dex-bezel"><div class="dex-screen"><span class="dex-logo"></span><span class="dex-hello" id="dexHello"></span><span class="dex-scan"></span></div><span class="dex-dot"></span><span class="dex-grill"></span></div>
-      <div class="dex-ctrl"><span class="dex-btn"></span><span class="dex-pad"></span><span class="dex-cross"></span></div>
-    </div>
-    <div class="dex-hinge"></div>
-    <div class="dex-lid">
-      <div class="lid-in"><div class="lid-screen"><b>POKE REPORT</b><small>Standard 2026-27</small></div>
-        <div class="lid-keys"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-        <div class="lid-row"><span class="lid-w"></span><span class="lid-y"></span></div><div class="lid-row"><span class="lid-s"></span><span class="lid-s"></span></div></div>
-      <div class="lid-out"><span class="lid-emblem"></span></div>
-    </div>
-  </div>
-  <p id="bootMsg">Carico le carte…</p>
-  <span class="dex-skip">Tocca per saltare</span>
+<!-- opening animation: the Pokédex closed like a red wall; a white Pokéball is drawn around the blue sphere, turns and opens,
+     then the horizontal cut lights up and the two halves become the bars of the site (dexOpen, below) -->
+<div id="boot" class="boot wallboot" role="status" aria-live="polite">
+  <div class="w-top" aria-hidden="true"><span class="w-lens"></span><span class="w-dots"><i></i><i></i><i></i></span><div class="w-hello"><small>POKE REPORT</small><span id="dexHello"></span></div></div>
+  <div class="w-bot"><p id="bootMsg">Carico le carte…</p><span class="dex-skip">Tocca per saltare</span></div>
+  <i class="w-cut" aria-hidden="true"></i>
+  <svg class="w-ball" viewBox="-90 -90 180 180" aria-hidden="true"><g class="w-bt"><path pathLength="1" d="M-78 0A78 78 0 0 1 78 0"/><path pathLength="1" d="M-78 0H-50M50 0H78"/><path pathLength="1" d="M-50 0A50 50 0 0 1 50 0"/></g><g class="w-bb"><path pathLength="1" d="M-78 0A78 78 0 0 0 78 0"/><path pathLength="1" d="M-50 0A50 50 0 0 0 50 0"/></g></svg>
+  <div class="w-btn" aria-hidden="true"></div>
 </div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
@@ -374,37 +364,64 @@
 <script src="assets/vendor/supabase-2.118.0.js"></script>
 <script src="assets/config.js?v=2"></script>
 <script>
-/* Opening animation: the device opens, its screen lights up with a greeting, then zooms in on the site, at every opening;
-   a tap skips it; with "reduce motion" it only fades. To remove it, delete .dexboot from the #boot element above. */
+/* Opening animation (once a day): the red wall of the Pokédex, a white Pokéball drawn around the blue sphere that turns and
+   opens, the greeting, then the cut lights up and the halves become the bars of the site. A tap skips it; with "reduce motion",
+   or switched off in the profile, the wall only fades. To remove it, delete .wallboot from the #boot element above. */
 function dexOpen(){
   const b=document.getElementById('boot'); if(!b) return;
-  const done=()=>{ if(b.classList.contains('gone')) return; b.classList.add('gone'); setTimeout(()=>b.remove(),400); };
-  if(!b.classList.contains('dexboot')) return b.remove();
+  const done=()=>{ if(b.classList.contains('gone')) return; b.classList.add('gone'); setTimeout(()=>b.remove(),320); };
+  if(!b.classList.contains('wallboot')) return b.remove();
   try{ if(localStorage.getItem('pr.noIntro')==='true') return done(); }catch(_){}
-  let full=true, seen=false, who='';
-  // the animation with the greeting once a day (the first opening of the day); the other openings go straight to the site
+  let seen=false, who='';
   try{ const today=new Date().toISOString().slice(0,10), last=localStorage.getItem('pr.dexDay'); seen=!!last; if(last===today) return done();
     localStorage.setItem('pr.dexDay',today); who=localStorage.getItem('pr.who')||''; }catch(_){}
-  if(matchMedia('(prefers-reduced-motion: reduce)').matches) return done();
-  b.addEventListener('click',done,{once:true});
-  if(!full) b.classList.add('quick');
-  requestAnimationFrame(()=>b.classList.add('open'));
-  // favourite Pokémon (remembered from the profile) on the screen instead of the logo
-  try{ const m=JSON.parse(localStorage.getItem('pr.mon')||'null'); if(m && m.sd){ const lg=b.querySelector('.dex-logo'); lg.classList.add('mon');
-    lg.innerHTML=`<img src="https://play.pokemonshowdown.com/sprites/ani/${m.sd}.gif" alt="" onerror="this.onerror=null;this.src='https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${m.id}.png'">`; } }catch(_){}
-  const zoom=()=>{ b.classList.add('zoom'); setTimeout(done, 650); };
-  if(!full) return void setTimeout(zoom, 650);
-  // greeting typed on the screen, Game Boy style: "Bentornato, <name>" for signed-in users, "Benvenuto" the first time
-  const msg = who ? ['BENTORNATO,', who.toUpperCase()] : seen ? ['BENTORNATO!'] : ['BENVENUTO IN','POKE REPORT!'];
-  const el=document.getElementById('dexHello'), long=Math.max(...msg.map(x=>x.length));
-  el.style.setProperty('--n', Math.max(10, long));
-  setTimeout(()=>{ b.classList.add('hello'); let i=0; const all=msg.join('\n');
-    const t=setInterval(()=>{ i++; el.innerHTML='<span></span>'; el.firstChild.textContent=all.slice(0,i); if(i>=all.length){ clearInterval(t); setTimeout(zoom, 750); } }, 42); }, 1950);
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches || !b.animate) return done();
+  b.addEventListener('click',done,{once:true}); b.classList.add('run');
+  const $=s=>b.querySelector(s), R=s=>{ const e=document.querySelector(s); return e && e.getBoundingClientRect(); };
+  const wait=ms=>new Promise(r=>setTimeout(r,ms)), alive=()=>!b.classList.contains('gone');
+  const go=(el,k,o)=>el.animate(k,{fill:'forwards',...o});
+  // the lens and the lights where the header has them; on the computer (no bar at the bottom) the sphere becomes the lens
+  const vw=innerWidth, vh=innerHeight, h=R('header.site'), l=R('#hdLens'), d=R('header.site .dots');
+  let bar=R('.wbar'), f=R('#wfab'); const desk=!bar || !bar.height || !f || !f.width;
+  if(desk) f=l;
+  if(l) Object.assign($('.w-lens').style,{left:l.left+'px',top:l.top+'px',width:l.width+'px',height:l.height+'px',display:desk?'none':''});
+  if(d) Object.assign($('.w-dots').style,{left:d.left+'px',top:d.top+'px'});
+  // favourite Pokémon (remembered from the profile) in the sphere, as in the menu button and in the lens
+  try{ const m=JSON.parse(localStorage.getItem('pr.mon')||'null'); if(m && m.sd) $('.w-btn').innerHTML=`<img src="https://play.pokemonshowdown.com/sprites/ani/${m.sd}.gif" alt="" onerror="this.onerror=null;this.src='https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${m.id}.png'">`; }catch(_){}
+  (async()=>{
+    // the Pokéball drawn in white while the greeting is typed: "Bentornato, <name>" signed in, "Benvenuto" the first time
+    const msg = who ? 'BENTORNATO, '+who.toUpperCase() : seen ? 'BENTORNATO!' : 'BENVENUTO!';
+    [...b.querySelectorAll('.w-ball path')].forEach((p,i)=>go(p,[{strokeDashoffset:1},{strokeDashoffset:0}],{duration:560,delay:i*70,easing:'cubic-bezier(.5,0,.2,1)'}));
+    const el=document.getElementById('dexHello');
+    for(let i=1;i<=msg.length && alive();i++){ el.textContent=msg.slice(0,i); await wait(38); }
+    await wait(120); if(!alive()) return;
+    await go($('.w-ball'),[{transform:'rotate(0deg)'},{transform:'rotate(360deg)'}],{duration:700,easing:'cubic-bezier(.6,0,.25,1)'}).finished;
+    go($('.w-bt'),[{transform:'none',opacity:1},{transform:'translateY(-34px) rotate(-14deg)',opacity:0}],{duration:520,easing:'cubic-bezier(.2,.7,.3,1)'});
+    go($('.w-bb'),[{transform:'none',opacity:1},{transform:'translateY(34px) rotate(14deg)',opacity:0}],{duration:520,easing:'cubic-bezier(.2,.7,.3,1)'});
+    await wait(260); if(!alive()) return;
+    // the cut lights up from the middle to the edges
+    go($('.w-btn'),[{transform:'scale(1)'},{transform:'scale(1.12)'},{transform:'scale(.94)'},{transform:'scale(1)'}],{duration:420,easing:'ease-in-out'});
+    await go($('.w-cut'),[{transform:'scaleX(0)',opacity:1},{transform:'scaleX(1)',opacity:1}],{duration:420,easing:'cubic-bezier(.3,0,.2,1)'}).finished;
+    if(!alive()) return;
+    // the halves open into the bars: the top one becomes the header, the bottom one the bar of the phone (or leaves the screen)
+    const D=820, E='cubic-bezier(.75,0,.2,1)';
+    go($('.w-cut'),[{opacity:1,transform:'scaleX(1) scaleY(1)'},{opacity:0,transform:'scaleX(1) scaleY(6)'}],{duration:300,easing:'ease-out'});
+    go($('.w-hello'),[{opacity:1,transform:'none'},{opacity:0,transform:'translateY(-30px)'}],{duration:260});
+    go($('.dex-skip'),[{opacity:.75},{opacity:0}],{duration:200});
+    go($('.w-top'),[{height:vh/2+'px',borderRadius:'0',borderBottomWidth:'3px'},{height:(h?h.height:74)+'px',borderRadius:'0 0 26px 26px',borderBottomWidth:'0px'}],{duration:D,easing:E});
+    go($('.w-bot'),[{left:'0px',right:'0px',bottom:'0px',height:vh/2+'px',borderRadius:'0',borderTopWidth:'3px'},
+      desk?{left:'0px',right:'0px',bottom:-(vh/2+20)+'px',height:vh/2+'px',borderRadius:'0',borderTopWidth:'3px'}
+          :{left:bar.left+'px',right:(vw-bar.right)+'px',bottom:(vh-bar.bottom)+'px',height:bar.height+'px',borderRadius:'24px',borderTopWidth:'0px'}],{duration:D,easing:E});
+    if(f) await go($('.w-btn'),[{left:(vw/2-40)+'px',top:(vh/2-40)+'px',width:'80px',height:'80px',borderWidth:'5px'},
+      {left:f.left+'px',top:f.top+'px',width:f.width+'px',height:f.height+'px',borderWidth:desk?'3px':'4px'}],{duration:D,easing:E}).finished;
+    else await wait(D);
+    done();
+  })().catch(done);
 }
 /* Load the data files, expose them to the app as JSON script blocks, then start the app scripts in order. */
 (async function(){
   const files = {cardData:'cards.json', sampleData:'sample.json', metaData:'meta.json', tourData:'tourneys.json', newsData:'news.json', coachData:'coaches.json', recoData:'reco.json', snapData:'snap.json', namesData:'names.json', dexData:'pokedex.json'};
-  const BUILD='2026-12-18.7'; window.PR_BUILD=BUILD;               // bump on every change to assets/ so browsers load the new files
+  const BUILD='2026-12-18.8'; window.PR_BUILD=BUILD;               // bump on every change to assets/ so browsers load the new files
   // the stylesheet follows BUILD too: if its ?v= in the <head> was not bumped with it, load it again with BUILD
   { const css=document.getElementById('mainCss'); if(css && !css.href.endsWith('v='+BUILD)) css.href='assets/style.css?v='+BUILD; }
   const v = Math.floor(Date.now()/36e5);
