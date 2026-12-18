@@ -1,6 +1,6 @@
 {
-  "versionCode": 3,
-  "versionName": "0.3",
+  "versionCode": 4,
+  "versionName": "0.4",
   "apk": "https://github.com/AnotherPeopleHere/poke-report/releases/latest/download/poke-report.apk",
-  "note": "Se hai una versione di prova (0.1 o 0.2), disinstallala prima di installare questa."
+  "note": "Novità: Scarica e Condividi funzionano (immagini delle liste, tornei, registri del simulatore, PDF) e il tasto Indietro chiude le finestre invece dell'app."
 }
