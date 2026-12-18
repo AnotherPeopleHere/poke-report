@@ -11,6 +11,9 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 
 // newest first
 const NEWS = [
+  { id:'2026-12-18-gruppi', date:'2026-12-18', big:true, title:'Più gruppi, ognuno con il suo nome',
+    text:'Ora puoi stare in più gruppi, fino a 5: per esempio gli amici di sempre e la lega del giovedì. Nella pagina Gruppo scegli dal menu in alto quale guardare. Dal Profilo entri in un gruppo con il codice di un amico, ne crei uno nuovo, lo rinomini o ne esci. Quando condividi una partita dal simulatore scegli in quale gruppo mandarla.',
+    go:{ href:'#gruppo', label:'Apri il profilo', profile:true } },
   { id:'2026-12-18-app-push', date:'2026-12-18', title:'Notifiche dell’app, anche ad app chiusa',
     text:'Nell’app Android ora arrivano le notifiche del gruppo anche quando è chiusa: i round degli amici in torneo, le partite condivise e i commenti. Aggiorna l’app alla 0.5, poi attivale da Profilo → Notifiche con l’app chiusa e prova con il tasto Prova.' },
   { id:'2026-12-18-app-file', date:'2026-12-18', title:'L’app si aggiorna: Scarica e Condividi',
@@ -87,7 +90,7 @@ const entry = (n, fresh) => `<article class="nv-e${fresh?' fresh':''}">
   <div class="nv-m"><time datetime="${n.date}">${when(n.date)}</time>${fresh?'<span class="nv-new">Nuovo</span>':''}</div>
   <h3>${esc(n.title)}</h3><p>${esc(n.text)}</p>
   ${n.items?`<ul>${n.items.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
-  ${goOf(n)?`<a class="btn small${fresh?' primary':''}" href="${esc(n.go.href)}" data-nv-go>${esc(n.go.label)}</a>`:''}</article>`;
+  ${goOf(n)?`<a class="btn small${fresh?' primary':''}" href="${esc(n.go.href)}" data-nv-go${n.go.profile?' data-nv-prof':''}>${esc(n.go.label)}</a>`:''}</article>`;
 
 // onlyNew: the big news since the last visit (opened by itself), with a link to all the others
 function open(onlyNew){
@@ -104,7 +107,7 @@ document.addEventListener('click',e=>{
   if(!e.target.closest('#dlg2.nvdlg')) return;
   if(e.target.closest('[data-nv-bug]')){ $('#dlg2').close(); setTimeout(()=>App.report&&App.report(),300); return; }
   if(e.target.closest('[data-nv-all]')){ open(false); $('#dlg2Body').scrollTop=0; return; }
-  const a=e.target.closest('[data-nv-go]'); if(a && a.getAttribute('href').startsWith('#')) $('#dlg2').close();
+  const a=e.target.closest('[data-nv-go]'); if(a && a.getAttribute('href').startsWith('#')){ $('#dlg2').close(); if(a.hasAttribute('data-nv-prof')) setTimeout(()=>App.accountDialog&&App.accountDialog(), 300); }
 });
 App.news = () => open(false);
 
@@ -137,7 +140,7 @@ function banner(n){
   b.addEventListener('click',e=>{
     if(e.target===b || e.target.closest('[data-nvb-x]')){ close(); return; }   // tap outside the card closes it too
     if(e.target.closest('[data-nvb-all]')){ close(); open(false); return; }
-    const a=e.target.closest('[data-nvb-go]'); if(a){ if(!goOf(n)){ e.preventDefault(); open(false); } close(); }
+    const a=e.target.closest('[data-nvb-go]'); if(a){ if(!goOf(n)){ e.preventDefault(); open(false); } close(); if(n.go && n.go.profile) setTimeout(()=>App.accountDialog&&App.accountDialog(), 300); }
   });
 }
 let done=false;
