@@ -11,6 +11,8 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 
 // newest first
 const NEWS = [
+  { id:'2026-12-18-apertura', date:'2026-12-18', title:'Nuova apertura e barra in ordine',
+    text:'All’apertura il Pokédex è un muro rosso: una Pokéball si disegna attorno alla sfera azzurra, ruota e si apre, poi il muro si divide nelle barre del sito. Si vede una volta al giorno, si salta con un tocco e si spegne dal Profilo. Sul computer, nella barra in alto, guida, segnala, novità e profilo ora stanno in fila a destra.' },
   { id:'2026-12-18-gruppi', date:'2026-12-18', big:true, title:'Più gruppi, ognuno con il suo nome',
     text:'Ora puoi stare in più gruppi, fino a 5: per esempio gli amici di sempre e la lega del giovedì. Nella pagina Gruppo scegli dal menu in alto quale guardare. Dal Profilo entri in un gruppo con il codice di un amico, ne crei uno nuovo, lo rinomini o ne esci. Quando condividi una partita dal simulatore scegli in quale gruppo mandarla.',
     go:{ href:'#gruppo', label:'Apri il profilo', profile:true } },
