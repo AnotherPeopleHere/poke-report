@@ -269,8 +269,8 @@ function imagePanel(el, cards, title, sub){
     const url=URL.createObjectURL(blob), file=new File([blob],fileName(title),{type:'image/png'});
     el.querySelector('.ex-prev').innerHTML=`<img src="${url}" alt="Immagine del mazzo ${esc(title)}">`;
     const dl=el.querySelector('.ex-dl'); dl.disabled=false;
-    dl.addEventListener('click',()=>{ const a=document.createElement('a'); a.href=url; a.download=file.name; document.body.appendChild(a); a.click(); a.remove(); });
-    if(navigator.canShare && navigator.canShare({files:[file]})){ const sh=el.querySelector('.ex-share'); sh.hidden=false; sh.addEventListener('click',()=>navigator.share({files:[file],title}).catch(()=>{})); }
+    dl.addEventListener('click',()=>App.saveFile(blob, file.name));
+    if(App.canShareFile(blob, file.name)){ const sh=el.querySelector('.ex-share'); sh.hidden=false; sh.addEventListener('click',()=>App.shareFile(blob, file.name, {title})); }
     if(cards.some(k=>{ const c=BY_KEY.get(k); return c && !imOf(c); })) el.querySelector('.ex-msg').textContent='Alcune carte non hanno la scansione: compaiono con il nome.';
   }).catch(()=>{ el.querySelector('.ex-prev').innerHTML='<span class="hint">Non sono riuscito a creare l’immagine. Controlla la connessione e riprova.</span>'; });
 }
