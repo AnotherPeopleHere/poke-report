@@ -94,15 +94,29 @@ async function test(req: Request) {
   return sendTo([data.user.id], { title: "🔔 Prova riuscita", body: "Le notifiche di Poke Report arrivano anche con l'app chiusa.", tag: "pr-test" });
 }
 
+// who is in these groups (supabase/gruppi.sql), but `but`; before that file, who has the code in the profile
+async function membersOf(codes: string[], but: string): Promise<string[]> {
+  const gm = await db.from("group_members").select("user_id").in("code", codes);
+  if (!gm.error) return [...new Set((gm.data || []).map((m: any) => m.user_id))].filter((u) => u !== but);
+  const { data } = await db.from("profiles").select("id").in("group_code", codes).neq("id", but);
+  return (data || []).map((m: any) => m.id);
+}
+// whoever shares at least one group with this person (each one once)
+async function friendsOf(user: string, shown: string): Promise<string[]> {
+  const mine = await db.from("group_members").select("code").eq("user_id", user);
+  const codes = !mine.error && mine.data?.length ? mine.data.map((m: any) => m.code) : [shown];
+  return membersOf(codes, user);
+}
+
 async function friendRound(rec: any, old: any) {
   const t = rec?.data || {}, before = (old?.data?.rounds || []).length, n = (t.rounds || []).length;
   if (!t.ongoing || n <= before) return 0;
   const { data: owner } = await db.from("profiles").select("display_name,group_code,share_stats").eq("id", rec.user_id).maybeSingle();
   if (!owner || !owner.group_code || owner.share_stats === false) return 0;
-  const { data: members } = await db.from("profiles").select("id").eq("group_code", owner.group_code).neq("id", rec.user_id);
+  const members = await friendsOf(rec.user_id, owner.group_code);
   const x = t.rounds[n - 1], q = roundRes(x), name = owner.display_name || "Un amico";
   const what = x.bye ? "BYE" : x.id ? "ID" : RES[q] || "giocato";
-  return sendTo((members || []).map((m: any) => m.id), {
+  return sendTo(members, {
     title: `● ${name} è in diretta`, tag: `pr-friend-${rec.id}`, group: true,
     body: `${t.name}: round ${n} ${what}${x.opp && !x.bye ? " contro " + x.opp : ""} (${record(t)})`,
   });
@@ -111,11 +125,11 @@ async function friendRound(rec: any, old: any) {
 // a game of the simulator shared with the group: the other members of the group
 async function sharedGame(rec: any) {
   if (!rec?.group_code) return 0;
-  const [{ data: owner }, { data: members }] = await Promise.all([
+  const [{ data: owner }, members] = await Promise.all([
     db.from("profiles").select("display_name").eq("id", rec.user_id).maybeSingle(),
-    db.from("profiles").select("id").eq("group_code", rec.group_code).neq("id", rec.user_id)]);
+    membersOf([rec.group_code], rec.user_id)]);
   const name = owner?.display_name || "Un amico";
-  return sendTo((members || []).map((m: any) => m.id), {
+  return sendTo(members, {
     title: `🎴 ${name} ha condiviso una partita`, body: `${rec.title}${(rec.decks || []).filter(Boolean).length ? " · " + rec.decks.filter(Boolean).join(" contro ") : ""}`,
     tag: `pr-game-${rec.id}`, url: `../poke-sim/?partita=${rec.id}`,
   });

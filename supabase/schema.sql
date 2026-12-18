@@ -1,4 +1,5 @@
 -- Poke Report database: run once in Supabase → SQL Editor → New query → Run.
+-- Se c'è già supabase/gruppi.sql (più gruppi per persona), dopo aver rieseguito questo file riesegui anche quello.
 -- Safe to run again: it only creates what is missing and replaces the policies.
 
 create table if not exists public.profiles (

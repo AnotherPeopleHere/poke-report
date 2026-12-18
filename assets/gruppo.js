@@ -18,7 +18,7 @@ async function load(){
   if(!App.sb){ state('<div class="empty-state"><b>Il gruppo non è ancora attivo</b>Serve l’accesso con l’account per condividere i risultati con gli amici.</div>'); return; }
   if(!App.Store.user){ state('<div class="empty-state"><b>Accedi per vedere il gruppo</b>Entra con la tua email, poi inserisci lo stesso codice gruppo dei tuoi amici.<br><br><button class="btn primary" type="button" data-acct>Accedi</button></div>'); return; }
   const p = App.Store.profile || {};
-  if(!p.group_code){ state('<div class="empty-state"><b>Non sei ancora in un gruppo</b>Scegli un codice (es. “amici-pokemon-torino”) e condividilo con i tuoi amici: chi lo inserisce entra nel gruppo.<br><br><button class="btn primary" type="button" data-acct>Imposta il codice gruppo</button></div>'); return; }
+  if(!p.group_code){ state('<div class="empty-state"><b>Non sei ancora in un gruppo</b>Scegli un codice (es. “amici-pokemon-torino”) e condividilo con i tuoi amici: chi lo inserisce entra nel gruppo.<br><br><button class="btn primary" type="button" data-acct>Entra in un gruppo</button></div>'); return; }
   if(loading) return; loading = true;
   if(!cache) state('<p class="src">Carico il gruppo…</p>');
   try{ cache = await App.Store.group();
@@ -34,7 +34,7 @@ async function load(){
 // itself: it is read by the simulator when one is opened). null: the tables are not there yet (partite.sql not run)
 async function sharedGames(){
   try{
-    const g = await App.sb.from('shared_games').select('id,user_id,title,description,decks,result,notes,created_at').order('created_at',{ascending:false}).limit(60);
+    const g = await App.sb.from('shared_games').select('id,user_id,title,description,decks,result,notes,created_at').eq('group_code', App.Store.profile.group_code).order('created_at',{ascending:false}).limit(60);
     if(g.error) throw g.error;
     const ids = (g.data||[]).map(x=>x.id), n = {};
     if(ids.length){ const c = await App.sb.from('shared_game_comments').select('game_id').in('game_id', ids); (c.data||[]).forEach(x=>{ n[x.game_id]=(n[x.game_id]||0)+1; }); }
@@ -138,6 +138,12 @@ setInterval(()=>{ if(App.page==='gruppo' && !rtOn && !document.hidden && cache) 
 setInterval(()=>{ document.querySelectorAll('.gl-tm').forEach(e=>{ e.textContent='⏱ '+tmFmt(Math.max(0,+e.dataset.end-Date.now())); }); }, 1000);
 
 /* ---------- render ---------- */
+// the group shown: a menu when there are more (supabase/gruppi.sql), otherwise its name
+function gsel(code, n){
+  const G = cache.groups || [], cnt = `${n} ${n===1?'membro':'membri'}`;
+  if(G.length < 2) return `<span class="gcode">${esc(App.Store.groupName(code))} · ${cnt}</span>`;
+  return `<select class="gsel" data-grp aria-label="Gruppo da mostrare (${cnt})" title="${cnt}">${G.map(g=>`<option value="${esc(g.code)}"${g.code===code?' selected':''}>${esc(g.name)}</option>`).join('')}</select>`;
+}
 function options(list, sel, all){ return `<option value="">${all}</option>`+list.map(([v,l])=>`<option value="${esc(v)}" ${v===sel?'selected':''}>${esc(l)}</option>`).join(''); }
 function render(){
   const {members, tournaments} = cache, code = App.Store.profile.group_code;
@@ -152,7 +158,7 @@ function render(){
   const sec = (k, html) => `<section class="gsec${F.tab===k?' on':''}" data-gsec="${k}" role="tabpanel">${html}</section>`;
   const top = `
     <div class="gtop">
-      <span class="gcode">${esc(code)} · ${members.length} ${members.length===1?'membro':'membri'}</span>
+      ${gsel(code, members.length)}
       <button class="btn small gfbtn" type="button" data-gfilters aria-expanded="${F.fopen}"><svg class="i"><use href="#i-filter"/></svg>Filtri${nf?` <span class="cnt">${nf}</span>`:''}</button>
     </div>
     <div class="gfilters panel${F.fopen?' open':''}">
@@ -161,7 +167,7 @@ function render(){
       <label>Periodo<select data-f="period">${options([['90','Ultimi 3 mesi'],['365','Ultimi 12 mesi'],['season','Stagione 2026-27']], F.period, 'Sempre')}</select></label>
       <label>Partite<select data-f="src">${options([['tour','Solo tornei'],['live','Solo partite TCG Live']], F.src, 'Tornei e partite TCG Live')}</select></label>
       <label>Formato<select data-f="bo">${options([['bo1','Solo Bo1'],['bo3','Solo Bo3']], F.bo, 'Bo1 e Bo3')}</select></label>
-      <span class="gcode" title="Codice del gruppo">${esc(code)} · ${members.length} ${members.length===1?'membro':'membri'}</span>
+      <span class="gcode" title="Codice del gruppo">${esc(App.Store.groupName(code))} · ${members.length} ${members.length===1?'membro':'membri'}</span>
     </div>
     <nav class="gtabs" id="gTabs" role="tablist" aria-label="Sezioni del gruppo">${TABS.map(([k,l])=>`<button type="button" role="tab" data-gtab="${k}" aria-selected="${F.tab===k}">${l}</button>`).join('')}</nav>`;
   state(`
@@ -369,7 +375,7 @@ $('#pg-gruppo').addEventListener('click',e=>{
   const ls=e.target.closest('[data-list]'); if(ls){ showList(ls.dataset.list); return; }
   const lt=e.target.closest('[data-tlist]'); if(lt){ const t=cache.tournaments.find(x=>x.id===lt.dataset.tlist); if(t) showList(t.user_id, {name:t.deckName||'Mazzo', list:t.list, from:t}); return; }
 });
-$('#pg-gruppo').addEventListener('change',e=>{ if(e.target.matches('[data-full]')){ F.full=e.target.checked; render(); return; } const s=e.target.closest('[data-f]'); if(!s) return; F[s.dataset.f]=s.value; render(); });
+$('#pg-gruppo').addEventListener('change',e=>{ if(e.target.matches('[data-grp]')){ const v=e.target.value; e.target.disabled=true; F.player=''; App.showGroup(v); return; } if(e.target.matches('[data-full]')){ F.full=e.target.checked; render(); return; } const s=e.target.closest('[data-f]'); if(!s) return; F[s.dataset.f]=s.value; render(); });
 $('#gProfile').addEventListener('click',()=>App.accountDialog());
 App.on(w=>{ if(w==='group'){ cache=null; load(); } if(w==='data' && App.page==='gruppo'){ load(); } if(w==='page' && App.page==='gruppo') load(); });
 App.groupSummary = async () => { if(!cache && App.Store.profile && App.Store.profile.group_code){ try{ cache = await App.Store.group(); }catch(e){} } return cache; };

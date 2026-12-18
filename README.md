@@ -32,6 +32,8 @@ Si usa dal browser o dal telefono, anche aggiunto alla schermata Home come un'ap
 
 1. **Database** — in Supabase apri *SQL Editor → New query*, incolla il contenuto di `supabase/schema.sql` e premi *Run*.
    Se avevi già eseguito una versione precedente, per attivare le foto profilo basta eseguire `supabase/avatars.sql`.
+   Per avere più gruppi a persona (fino a 5, ognuno con un nome) esegui poi `supabase/gruppi.sql`: i codici già usati
+   diventano il primo gruppo di ognuno. Senza quel file il sito resta con un gruppo solo, come prima.
 2. **Accesso via email** — in Supabase, *Authentication → URL Configuration*:
    - *Site URL*: `https://anotherpeoplehere.github.io/poke-report/`
    - *Redirect URLs*: aggiungi `https://anotherpeoplehere.github.io/poke-report/**`

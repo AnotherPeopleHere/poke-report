@@ -2894,3 +2894,18 @@ dialog.tv::backdrop{background:rgba(10,12,18,.55)}
 .sg-d{line-height:1.4}
 .sg-c{display:flex;flex-wrap:wrap;gap:12px;font-size:12.5px;color:var(--muted);margin-top:2px}
 .sg-go{margin-left:auto;color:var(--accent);font-weight:700}
+
+/* ---------- more groups: the list in the profile, joining another, the menu of the Gruppo page ---------- */
+.pf-grps{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.pf-grp{padding:10px 12px;flex-direction:column;align-items:flex-start}
+.pf-grp + .pf-grp{border-top:1px solid var(--line)}
+.pf-grp .mono{font-family:var(--mono)}
+.pf-on{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;font-size:11px;font-weight:700;vertical-align:1px;background:color-mix(in srgb,#e0652a 14%,var(--panel));color:#b24a17}
+.pf-ren{flex:1 1 180px;display:flex;flex-direction:column;gap:4px;font-size:13px}
+.pf-join{display:flex;flex-direction:column;gap:8px;margin-top:12px;padding:12px;border-radius:12px;background:var(--sunk)}
+.pf-join label{display:flex;flex-direction:column;gap:4px;font-size:13px}
+.pf-join .btn{align-self:flex-start}
+.gsel{margin-left:auto;max-width:100%;min-width:0;text-overflow:ellipsis;font:700 13px var(--body);border-radius:999px;padding:5px 12px;border:1px solid color-mix(in srgb,#e0652a 40%,var(--line));background-color:color-mix(in srgb,#e0652a 10%,var(--panel));color:#b24a17}
+@media (max-width:640px){ .gtop .gsel{margin:0;min-width:0;flex:1 1 auto} }
+@media (prefers-color-scheme:dark){ :root:not([data-theme="light"]) .pf-on, :root:not([data-theme="light"]) .gsel{color:#ffb489} }
+:root[data-theme="dark"] .pf-on, :root[data-theme="dark"] .gsel{color:#ffb489}

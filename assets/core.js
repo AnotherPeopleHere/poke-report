@@ -163,10 +163,11 @@ const Store = {
   },
   async saveProfile(patch){
     if(!sb || !this.user) return false;
-    const row = {id:this.user.id, ...(this.profile||{}), ...patch, updated_at:new Date().toISOString()};
+    // only what changes: an old group_code kept in this page must not overwrite the one chosen elsewhere (or a group left)
+    const row = {id:this.user.id, ...patch, updated_at:new Date().toISOString()};
     const {data, error} = await sb.from('profiles').upsert(row).select().maybeSingle();
-    if(error){ console.error(error); App.toast('Non sono riuscito a salvare il profilo.'); return false; }
-    this.profile = data || row; rememberWho(); return true;
+    if(error){ console.error(error); App.toast(/5 gruppi/.test(error.message||'') ? error.message : 'Non sono riuscito a salvare il profilo.'); return false; }
+    this.profile = data || {...(this.profile||{}), ...row}; rememberWho(); return true;
   },
   _pt:null,
   savePrefs(){
@@ -176,16 +177,32 @@ const Store = {
     this._pt = setTimeout(()=>this._pf && this._pf(), 600);
   },
   flushPrefs(){ clearTimeout(this._pt); if(this._pf) this._pf(); },
-  /* group: members who share the same group code and their tournaments (row-level security decides what is visible) */
+  async refreshProfile(){ if(!sb || !this.user) return; const {data}=await sb.from('profiles').select('*').eq('id',this.user.id).maybeSingle(); if(data) this.profile=data; },
+  /* the groups of the user (supabase/gruppi.sql: up to 5, each with a name). null: that file is not run yet, there is
+     only the one code of the profile (multi=false) */
+  multi:null, myGroups:null,
+  async groups(){
+    if(this.mode!=='cloud' || !this.user) return null;
+    const r = await sb.from('group_members').select('code,joined_at,groups(name)').eq('user_id', this.user.id).order('joined_at');
+    if(r.error){ this.multi=false; this.myGroups=null; return null; }
+    this.multi=true; this.myGroups=(r.data||[]).map(x=>({code:x.code, name:(x.groups&&x.groups.name)||x.code})); return this.myGroups;
+  },
+  groupName(code){ const g=(this.myGroups||[]).find(x=>x.code===code); return g ? g.name : code; },
+  /* group: the members of the group shown (profiles.group_code) and their tournaments (row-level security decides what is visible) */
   async group(){
     if(this.mode!=='cloud' || !this.profile || !this.profile.group_code) return null;
-    let m = await sb.from('profiles').select('id,display_name,share_stats,avatar_url').eq('group_code', this.profile.group_code);
-    if(m.error && /avatar_url/.test(m.error.message||'')) m = await sb.from('profiles').select('id,display_name,share_stats').eq('group_code', this.profile.group_code);
+    const code=this.profile.group_code;
+    await this.groups();
+    let q = () => sb.from('profiles').select('id,display_name,share_stats,avatar_url').eq('group_code', code);
+    if(this.multi){ const gm=await sb.from('group_members').select('user_id').eq('code', code); if(gm.error) throw gm.error;
+      const ids=(gm.data||[]).map(x=>x.user_id); q = () => sb.from('profiles').select('id,display_name,share_stats,avatar_url').in('id', ids.length?ids:[this.user.id]); }
+    let m = await q();
+    if(m.error && /avatar_url/.test(m.error.message||'')) m = await sb.from('profiles').select('id,display_name,share_stats').eq('group_code', code);
     if(m.error) throw m.error;
     const ids = (m.data||[]).map(x=>x.id);
     const t = ids.length ? await sb.from('tournaments').select('user_id,id,data').in('user_id', ids) : {data:[]};
     if(t.error) throw t.error;
-    return {members:m.data||[], tournaments:(t.data||[]).map(r=>canonT({...r.data, id:r.id, user_id:r.user_id}))};
+    return {code, groups:this.myGroups, members:m.data||[], tournaments:(t.data||[]).map(r=>canonT({...r.data, id:r.id, user_id:r.user_id}))};
   }
 };
 
@@ -200,6 +217,30 @@ const App = window.App = {
   prefs(){ if(!this.data.prefs) this.data.prefs={}; return this.data.prefs; },
   esc
 };
+
+/* ---------- more groups (supabase/gruppi.sql): join or make one by its code, leave it, rename it, choose the one shown ---------- */
+const gErr = e => { const m=(e&&e.message)||''; return /5 gruppi|caratteri|Accedi/.test(m) ? m : 'Non ci sono riuscito: riprova tra poco'; };
+App.joinGroup = async (code, name) => {
+  code=(code||'').trim().toLowerCase().replace(/\s+/g,'-'); if(!code) return false;
+  if(Store.multi===false){ const ok=await Store.saveProfile({group_code:code}); if(ok) App.emit('group'); return ok; }   // gruppi.sql not run yet
+  const {data, error} = await sb.rpc('join_group', {p_code:code, p_name:(name||'').trim()||null});
+  if(error){ console.error(error); App.toast(gErr(error)); return false; }
+  const g=(data&&data[0])||{code, name:code}; await Store.refreshProfile(); await Store.groups();
+  App.toast(g.created ? `Gruppo “${g.name}” creato: condividi il codice ${g.code} con i tuoi amici` : `Sei entrato in “${g.name}”`);
+  App.emit('group'); return true;
+};
+App.leaveGroup = async code => {
+  const {error} = await sb.from('group_members').delete().eq('user_id', Store.user.id).eq('code', code);
+  if(error){ console.error(error); App.toast(gErr(error)); return false; }
+  const name=Store.groupName(code); await Store.refreshProfile(); await Store.groups(); App.toast(`Sei uscito da “${name}”`); App.emit('group'); return true;
+};
+App.renameGroup = async (code, name) => {
+  name=(name||'').trim().slice(0,40); if(!name) return false;
+  const {error} = await sb.from('groups').update({name}).eq('code', code);
+  if(error){ console.error(error); App.toast(gErr(error)); return false; }
+  await Store.groups(); App.emit('group'); return true;
+};
+App.showGroup = async code => { if(!code || (Store.profile||{}).group_code===code) return; if(await Store.saveProfile({group_code:code})) App.emit('group'); };
 
 /* ---------- files inside the Android app: the browser of the app cannot download a file nor open the share sheet, the app
    does it (android-app: FilesPlugin). Outside the app (or an app too old for it) the browser does it as before. ---------- */
@@ -419,6 +460,42 @@ function bindSettings(){
   $('#pfBug').addEventListener('click',()=>{ $('#dlg2').close(); setTimeout(()=>App.report(),300); });
   $('#pfTours').addEventListener('click',()=>{ try{ Object.keys(localStorage).filter(k=>k.startsWith('pr.tour.')).forEach(k=>localStorage.removeItem(k)); }catch(_){} App.emit('page'); App.toast('Le guide sono di nuovo da vedere'); });
 }
+/* the groups in the profile: the list (rename, leave), the group shown, joining or making another one (up to 5) */
+const GMAX=5;
+async function drawGroups(){
+  const box=$('#pfGroups'); if(!box) return;
+  let L=null; try{ L=await Store.groups(); }catch(e){}
+  if(!$('#pfGroups')) return;
+  const p=Store.profile||{};
+  if(Store.multi===false){   // the old way: one code in the profile
+    box.innerHTML=`<label class="full">Codice del gruppo<input id="pfGroup" maxlength="40" placeholder="es. amici-pokemon-torino" value="${esc(p.group_code||'')}"><small class="src">Chi inserisce lo stesso codice entra nel tuo gruppo e vede la classifica. Sceglilo difficile da indovinare e condividilo solo con i tuoi amici.</small></label>`; return; }
+  L=L||[];
+  box.innerHTML=`${L.length?`<div class="pf-grps">${L.map(g=>`<div class="pf-row pf-grp" data-code="${esc(g.code)}">
+      <div><b>${esc(g.name)}${g.code===p.group_code?' <span class="pf-on">in vista</span>':''}</b><span class="hint">Codice: <span class="mono">${esc(g.code)}</span></span></div>
+      <div class="pf-btns">${g.code!==p.group_code?`<button type="button" class="btn small" data-gshow>Mostra</button>`:''}<button type="button" class="btn small" data-gren>Rinomina</button><button type="button" class="btn small" data-gleave>Esci</button></div></div>`).join('')}</div>`
+      :'<p class="hint">Non sei ancora in un gruppo.</p>'}
+    ${L.length<GMAX?`<div class="pf-join"><b>${L.length?'Entra in un altro gruppo':'Entra in un gruppo'}</b>
+      <label>Codice del gruppo<input id="pfJoin" maxlength="40" autocomplete="off" placeholder="es. amici-pokemon-torino"></label>
+      <label>Nome <small class="src">(solo se il gruppo è nuovo: lo vedono tutti i membri)</small><input id="pfJoinName" maxlength="40" autocomplete="off" placeholder="es. Lega del giovedì"></label>
+      <button type="button" class="btn small primary" id="pfJoinGo">Entra</button>
+      <small class="src">Con il codice di un amico entri nel suo gruppo; con un codice nuovo ne crei uno. Sceglilo difficile da indovinare e condividilo solo con chi vuoi.</small></div>`
+      :`<p class="hint">Sei in ${GMAX} gruppi, il massimo: esci da uno per entrare in un altro.</p>`}`;
+}
+document.addEventListener('click', async e=>{
+  const box=e.target.closest('#pfGroups'); if(!box) return;
+  const row=e.target.closest('.pf-grp'), code=row&&row.dataset.code;
+  if(e.target.closest('#pfJoinGo')){ const b=e.target.closest('#pfJoinGo'); if(!$('#pfJoin').value.trim()){ $('#pfJoin').focus(); return; }
+    b.disabled=true; if(await App.joinGroup($('#pfJoin').value, $('#pfJoinName').value)) drawGroups(); else b.disabled=false; return; }
+  if(e.target.closest('[data-gshow]')){ await App.showGroup(code); drawGroups(); return; }
+  if(e.target.closest('[data-gleave]')){ const b=e.target.closest('[data-gleave]');
+    if(!b.dataset.confirm){ b.dataset.confirm='1'; b.classList.add('danger'); b.textContent='Confermi?'; setTimeout(()=>{ if(b.isConnected){ delete b.dataset.confirm; b.classList.remove('danger'); b.textContent='Esci'; } },4000); return; }
+    if(await App.leaveGroup(code)) drawGroups(); return; }
+  if(e.target.closest('[data-gren]')){ const g=(Store.myGroups||[]).find(x=>x.code===code); if(!g) return;
+    row.innerHTML=`<label class="pf-ren">Nome del gruppo<input maxlength="40" value="${esc(g.name)}"></label><div class="pf-btns"><button type="button" class="btn small" data-gcancel>Annulla</button><button type="button" class="btn small primary" data-gsave>Salva</button></div>`;
+    const i=row.querySelector('input'); i.focus(); i.select(); return; }
+  if(e.target.closest('[data-gcancel]')){ drawGroups(); return; }
+  if(e.target.closest('[data-gsave]')){ if(await App.renameGroup(code, row.querySelector('input').value)){ App.toast('Nome del gruppo salvato'); drawGroups(); } return; }
+});
 function accountDialog(){
   const d=$('#dlg2'), body=$('#dlg2Body');
   if(!sb){ body.innerHTML=`<h2>Account</h2><p>L’accesso non è ancora attivo su questo sito: mazzi e tornei restano salvati in questo browser.</p><div class="pf-body" style="margin-top:12px">${settingsHtml()}</div><div class="row"><button class="btn" value="close">Chiudi</button></div>`; d.showModal(); bindSettings(); return; }
@@ -471,9 +548,9 @@ function accountDialog(){
         <select id="pfRegion">${[['kanto','Kanto · Prof. Oak, Blu, Rosso'],['johto','Johto · Prof. Elm, Silver, Lance'],['hoenn','Hoenn · Prof. Birch, Valentino, Rocco'],['sinnoh','Sinnoh · Prof. Rowan, Barry, Camilla'],['unova','Unima · Prof.ssa Aralia, N, Nardo'],['kalos','Kalos · Prof. Platan, Elisio, Diantha'],['alola','Alola · Prof. Kukui, Iridio, Samina'],['galar','Galar · Prof.ssa Magnolia, Hop, Dandel'],['paldea','Paldea · Prof.ssa Olim, Nemi, Alisma']].map(([k,l])=>`<option value="${k}"${(App.prefs().region||'kanto')===k?' selected':''}>${l}</option>`).join('')}</select></label>
       </div>
     </section>
-    <section class="pf-sec"><h3>Gruppo</h3><div class="form">
-      <label class="full">Codice del gruppo<input id="pfGroup" maxlength="40" placeholder="es. amici-pokemon-torino" value="${esc(p.group_code||'')}"><small class="src">Chi inserisce lo stesso codice entra nel tuo gruppo e vede la classifica. Sceglilo difficile da indovinare e condividilo solo con i tuoi amici.</small></label>
-      <label class="switch inline full" for="pfShare"><input type="checkbox" id="pfShare" role="switch"${p.share_stats!==false?' checked':''}><span class="track" aria-hidden="true"></span><span>Mostra i miei tornei al gruppo</span></label>
+    <section class="pf-sec"><h3>Gruppi</h3><div class="form">
+      <div class="full" id="pfGroups"><p class="hint">Carico i tuoi gruppi…</p></div>
+      <label class="switch inline full" for="pfShare"><input type="checkbox" id="pfShare" role="switch"${p.share_stats!==false?' checked':''}><span class="track" aria-hidden="true"></span><span>Mostra i miei tornei ai miei gruppi</span></label>
     </div></section>
     ${settingsHtml()}
     </div>
@@ -486,10 +563,12 @@ function accountDialog(){
     $('.pf-body').insertAdjacentHTML('afterbegin', `<section class="pf-sec"><h3>Statistiche</h3><div class="pf-row"><div><b>Uso del sito</b><span class="hint">Aperture e pagine viste negli ultimi 30 giorni. Conteggi anonimi, li vedi solo tu.</span></div><button type="button" class="btn small" id="pfStats">Apri</button></div></section>`);
     $('#pfStats').addEventListener('click',()=>{ d.close(); setTimeout(()=>App.openStats(),280); }); }).catch(()=>{});
   $('#pfSave').addEventListener('click', async ()=>{
-    const group=$('#pfGroup').value.trim().toLowerCase().replace(/\s+/g,'-');
-    const ok = await Store.saveProfile({display_name:$('#pfName').value.trim()||null, group_code:group||null, share_stats:$('#pfShare').checked});
+    const patch={display_name:$('#pfName').value.trim()||null, share_stats:$('#pfShare').checked};
+    if($('#pfGroup')) patch.group_code=$('#pfGroup').value.trim().toLowerCase().replace(/\s+/g,'-')||null;   // only one group (gruppi.sql not run yet)
+    const ok = await Store.saveProfile(patch);
     if(ok){ d.close(); renderAccount(); App.toast('Profilo salvato'); App.emit('group'); }
   });
+  drawGroups();
   // sign out asks for a confirmation (second tap within a few seconds)
   $('#pfOut').addEventListener('click', async e=>{ const b=e.currentTarget;
     if(!b.dataset.confirm){ b.dataset.confirm='1'; b.classList.add('danger'); b.querySelector('span').textContent='Confermi l’uscita?';

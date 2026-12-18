@@ -1,4 +1,5 @@
 -- Partite condivise con il gruppo (simulatore): incolla in Supabase → SQL Editor → New query → Run. Si può rieseguire.
+-- Se c'è già supabase/gruppi.sql (più gruppi per persona), dopo aver rieseguito questo file riesegui anche quello.
 -- A game of the simulator shared with the group: the whole game (moves, lines tried, notes of the author) in "game", read
 -- by the members of the group it was shared with; comments on its moves in shared_game_comments.
 
