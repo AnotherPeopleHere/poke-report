@@ -11,6 +11,14 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 
 // newest first
 const NEWS = [
+  { id:'2026-12-19-proxy', date:'2026-12-19', title:'Proxy da stampare',
+    text:'Vuoi provare un mazzo dal vivo prima di comprare le carte? Apri il mazzo, tocca Esporta lista e scegli Proxy: ottieni un PDF da stampare con le carte a grandezza reale, 9 per foglio, pronte da ritagliare e mettere nelle bustine.',
+    items:[
+      'Con le immagini delle carte, oppure solo testo per consumare meno inchiostro.',
+      'Puoi lasciare fuori le Energie base e stampare una sola copia per carta.',
+      'Stampa al 100% (“Dimensioni reali”). Le proxy servono solo per provare: non valgono nei tornei ufficiali.',
+    ],
+    go:{ href:'#deck', label:'Apri i miei mazzi' } },
   { id:'2026-12-19-che-mazzo', date:'2026-12-19', big:true, top:true, title:'Che mazzo porto?',
     text:'Prima di un torneo, scegli il mazzo con i numeri: il sito ti dice quanto è probabile arrivare al top cut con ognuno dei mazzi che stai pensando di giocare, contro il meta di adesso.',
     items:[
