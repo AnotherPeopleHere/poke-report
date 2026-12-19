@@ -32,6 +32,7 @@ In pausa dal 2026-12-08: per ora si lavora su Poke Report.
 
 ## Fatti
 
+- 2026-12-19 · Proxy da stampare: in Esporta lista la scheda Proxy crea un PDF A4 con le carte a grandezza reale (9 per foglio, linee di taglio), con le immagini o solo testo, senza Energie base o una copia per carta.
 - 2026-12-19 · App Android vera (0.5): il sito dentro un'app con il round nella notifica, l'allarme di fine round, l'accesso dal link della mail, Scarica e Condividi, tasto Indietro e notifiche del gruppo con l'app chiusa; tutte le funzioni provate sul telefono il 18/12. APK sempre al link fisso `releases/latest/download/poke-report.apk`.
 - 2026-12-18 · Nuova apertura del sito: un muro rosso con un taglio, una Pokéball bianca disegnata attorno alla sfera azzurra che ruota e si apre, poi le due metà diventano le barre del sito (sul computer la sfera diventa la lente in alto). Una volta al giorno, si salta con un tocco; il giorno conta solo ad animazione finita, così funziona anche nell'app. Barra in alto riordinata: da destra profilo, novità, segnala un problema, guida.
 - 2026-12-18 · Più gruppi per persona: fino a 5, ognuno con un nome; menu nella pagina Gruppo, Entra/Rinomina/Esci nel profilo, scelta del gruppo quando si condivide una partita (`supabase/gruppi.sql`). Provato sul telefono.
