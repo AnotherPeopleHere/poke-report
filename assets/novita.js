@@ -11,6 +11,15 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 
 // newest first
 const NEWS = [
+  { id:'2026-12-19-app-pronta', date:'2026-12-19', big:true, top:true, title:'L’app per Android è pronta',
+    text:'L’app di Poke Report è provata e funziona. Scaricala sul telefono Android e tienila per i tornei.',
+    items:[
+      'Il timer del round resta nella notifica e suona a fine round anche a schermo spento.',
+      'Le notifiche del gruppo arrivano anche ad app chiusa: round degli amici, partite condivise e commenti.',
+      'Scarica e Condividi funzionano per liste, tornei, registri e PDF del simulatore.',
+      'Accedi con il link della mail e trovi tutto il tuo account; gli aggiornamenti te li segnala l’app.',
+    ],
+    go:{ href:'https://github.com/AnotherPeopleHere/poke-report/releases/latest/download/poke-report.apk', label:'Scarica l’app', web:true } },
   { id:'2026-12-18-apertura', date:'2026-12-18', title:'Nuova apertura e barra in ordine',
     text:'All’apertura il Pokédex è un muro rosso: una Pokéball si disegna attorno alla sfera azzurra, ruota e si apre, poi il muro si divide nelle barre del sito. Si vede una volta al giorno, si salta con un tocco e si spegne dal Profilo. Sul computer, nella barra in alto, guida, segnala, novità e profilo ora stanno in fila a destra.' },
   { id:'2026-12-18-gruppi', date:'2026-12-18', big:true, title:'Più gruppi, ognuno con il suo nome',
