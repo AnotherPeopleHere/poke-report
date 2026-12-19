@@ -7,13 +7,12 @@ Quando un punto si chiude, lo si sposta in fondo tra i **Fatti**, con la data. G
 **da fare**, **in corso**, **in pausa** (fermo per scelta), **serve una prova** (pronto, manca un test sul telefono o
 una partita), **da decidere**.
 
-Ultimo aggiornamento: 2026-12-18
+Ultimo aggiornamento: 2026-12-19
 
 ## Poke Report
 
 | # | Cosa | Stato | Prossimo passo |
 |---|---|---|---|
-| 5 | **App Android vera**: il sito pubblicato dentro un'app, con il round nella notifica, l'allarme di fine round, l'accesso dal link della mail e la firma fissa. | serve una prova | La 0.3 è pubblicata il 16/12 (release `app-v0.3`, link fisso `releases/latest/download/poke-report.apk`); accesso provato sul telefono. Il 18/12 la 0.4, provata sul telefono: Scarica e Condividi (liste, tornei, registri, PDF del simulatore) e tasto Indietro. Il 18/12 anche la 0.5, provata sul telefono: notifiche del gruppo con l'app chiusa via Firebase Cloud Messaging (segreto `FCM_SERVICE_ACCOUNT` in Supabase). Prossimo passo: provare notifica, pausa e allarme a schermo spento in un torneo vero, poi girare il link al gruppo. |
 | 6 | **Torneo live: round previsti e record per il top cut.** | serve una prova | Fatto il 9/12: giocatori, round svizzeri e top cut si inseriscono (all’inizio o durante il torneo), perché li annuncia l’organizzatore; il sito dice a che round sei, quanti punti bastano di solito (stima da tornei svizzeri simulati di quella grandezza) e quanti ne mancano, anche nel riquadro della Home. Prossimo passo: provarlo in un torneo vero e confrontare la soglia con il top cut reale. |
 
 ## Simulatore e bot
@@ -30,6 +29,8 @@ In pausa dal 2026-12-08: per ora si lavora su Poke Report.
 
 ## Fatti
 
+- 2026-12-19 · App Android vera (0.5): il sito dentro un'app con il round nella notifica, l'allarme di fine round, l'accesso dal link della mail, Scarica e Condividi, tasto Indietro e notifiche del gruppo con l'app chiusa; tutte le funzioni provate sul telefono il 18/12. APK sempre al link fisso `releases/latest/download/poke-report.apk`.
+- 2026-12-18 · Nuova apertura del sito: un muro rosso con un taglio, una Pokéball bianca disegnata attorno alla sfera azzurra che ruota e si apre, poi le due metà diventano le barre del sito (sul computer la sfera diventa la lente in alto). Una volta al giorno, si salta con un tocco; il giorno conta solo ad animazione finita, così funziona anche nell'app. Barra in alto riordinata: da destra profilo, novità, segnala un problema, guida.
 - 2026-12-18 · Più gruppi per persona: fino a 5, ognuno con un nome; menu nella pagina Gruppo, Entra/Rinomina/Esci nel profilo, scelta del gruppo quando si condivide una partita (`supabase/gruppi.sql`). Provato sul telefono.
 - 2026-12-18 · App 0.5: notifiche del gruppo con l'app chiusa via Firebase (round degli amici, partite condivise, commenti), provate sul telefono.
 - 2026-12-17 · Prima versione del sito salvata come etichetta `v1` (release su GitHub) e rami di prova già uniti cancellati: resta solo main.
