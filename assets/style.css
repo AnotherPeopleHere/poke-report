@@ -2885,3 +2885,11 @@ dialog.tv::backdrop{background:rgba(10,12,18,.55)}
 .tc-add{display:flex;flex-direction:column;gap:4px} .tc-add select{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 9px;color:var(--fg);font-size:14px}
 .tc-foot{font-size:12px;margin:2px 0 0}
 @media (max-width:760px){ .tc-r{grid-template-columns:52px minmax(0,1fr) 62px 30px;gap:8px} .tc-p b{font-size:19px} .tc-free{grid-template-columns:1fr 1fr} .tc-free label:last-child{grid-column:span 2} }
+
+/* ===== Proxy tab of Esporta lista (proxy.js) ===== */
+#exProxy{display:flex;flex-direction:column;gap:10px}
+#exProxy > p{margin:0}
+.px-opts{display:flex;flex-direction:column;gap:10px}
+.px-opts .seg{align-self:flex-start;flex-wrap:wrap}
+.px-n{font-weight:700;color:var(--fg)}
+.px-foot{font-size:12px}

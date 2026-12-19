@@ -38,7 +38,7 @@ App.on(w => { if(w === 'page' && App.page && App.page !== last){ last = App.page
 /* ---------- the "Statistiche" section of the profile (only for stats_admins) ---------- */
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const PAGE = {home:'Home', deck:'Mazzi', meta:'Meta', consigli:'Consigli', lab:'Laboratorio', news:'Notizie', tornei:'Tornei', gruppo:'Gruppo', metafy:'Metafy'};
-const ACT = {allenati:'Allenati (simulatore)', torneo_live:'Torneo live avviato', importa_mazzo:'Mazzo importato (testo)', importa_foto:'Mazzo importato (foto)', lab_carta:'Carta cercata nel Lab'};
+const ACT = {allenati:'Allenati (simulatore)', torneo_live:'Torneo live avviato', importa_mazzo:'Mazzo importato (testo)', importa_foto:'Mazzo importato (foto)', lab_carta:'Carta cercata nel Lab', proxy_pdf:'Proxy stampate (PDF)'};
 const OPEN = {'android-telefono':'App Android', 'app-telefono':'App installata · telefono', 'app-computer':'App installata · computer', 'browser-telefono':'Browser · telefono', 'browser-computer':'Browser · computer'};
 let admin = null;
 App.statsAdmin = async () => {

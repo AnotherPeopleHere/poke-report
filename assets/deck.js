@@ -607,16 +607,17 @@ $('#bTrain').addEventListener('click',()=>{ if(!deck.cards.length){ toast('Il ma
 $('#bExport').addEventListener('click',()=>{
   const {issues}=validate();
   openDlg(`<h2>Esporta lista</h2>
-    <div class="seg" id="exSeg" role="group" aria-label="Formato"><button type="button" data-ex="text" aria-pressed="true">Testo</button><button type="button" data-ex="img" aria-pressed="false">Immagine</button></div>
+    <div class="seg" id="exSeg" role="group" aria-label="Formato"><button type="button" data-ex="text" aria-pressed="true">Testo</button><button type="button" data-ex="img" aria-pressed="false">Immagine</button><button type="button" data-ex="proxy" aria-pressed="false">Proxy</button></div>
     ${issues.length?`<div class="issues bad" style="border-radius:9px;border:0"><div><svg class="i"><use href="#i-warn"/></svg>Il mazzo ha ${issues.length} ${issues.length===1?'problema':'problemi'}: puoi esportarlo comunque.</div></div>`:''}
  <div id="exText"><p class="hint">Formato di Pokémon TCG Live: copia il testo e in TCG Live usa “Importa” nel Deck Manager. Va bene anche per iscrizioni ai tornei e siti di liste.</p>
     <textarea id="lOut" readonly>${esc(toList())}</textarea>
     <div class="row"><span class="hint" id="copyMsg"></span><button class="btn" value="close">Chiudi</button><button type="button" class="btn primary" id="copyL">Copia testo</button></div></div>
-    <div id="exImg" hidden></div>`,
-  ()=>{ let made=false;
-    $('#exSeg').addEventListener('click',e=>{ const b=e.target.closest('[data-ex]'); if(!b) return; const img=b.dataset.ex==='img';
-      document.querySelectorAll('#exSeg [data-ex]').forEach(x=>x.setAttribute('aria-pressed',x===b)); $('#exText').hidden=img; $('#exImg').hidden=!img;
-      if(img && !made){ made=true; imagePanel($('#exImg'), deck.cards.slice(), deck.name||'Mazzo', `${deck.cards.length} carte · formato Standard`); } });
+    <div id="exImg" hidden></div><div id="exProxy" hidden></div>`,
+  ()=>{ let made=false, px=false;
+    $('#exSeg').addEventListener('click',e=>{ const b=e.target.closest('[data-ex]'); if(!b) return; const v=b.dataset.ex, img=v==='img';
+      document.querySelectorAll('#exSeg [data-ex]').forEach(x=>x.setAttribute('aria-pressed',x===b)); $('#exText').hidden=v!=='text'; $('#exImg').hidden=!img; $('#exProxy').hidden=v!=='proxy';
+      if(img && !made){ made=true; imagePanel($('#exImg'), deck.cards.slice(), deck.name||'Mazzo', `${deck.cards.length} carte · formato Standard`); }
+      if(v==='proxy' && !px && window.DeckLab.proxyPanel){ px=true; window.DeckLab.proxyPanel($('#exProxy'), deck.cards.slice(), deck.name||'Mazzo'); } });
     $('#copyL').addEventListener('click',()=>{ const ta=$('#lOut'); navigator.clipboard.writeText(ta.value).then(()=>{ $('#copyMsg').textContent='Copiato negli appunti'; }).catch(()=>{ ta.focus(); ta.select(); $('#copyMsg').textContent='Testo selezionato: premi Ctrl+C / ⌘C'; }); }); });
 });
 $('#bImport').addEventListener('click',()=>{
@@ -954,7 +955,7 @@ document.addEventListener('contextmenu',e=>{
   if(!c) return; e.preventDefault(); zoomCard(c);
 });
 $('#detail').addEventListener('click',e=>{ if(e.target.closest('.big .card')) zoomCard(selected); });
-window.DeckLab = { NAMES, sprite:c=>spriteImg(c), zoomCard, byPrint:k=>PRINT_IDX.get(String(k).toUpperCase()), thumb:c=>(scan(c,false,'sc-scan')||`<span class="mini ty-${c.color}"></span>`).replace(/^<(img|span) /,`<$1 data-zoom="${esc(c.key)}" `), health:k=>health(k), addCard:(c,n)=>{ for(let i=0;i<(n||1);i++) addCard(c.key); }, copies:c=>count(c), archOf, archSprites, iconSprite:ic=>{ const c=iconCard(ic); return c?spriteImg(c):''; }, cardFace, getDeck:()=>deck, validate, BY_KEY, CARDS, kindGrid, imagePanel, artOf, parse:t=>parseList(t), byName:byAnyName,
+window.DeckLab = { NAMES, imgUrl, imOf, byKind, sprite:c=>spriteImg(c), zoomCard, byPrint:k=>PRINT_IDX.get(String(k).toUpperCase()), thumb:c=>(scan(c,false,'sc-scan')||`<span class="mini ty-${c.color}"></span>`).replace(/^<(img|span) /,`<$1 data-zoom="${esc(c.key)}" `), health:k=>health(k), addCard:(c,n)=>{ for(let i=0;i<(n||1);i++) addCard(c.key); }, copies:c=>count(c), archOf, archSprites, iconSprite:ic=>{ const c=iconCard(ic); return c?spriteImg(c):''; }, cardFace, getDeck:()=>deck, validate, BY_KEY, CARDS, kindGrid, imagePanel, artOf, parse:t=>parseList(t), byName:byAnyName,
   openDeck:x=>{ if(x){ openDeck(x,'edit'); pendingView='edit'; } },
   importList:(text,name)=>{ const {out,unknown}=parseList(text); if(!out.length){ toast('Non sono riuscito a leggere la lista'); return; }
     openDeck({id:App.uid(), name, cards:out}, 'edit', true); pendingView='edit';
