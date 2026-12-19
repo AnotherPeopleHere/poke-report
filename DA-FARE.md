@@ -4,7 +4,7 @@ Le cose ancora da sviluppare su Poke Report e sul simulatore, per non perdere il
 Il riepilogo di ogni mattina legge questo file e ricorda i punti aperti.
 
 Quando un punto si chiude, lo si sposta in fondo tra i **Fatti**, con la data. Gli stati sono:
-**da fare**, **in corso**, **in pausa** (fermo per scelta), **serve una prova** (pronto, manca un test sul telefono o
+**da fare**, **in corso**, **in pausa** (fermo per scelta), **da valutare** (idea messa da parte, da riprendere solo se serve), **serve una prova** (pronto, manca un test sul telefono o
 una partita), **da decidere**.
 
 Ultimo aggiornamento: 2026-12-19
@@ -15,7 +15,14 @@ Ultimo aggiornamento: 2026-12-19
 |---|---|---|---|
 | 6 | **Torneo live: round previsti e record per il top cut.** | serve una prova | Fatto il 9/12: giocatori, round svizzeri e top cut si inseriscono (all’inizio o durante il torneo), perché li annuncia l’organizzatore; il sito dice a che round sei, quanti punti bastano di solito (stima da tornei svizzeri simulati di quella grandezza) e quanti ne mancano, anche nel riquadro della Home. Prossimo passo: provarlo in un torneo vero e confrontare la soglia con il top cut reale. |
 | 15 | **Probabilità di top cut prima del torneo (“Che mazzo porto?”).** Dai risultati contro i mazzi del meta e dalla grandezza del torneo, la probabilità di arrivare al top cut con un mazzo o con un altro, per scegliere cosa giocare. | serve una prova | Pubblicato il 19/12 nella pagina I miei tornei: League Cup, torneo grande, Regional (giorno 2 a 19 punti) o numeri a scelta; fino a 5 mazzi; dati online di Limitless più i tuoi round (valgono 3 partite online). Prossimo passo: usarlo prima di un torneo vero e decidere se i tuoi round devono pesare di più. |
-| 17 | **Storico delle versioni del mazzo.** Ogni modifica alla lista diventa una versione, ognuna con il suo record, per vedere se il cambio di due carte ha aiutato davvero. | da fare | Idea dalla ricerca del 19/12 (DeckSequence). Prossimo passo: decidere quando una modifica diventa una versione nuova (a ogni salvataggio o solo quando lo scegli tu) e una bozza. |
+
+## Da valutare
+
+Idee messe da parte: da riprendere solo se servono davvero.
+
+| # | Cosa | Stato | Note |
+|---|---|---|---|
+| 17 | **Storico delle versioni del mazzo.** Ogni modifica alla lista diventa una versione, ognuna con il suo record, per vedere se il cambio di due carte ha aiutato davvero. | da valutare | Idea dalla ricerca del 19/12 (DeckSequence). Prossimo passo: decidere quando una modifica diventa una versione nuova (a ogni salvataggio o solo quando lo scegli tu) e una bozza. |
 
 ## Simulatore e bot
 
