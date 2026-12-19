@@ -156,6 +156,7 @@ function drawPlan(t){
 }
 let planEdit=false;
 App.livePlan = planText;
+App.cutOdds = cutOdds;      // also used by "Che mazzo porto?" (topcut.js)
 
 /* ---------- the live view ---------- */
 let cur=null, edit=-1, tick=0, tmEdit=false;
