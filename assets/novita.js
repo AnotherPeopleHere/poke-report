@@ -11,7 +11,15 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 
 // newest first
 const NEWS = [
-  { id:'2026-12-19-app-pronta', date:'2026-12-19', big:true, top:true, title:'Poke Report in tasca: l’app per Android',
+  { id:'2026-12-19-che-mazzo', date:'2026-12-19', big:true, top:true, title:'Che mazzo porto?',
+    text:'Prima di un torneo, scegli il mazzo con i numeri: il sito ti dice quanto è probabile arrivare al top cut con ognuno dei mazzi che stai pensando di giocare, contro il meta di adesso.',
+    items:[
+      'Scegli il torneo (League Cup, torneo grande, Regional) oppure scrivi giocatori, round e top cut.',
+      'Confronta fino a 5 mazzi: per ognuno vedi la probabilità di top cut, quanti round vince contro il meta e il matchup a cui fare attenzione.',
+      'Conta anche i tuoi round registrati con quel mazzo, non solo i risultati online.',
+    ],
+    go:{ href:'#tornei', label:'Che mazzo porto?', topcut:true } },
+  { id:'2026-12-19-app-pronta', date:'2026-12-19', big:true, title:'Poke Report in tasca: l’app per Android',
     text:'Il prossimo torneo giocalo con Poke Report in tasca: il timer del round ti avvisa anche a schermo spento e sai sempre come stanno andando gli amici.',
     items:[
       'Il timer del round resta nella notifica e suona allo scadere, anche con il telefono in tasca.',
@@ -103,7 +111,7 @@ const entry = (n, fresh) => `<article class="nv-e${fresh?' fresh':''}">
   <div class="nv-m"><time datetime="${n.date}">${when(n.date)}</time>${fresh?'<span class="nv-new">Nuovo</span>':''}</div>
   <h3>${esc(n.title)}</h3><p>${esc(n.text)}</p>
   ${n.items?`<ul>${n.items.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
-  ${goOf(n)?`<a class="btn small${fresh?' primary':''}" href="${esc(n.go.href)}" data-nv-go${n.go.profile?' data-nv-prof':''}>${esc(n.go.label)}</a>`:''}</article>`;
+  ${goOf(n)?`<a class="btn small${fresh?' primary':''}" href="${esc(n.go.href)}" data-nv-go${n.go.profile?' data-nv-prof':''}${n.go.topcut?' data-nv-tc':''}>${esc(n.go.label)}</a>`:''}</article>`;
 
 // onlyNew: the big news since the last visit (opened by itself), with a link to all the others
 function open(onlyNew){
@@ -120,7 +128,7 @@ document.addEventListener('click',e=>{
   if(!e.target.closest('#dlg2.nvdlg')) return;
   if(e.target.closest('[data-nv-bug]')){ $('#dlg2').close(); setTimeout(()=>App.report&&App.report(),300); return; }
   if(e.target.closest('[data-nv-all]')){ open(false); $('#dlg2Body').scrollTop=0; return; }
-  const a=e.target.closest('[data-nv-go]'); if(a && a.getAttribute('href').startsWith('#')){ $('#dlg2').close(); if(a.hasAttribute('data-nv-prof')) setTimeout(()=>App.accountDialog&&App.accountDialog(), 300); }
+  const a=e.target.closest('[data-nv-go]'); if(a && a.getAttribute('href').startsWith('#')){ $('#dlg2').close(); if(a.hasAttribute('data-nv-prof')) setTimeout(()=>App.accountDialog&&App.accountDialog(), 300); if(a.hasAttribute('data-nv-tc')) setTimeout(()=>App.topCut&&App.topCut(), 300); }
 });
 App.news = () => open(false);
 
@@ -153,7 +161,7 @@ function banner(n){
   b.addEventListener('click',e=>{
     if(e.target===b || e.target.closest('[data-nvb-x]')){ close(); return; }   // tap outside the card closes it too
     if(e.target.closest('[data-nvb-all]')){ close(); open(false); return; }
-    const a=e.target.closest('[data-nvb-go]'); if(a){ if(!goOf(n)){ e.preventDefault(); open(false); } close(); if(n.go && n.go.profile) setTimeout(()=>App.accountDialog&&App.accountDialog(), 300); }
+    const a=e.target.closest('[data-nvb-go]'); if(a){ if(!goOf(n)){ e.preventDefault(); open(false); } close(); if(n.go && n.go.profile) setTimeout(()=>App.accountDialog&&App.accountDialog(), 300); if(n.go && n.go.topcut) setTimeout(()=>App.topCut&&App.topCut(), 300); }
   });
 }
 let done=false;
