@@ -11,13 +11,13 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 
 // newest first
 const NEWS = [
-  { id:'2026-12-19-app-pronta', date:'2026-12-19', big:true, top:true, title:'L’app per Android è pronta',
-    text:'L’app di Poke Report è provata e funziona. Scaricala sul telefono Android e tienila per i tornei.',
+  { id:'2026-12-19-app-pronta', date:'2026-12-19', big:true, top:true, title:'Poke Report in tasca: l’app per Android',
+    text:'Il prossimo torneo giocalo con Poke Report in tasca: il timer del round ti avvisa anche a schermo spento e sai sempre come stanno andando gli amici.',
     items:[
-      'Il timer del round resta nella notifica e suona a fine round anche a schermo spento.',
-      'Le notifiche del gruppo arrivano anche ad app chiusa: round degli amici, partite condivise e commenti.',
-      'Scarica e Condividi funzionano per liste, tornei, registri e PDF del simulatore.',
-      'Accedi con il link della mail e trovi tutto il tuo account; gli aggiornamenti te li segnala l’app.',
+      'Il timer del round resta nella notifica e suona allo scadere, anche con il telefono in tasca.',
+      'Ti arriva un avviso quando un amico registra un round, condivide una partita o commenta la tua, anche ad app chiusa.',
+      'Liste, riepiloghi dei tornei e PDF del simulatore si salvano o si mandano in chat con un tocco.',
+      'Entri con il link della mail e ritrovi mazzi, tornei e gruppi. Quando esce una versione nuova, te lo dice l’app.',
     ],
     go:{ href:'https://github.com/AnotherPeopleHere/poke-report/releases/latest/download/poke-report.apk', label:'Scarica l’app', web:true } },
   { id:'2026-12-18-apertura', date:'2026-12-18', title:'Nuova apertura e barra in ordine',
