@@ -1,6 +1,14 @@
 [
  {
   "date": "2026-12",
+  "cat": "Competitivo",
+  "title": "Prize Pack Series Ten da gennaio",
+  "summary": "Dal 1° gennaio arriva nelle Leghe Pokémon la Prize Pack Series Ten, con ristampe di carte da Caos Nascente e Buio Pesto. Ogni busta premio contiene sei carte, di cui una olografica; PokéBeach ha pubblicato la lista completa.",
+  "source": "PokéBeach",
+  "url": "https://www.pokebeach.com/2026/12/prize-pack-series-ten-to-release-in-january-full-set-list-revealed"
+ },
+ {
+  "date": "2026-12",
   "cat": "Espansioni",
   "title": "Cina: Gem Pack Vol. 8 con Flaaffy esclusivo",
   "summary": "Il 15 gennaio esce in Cina Gem Pack Vol. 8, dedicato all'anno della pecora, con 196 carte tutte olografiche di 28 Pokémon. Debutta un'Illustration Rare inedita di Flaaffy da Chaos Rising, che dovrebbe restare un'esclusiva cinese.",
@@ -150,13 +158,5 @@
   "summary": "Annunciata ufficialmente Flowing Fists, settima espansione inglese della serie Megaevoluzione con Mega Lucario Z ex, quasi identica alla giapponese Aura Seeker. Prerelease dal 23 al 31 gennaio; è il primo set a uscire di sabato e d'ora in poi tutte le espansioni usciranno di sabato.",
   "source": "PokéBeach",
   "url": "https://www.pokebeach.com/2026/11/flowing-fists-tcg-set-officially-revealed-for-february-full-product-lineup-revealed"
- },
- {
-  "date": "2026-11",
-  "cat": "Annunci",
-  "title": "Giappone: buste più care da maggio 2027",
-  "summary": "Creatures alza di nuovo il prezzo delle buste giapponesi: da maggio 2027, con l'arrivo della serie Pokémon ex★, passeranno da 200 a 230 yen. Non è ancora chiaro se ci saranno aumenti anche per i prodotti in inglese.",
-  "source": "PokéBeach",
-  "url": "https://www.pokebeach.com/2026/11/yet-again-creatures-announces-price-increases-for-booster-packs-starting-in-may"
  }
 ]
