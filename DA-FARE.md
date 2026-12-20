@@ -38,6 +38,7 @@ In pausa dal 2026-12-08: per ora si lavora su Poke Report.
 
 ## Fatti
 
+- 2026-12-20 · Simulatore: Eri mostra tutta la mano dell'avversario (in grigio le carte che non si possono scegliere); gli aggiornamenti del simulatore arrivano alla prima apertura, senza la cache di 10 minuti del browser.
 - 2026-12-20 · Simulatore, Shred di N's Zekrom (anche copiato da Night Joker): passa le Abilità che proteggono il Pokémon attivo (Mysterious Rock Inn di Crustle, Armor Tail, Cornerstone Stance). Segnalato da un registro Crustle contro Zoroark.
 - 2026-12-19 · Simulatore, documentazione e regole (punto 20): README e REGOLE.md riallineati, tutte le 41 regole applicate con il loro test; "fino a X" (R32) ed effetti durante il controllo tra un turno e l'altro (R39: veleni più forti, Perilous Jungle, Magmortar, Snorlax, Team Rocket's Tyranitar).
 - 2026-12-19 · Simulatore, carte delle liste del meta (punto 18): 25 carte fanno ora da sole il loro effetto (Enamorus, Gouging Fire ex, Handheld Fan, Regigigas, Scoop Up Cyclone, Flutter Mane, Farigiraf ex, Hop's Zacian ex, Ruffian…), ognuna con il suo test. Il 19/12 anche Backtrack Badge (rilancio delle monete, una volta per turno): ora sono automatiche tutte le carte delle liste del meta.
