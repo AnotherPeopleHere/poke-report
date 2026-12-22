@@ -465,7 +465,7 @@ body.editing .addpanel{display:block}
 }
 
 a.btn{color:var(--fg);text-decoration:none}
-a.btn.primary{color:var(--accent-fg)}
+a.btn.primary{color:var(--yel-fg)}
 .widget .tbl td{overflow:hidden;text-overflow:ellipsis}
 
 .seg{display:inline-flex;background:var(--sunk);border:1px solid var(--line);border-radius:8px;padding:2px;gap:2px;width:max-content;max-width:100%}
