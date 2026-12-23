@@ -1799,7 +1799,7 @@ html[data-lang="expert"] .only-simple,html[data-lang="expert"] .lab-plain{displa
 .sw-r{display:grid;grid-template-columns:50px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 2px;border-bottom:1px solid var(--sunk)} .sw-r:last-child{border-bottom:0}
 .sw-r > div{display:flex;flex-direction:column;min-width:0} .sw-r b{font-weight:600}
 .sw-t{font-size:12.5px;font-weight:700;border-radius:99px;padding:3px 10px;background:var(--sunk);color:var(--muted);white-space:nowrap}
-.sw-t.bad{background:var(--bad-soft);color:var(--bad)} .sw-t.good{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
+.sw-t.bad{background:var(--bad-soft);color:var(--bad)} .sw-t.good{background:color-mix(in srgb,var(--ok) 16%,transparent);color:color-mix(in srgb,var(--ok) 72%,var(--fg))}
 .linkbtn{border:0;background:none;color:var(--link);font:600 inherit;cursor:pointer;padding:0;text-decoration:underline}
 html[data-lang="simple"] .tc-per span{font-family:var(--body);font-weight:600}
 
@@ -2029,11 +2029,11 @@ dialog.stdlg #dlgBody{flex:1;min-height:0;overflow:hidden;overflow:clip;display:
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
   --bg:#12141b; --panel:#1d2029; --sunk:#252935; --line:#2c3140; --edge:#0a0b10; --fg:#eceef4; --muted:#9aa1b5;
-  --accent:#e5394a; --link:#ff6b75; --wbar:#d02a3a; --accent-2:#a91b2a; --accent-soft:#3a1a20; --accent-fg:#ffffff; --yel:#ffcb05; --yel-2:#a98400; --yel-fg:#2b2000;
+  --accent:#d83243; --link:#ff6b75; --wbar:#d02a3a; --accent-2:#a91b2a; --accent-soft:#3a1a20; --accent-fg:#ffffff; --yel:#ffcb05; --yel-2:#a98400; --yel-fg:#2b2000;
   --shadow:0 4px 0 var(--edge)}}
 :root[data-theme="dark"]{
   --bg:#12141b; --panel:#1d2029; --sunk:#252935; --line:#2c3140; --edge:#0a0b10; --fg:#eceef4; --muted:#9aa1b5;
-  --accent:#e5394a; --link:#ff6b75; --wbar:#d02a3a; --accent-2:#a91b2a; --accent-soft:#3a1a20; --accent-fg:#ffffff; --yel:#ffcb05; --yel-2:#a98400; --yel-fg:#2b2000;
+  --accent:#d83243; --link:#ff6b75; --wbar:#d02a3a; --accent-2:#a91b2a; --accent-soft:#3a1a20; --accent-fg:#ffffff; --yel:#ffcb05; --yel-2:#a98400; --yel-fg:#2b2000;
   --shadow:0 4px 0 var(--edge)}
 
 /* titles: heavier and tighter */
@@ -2507,7 +2507,7 @@ svg.mh-deco{position:absolute;right:-10px;bottom:-26px;width:150px;height:150px;
 .lab-head .lab-src .seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-fg);box-shadow:0 3px 0 var(--accent-2)}
 .lab-page .lab-tabs{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:5px;gap:6px;box-shadow:var(--shadow)}
 .lab-page .lab-tabs button{border-radius:10px;padding:9px 10px;font-weight:700}
-.lab-page .lab-tabs button[aria-pressed="true"]{background:#14a39a;color:#fff;box-shadow:0 3px 0 #0d6f69}
+.lab-page .lab-tabs button[aria-pressed="true"]{background:#0f7f78;color:#fff;box-shadow:0 3px 0 #0a5954}
 .lab-page #labBody{position:relative;padding-top:20px;border-width:2px}
 .lab-page #labBody::before{content:'';position:absolute;top:0;left:20px;right:20px;height:6px;border-radius:0 0 6px 6px;background:#14a39a;pointer-events:none}
 .lab-page .lab-h{margin-top:6px}
