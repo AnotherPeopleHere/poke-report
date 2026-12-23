@@ -2029,11 +2029,11 @@ dialog.stdlg #dlgBody{flex:1;min-height:0;overflow:hidden;overflow:clip;display:
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
   --bg:#12141b; --panel:#1d2029; --sunk:#252935; --line:#2c3140; --edge:#0a0b10; --fg:#eceef4; --muted:#9aa1b5;
-  --accent:#e5394a; --link:#ff6b75; --accent-2:#a91b2a; --accent-soft:#3a1a20; --accent-fg:#ffffff; --yel:#ffcb05; --yel-2:#a98400; --yel-fg:#2b2000;
+  --accent:#e5394a; --link:#ff6b75; --wbar:#d02a3a; --accent-2:#a91b2a; --accent-soft:#3a1a20; --accent-fg:#ffffff; --yel:#ffcb05; --yel-2:#a98400; --yel-fg:#2b2000;
   --shadow:0 4px 0 var(--edge)}}
 :root[data-theme="dark"]{
   --bg:#12141b; --panel:#1d2029; --sunk:#252935; --line:#2c3140; --edge:#0a0b10; --fg:#eceef4; --muted:#9aa1b5;
-  --accent:#e5394a; --link:#ff6b75; --accent-2:#a91b2a; --accent-soft:#3a1a20; --accent-fg:#ffffff; --yel:#ffcb05; --yel-2:#a98400; --yel-fg:#2b2000;
+  --accent:#e5394a; --link:#ff6b75; --wbar:#d02a3a; --accent-2:#a91b2a; --accent-soft:#3a1a20; --accent-fg:#ffffff; --yel:#ffcb05; --yel-2:#a98400; --yel-fg:#2b2000;
   --shadow:0 4px 0 var(--edge)}
 
 /* titles: heavier and tighter */
@@ -2118,10 +2118,10 @@ header.site .tour-btn.new::after{background:var(--yel);box-shadow:0 0 0 2px var(
 @media (max-width:760px){
   body.wheelnav{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}
   body.wheelnav .wbar{display:grid;grid-template-columns:1fr 1fr 78px 1fr 1fr;align-items:center;position:fixed;z-index:58;left:12px;right:12px;
-    bottom:calc(14px + env(safe-area-inset-bottom,0px));height:62px;padding:0 4px;border-radius:24px;background:var(--accent);
+    bottom:calc(14px + env(safe-area-inset-bottom,0px));height:62px;padding:0 4px;border-radius:24px;background:var(--wbar,var(--accent));
     box-shadow:0 6px 0 var(--accent-2),0 12px 26px rgba(0,0,0,.28);transition:transform .3s cubic-bezier(.3,1.4,.5,1),opacity .2s}
   .wbar a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:50px;margin:0 2px;border-radius:16px;
-    color:#ffdde1;font:600 11px var(--body);text-decoration:none;-webkit-tap-highlight-color:transparent;transition:background .2s,color .2s}
+    color:#fff;font:600 11px var(--body);text-decoration:none;-webkit-tap-highlight-color:transparent;transition:background .2s,color .2s}
   .wbar a .i{width:21px;height:21px}
   .wbar a[aria-current="page"]{background:#fff;color:#c01d2e;box-shadow:0 2px 0 rgba(0,0,0,.18)}
   .wbar a:active{transform:scale(.94)}
