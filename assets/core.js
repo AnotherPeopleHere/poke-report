@@ -339,11 +339,19 @@ App.route = route;
 
 /* ---------- profile photos ---------- */
 function hue(s){ let h=0; for(const ch of String(s||'')) h=(h*31+ch.charCodeAt(0))%360; return h; }
+// the colour behind the initial of a name: as light as the white letter allows (contrast 4.5), so yellows and greens get darker
+function avBg(name){
+  const h=hue(name), S=.55, lin=v=>v<=.03928?v/12.92:((v+.055)/1.055)**2.4;
+  let l=45; for(; l>20; l--){ const L=l/100, a=S*Math.min(L,1-L), f=n=>{ const k=(n+h/30)%12; return lin(L-a*Math.max(-1,Math.min(k-3,9-k,1))); };
+    if(1.05/(.2126*f(0)+.7152*f(8)+.0722*f(4)+.05)>=4.6) break; }
+  return `hsl(${h} 55% ${l}%)`;
+}
+window.avBg=avBg;
 // a person's photo, or their initial on a colour derived from the name
 App.avatar = (name, url, size) => {
   const st = size ? `width:${size}px;height:${size}px;font-size:${Math.round(size*.42)}px;` : '';
   if(url) return `<img class="av av-img" src="${esc(url)}" alt="" loading="lazy" style="${st}">`;
-  return `<span class="av" style="${st}background:hsl(${hue(name)} 55% 45%)">${esc(String(name||'?').trim().charAt(0).toUpperCase()||'?')}</span>`;
+  return `<span class="av" style="${st}background:${avBg(name)}">${esc(String(name||'?').trim().charAt(0).toUpperCase()||'?')}</span>`;
 };
 // square-crop and shrink a picture on the device before uploading it (keeps uploads to a few KB)
 async function squareImage(file, side, crop){

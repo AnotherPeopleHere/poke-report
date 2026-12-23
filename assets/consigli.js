@@ -7,7 +7,6 @@ const R = JSON.parse(document.getElementById('recoData').textContent);
 const MONTHS = ['gen','feb','mar','apr','mag','giu','lug','ago','set','ott','nov','dic'];
 const fmtDate = d => { if(!d) return ''; const [y,m,dd]=d.split('-'); return (dd?+dd+' ':'')+MONTHS[+m-1]+' '+y; };
 const pct = (p,dec=1) => p==null ? '—' : (p*100).toLocaleString('it-IT',{maximumFractionDigits:dec,minimumFractionDigits:dec})+'%';
-function hue(s){ let h=0; for(const ch of s) h=(h*31+ch.charCodeAt(0))%360; return h; }
 const STYLE_IT = {aggro:'Aggro', controllo:'Controllo', spread:'Spread', evoluzione:'Evoluzione', toolbox:'Toolbox', mill:'Mill', midrange:'Midrange'};
 const STYLE_DESC = {aggro:'Pokémon Base che attaccano subito', controllo:'blocca, cura e logora l’avversario', spread:'danni sparsi sulla panchina avversaria', evoluzione:'si costruisce con le evoluzioni di Fase 2', toolbox:'tanti Pokémon diversi per ogni situazione', mill:'scarta il mazzo avversario', midrange:'equilibrato, senza un piano estremo'};
 const DIFF_IT = ['','Semplice','Media','Complessa'];
@@ -47,7 +46,7 @@ function card(a, reason){
   const f = fit(a);
   return `<article class="reco">
     <header>${(()=>{ const sp=window.DeckLab&&DeckLab.archSprites?DeckLab.archSprites(a.name):'';   // the deck's pixel sprites (up to two), or its initial
-      return sp ? `<span class="rsp">${sp}</span>` : `<span class="av" style="background:hsl(${hue(a.name)} 55% 45%)">${esc(a.name.replace(/^(Mega |N's |Rocket's |Marnie's |Cynthia's |Hop's |Lillie's |Ethan's |Team Rocket's )/,'').charAt(0))}</span>`; })()}
+      return sp ? `<span class="rsp">${sp}</span>` : `<span class="av" style="background:${avBg(a.name)}">${esc(a.name.replace(/^(Mega |N's |Rocket's |Marnie's |Cynthia's |Hop's |Lillie's |Ethan's |Team Rocket's )/,'').charAt(0))}</span>`; })()}
       <div style="min-width:0"><h4>${esc(a.name)}</h4><div class="src">${pct(a.share,1)} dei giocatori · ${a.games.toLocaleString('it-IT')} partite</div></div>
       <div class="wrbig" title="Vittorie nelle partite non-mirror, corrette per il numero di partite"><b>${pct(a.wrAdj,1)}</b><span>vittorie</span></div></header>
     ${reason?`<p class="why">${reason}</p>`:''}
@@ -90,7 +89,7 @@ function render(){
   $('#recoRowsM').innerHTML = all.map(a=>{ const c=a.wrAdj>=.53?'good':a.wrAdj<.47?'bad':''; return `<a class="mrow${a.excluded&&!p.withDragapult?' dim':''}" href="${esc(a.url)}" target="_blank" rel="noopener"><span class="mr-k num ${c}">${pct(a.wrAdj,0)}</span>
       <span class="mr-n"><span class="arch"><span class="t">${esc(a.name)}</span></span><small class="src">${pct(a.share,1)} dei giocatori · ${a.games} partite${a.trend!=null&&Math.abs(a.trend)>=.005?` · ${a.trend>0?'↑':'↓'} ${pct(Math.abs(a.trend),1)}`:''}</small></span>
       <span class="mr-s src">${a.style.styles.slice(0,2).map(x=>STYLE_IT[x]||x).join(', ')}</span></a>`; }).join('');
-  $('#recoTable').innerHTML = `<thead><tr><th>Archetipo</th><th class="n">Giocatori</th><th class="n">Partite</th><th class="n">Vittorie</th><th class="n">7 giorni</th><th>Stile</th></tr></thead><tbody>${all.map(a=>`<tr class="${a.excluded&&!p.withDragapult?'dim':''}"><td><span class="arch"><span class="av" style="background:hsl(${hue(a.name)} 55% 45%)">${esc(a.name.charAt(0))}</span><a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.name)}</a></span></td><td class="n">${pct(a.share,1)}</td><td class="n">${a.games}</td><td class="n" style="font-weight:600;color:${a.wrAdj>=.53?'var(--ok)':a.wrAdj<.47?'var(--bad)':'var(--fg)'}">${pct(a.wrAdj,1)}</td><td class="n">${a.trend==null?'—':(a.trend>0?'+':'')+pct(a.trend,1)}</td><td class="src">${a.style.styles.map(s=>STYLE_IT[s]||s).join(', ')}</td></tr>`).join('')}</tbody>`;
+  $('#recoTable').innerHTML = `<thead><tr><th>Archetipo</th><th class="n">Giocatori</th><th class="n">Partite</th><th class="n">Vittorie</th><th class="n">7 giorni</th><th>Stile</th></tr></thead><tbody>${all.map(a=>`<tr class="${a.excluded&&!p.withDragapult?'dim':''}"><td><span class="arch"><span class="av" style="background:${avBg(a.name)}">${esc(a.name.charAt(0))}</span><a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.name)}</a></span></td><td class="n">${pct(a.share,1)}</td><td class="n">${a.games}</td><td class="n" style="font-weight:600;color:${a.wrAdj>=.53?'var(--ok)':a.wrAdj<.47?'var(--bad)':'var(--fg)'}">${pct(a.wrAdj,1)}</td><td class="n">${a.trend==null?'—':(a.trend>0?'+':'')+pct(a.trend,1)}</td><td class="src">${a.style.styles.map(s=>STYLE_IT[s]||s).join(', ')}</td></tr>`).join('')}</tbody>`;
 }
 let qStep=0;
 $('#quiz').addEventListener('click',e=>{ const b=e.target.closest('[data-q]'); if(!b) return; const [k,v]=b.dataset.q.split(':'); const ps=prefs().playstyle; ps[k] = ps[k]===v ? undefined : v; if(ps[k]===undefined) delete ps[k]; App.Store.savePrefs();
