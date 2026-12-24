@@ -361,7 +361,7 @@ function renderDeck(){
 let edReady=false, edCov=null;   // ready once the whole file has run (the cover needs the sprite helpers further down)
 function edHead(){ if(!edReady) return;
   const fo=folderOf(deck), F=folders().find(f=>f.id===fo), n=deck.cards.length;
-  $('#edHead .ed-band').style.setProperty('--fc', fCol(fo));
+  $('#edHead .ed-band').style.setProperty('--fc', underWhite(fCol(fo)));
   $('#edFold').textContent = F ? F.name : 'Senza cartella';
   const cs=deck.cards.map(k=>BY_KEY.get(k)).filter(Boolean), p=cs.filter(c=>c.sup==='P').length, t=cs.filter(c=>c.sup==='T').length;
   $('#edSum').innerHTML = `<b class="num">${n}/60</b> carte<span class="ed-split"> · Pokémon ${p} · Allenatori ${t} · Energie ${n-p-t}</span>`;
@@ -732,6 +732,14 @@ function fHue(id){ let h=0; for(const ch of String(id)) h=(h*31+ch.charCodeAt(0)
 // folder colours: chosen when creating or renaming a folder; older folders keep the colour made from their id
 const FCOL = [['#dc2a3a','Rosso'],['#f08a24','Arancione'],['#e0a800','Giallo'],['#2f9e4f','Verde'],['#14a39a','Verde acqua'],['#2b8fe0','Blu'],['#7c5cff','Viola'],['#d6409f','Rosa']];
 const NOFOLD = '#8a8f9c';   // decks without a folder
+// a folder's colour, darkened just enough for white text on it (contrast 5); takes #rrggbb or hsl(h s% l%)
+function underWhite(c){
+  const n=(c.match(/^#/)?c.slice(1).match(/../g).map(x=>parseInt(x,16)/255):c.match(/[\d.]+/g).map(Number));
+  let rgb=n; if(!/^#/.test(c)){ const S=n[1]/100,L=n[2]/100,a=S*Math.min(L,1-L); rgb=[0,8,4].map(i=>{ const k=(i+n[0]/30)%12; return L-a*Math.max(-1,Math.min(k-3,9-k,1)); }); }
+  const lum=x=>{ const [r,g,b]=x.map(v=>v<=.03928?v/12.92:((v+.055)/1.055)**2.4); return .2126*r+.7152*g+.0722*b; };
+  while(1.05/(lum(rgb)+.05)<5) rgb=rgb.map(v=>v*.97);
+  return `rgb(${rgb.map(v=>Math.round(v*255)).join(' ')})`;
+}
 function fCol(id){ const f=folders().find(x=>x.id===id); return f ? (f.color || `hsl(${fHue(f.id)} 65% 55%)`) : NOFOLD; }
 function setFolder(d, f){ const pr=App.prefs(), m=pr.deckFolder||(pr.deckFolder={}); if(f) m[d.id]=f; else delete m[d.id]; App.Store.savePrefs(); renderLib(); }
 // cards of the deck whose name (english or italian) contains the search

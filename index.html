@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Press+Start+2P&display=swap">
-<link rel="stylesheet" id="mainCss" href="assets/style.css?v=2026-12-23.3">
+<link rel="stylesheet" id="mainCss" href="assets/style.css?v=2026-12-24.1">
 </head>
 <body>
 <!-- opening animation: the Pokédex closed like a red wall; a white Pokéball is drawn around the blue sphere, turns and opens,
@@ -229,7 +229,7 @@
 </section>
 
 <section class="page" id="pg-meta" data-page="meta" data-mtab="arch">
-  <div class="mhead" style="--fc:#7c5cff">
+  <div class="mhead" style="--fc:#7150f0">
   <div class="pg-head">
     <span class="mh-cover" id="metaCover" aria-hidden="true"></span>
     <div><span class="mh-kicker">Formato Standard</span><h2>Meta report</h2><p>Dati di <a class="link" href="https://limitlesstcg.com/decks" target="_blank" rel="noopener">Limitless</a>: punti e quota per archetipo nei tornei maggiori (formato TEF–30C). Aggiornato al <b id="metaDate"></b>.</p></div>
@@ -283,7 +283,7 @@
 </section>
 
 <section class="page" id="pg-tornei" data-page="tornei" data-ttab="over">
-  <div class="mhead t-head" style="--fc:#2b8fe0">
+  <div class="mhead t-head" style="--fc:#1f72bd">
   <div class="pg-head">
     <svg class="i mh-deco" aria-hidden="true"><use href="#i-trophy"/></svg>
     <div><span class="mh-kicker">Il tuo diario di gara</span><h2>I miei tornei</h2><p>Registra i tornei che giochi, round per round: il sito calcola record, percentuale di vittorie, rendimento per mazzo e matchup.</p></div>
@@ -308,7 +308,7 @@
 </section>
 
 <section class="page" id="pg-gruppo" data-page="gruppo">
-  <div class="mhead g-head" style="--fc:#e0652a">
+  <div class="mhead g-head" style="--fc:#c04c17">
   <div class="pg-head">
     <svg class="i mh-deco" aria-hidden="true"><use href="#i-group"/></svg>
     <div><span class="mh-kicker">Le partite tra amici</span><h2>Il gruppo</h2><p>L’archivio condiviso delle partite del gruppo: filtra per giocatore, mazzo, periodo e formato, esplora i matchup di ogni archetipo e guarda le liste più giocate.</p></div>
@@ -427,7 +427,7 @@ function dexOpen(){
 /* Load the data files, expose them to the app as JSON script blocks, then start the app scripts in order. */
 (async function(){
   const files = {cardData:'cards.json', sampleData:'sample.json', metaData:'meta.json', tourData:'tourneys.json', newsData:'news.json', coachData:'coaches.json', recoData:'reco.json', snapData:'snap.json', namesData:'names.json', dexData:'pokedex.json'};
-  const BUILD='2026-12-23.3'; window.PR_BUILD=BUILD;               // bump on every change to assets/ so browsers load the new files
+  const BUILD='2026-12-24.1'; window.PR_BUILD=BUILD;               // bump on every change to assets/ so browsers load the new files
   // the stylesheet follows BUILD too: if its ?v= in the <head> was not bumped with it, load it again with BUILD
   { const css=document.getElementById('mainCss'); if(css && !css.href.endsWith('v='+BUILD)) css.href='assets/style.css?v='+BUILD; }
   const v = Math.floor(Date.now()/36e5);
