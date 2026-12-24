@@ -37,7 +37,9 @@ BY_KEY.get = k => KEY_GET(k) || (m => m ? PRINT_IDX.get((m[1]+' '+m[2]).toUpperC
 BY_KEY.has = k => !!BY_KEY.get(k);
 const BY_NAME = new Map(); CARDS.forEach(c=>{ const l=c.lname; if(!BY_NAME.has(l)) BY_NAME.set(l,c); });
 const ARCHS = (()=>{ try{ return JSON.parse(document.getElementById('recoData').textContent).archetypes||[]; }catch(e){ return []; } })();
-const nameWords = n => n.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9 ]+/g,' ').split(/\s+/).filter(Boolean);
+// the words of a name, kept: the sprites and the archetypes ask for the same names thousands of times at the start
+const WORDS = new Map();
+const nameWords = n => { let w=WORDS.get(n); if(!w) WORDS.set(n, w=n.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9 ]+/g,' ').split(/\s+/).filter(Boolean)); return w; };
 $('#poolCount').textContent = CARDS.length.toLocaleString('it-IT');
 
 /* state */

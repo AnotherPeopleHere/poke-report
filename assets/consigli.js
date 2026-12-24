@@ -6,7 +6,8 @@ const esc = s => String(s==null?'':s).replace(/[&<>"]/g, ch => ({'&':'&amp;','<'
 const R = JSON.parse(document.getElementById('recoData').textContent);
 const MONTHS = ['gen','feb','mar','apr','mag','giu','lug','ago','set','ott','nov','dic'];
 const fmtDate = d => { if(!d) return ''; const [y,m,dd]=d.split('-'); return (dd?+dd+' ':'')+MONTHS[+m-1]+' '+y; };
-const pct = (p,dec=1) => p==null ? '—' : (p*100).toLocaleString('it-IT',{maximumFractionDigits:dec,minimumFractionDigits:dec})+'%';
+const NF={}, dec1=(x,d)=>(NF[d]||(NF[d]=new Intl.NumberFormat('it-IT',{maximumFractionDigits:d,minimumFractionDigits:d}))).format(x);   // one formatter for each number of decimals: making one is slow
+const pct = (p,dec=1) => p==null ? '—' : dec1(p*100,dec)+'%';
 const STYLE_IT = {aggro:'Aggro', controllo:'Controllo', spread:'Spread', evoluzione:'Evoluzione', toolbox:'Toolbox', mill:'Mill', midrange:'Midrange'};
 const STYLE_DESC = {aggro:'Pokémon Base che attaccano subito', controllo:'blocca, cura e logora l’avversario', spread:'danni sparsi sulla panchina avversaria', evoluzione:'si costruisce con le evoluzioni di Fase 2', toolbox:'tanti Pokémon diversi per ogni situazione', mill:'scarta il mazzo avversario', midrange:'equilibrato, senza un piano estremo'};
 const DIFF_IT = ['','Semplice','Media','Complessa'];
@@ -101,6 +102,6 @@ $('#pg-consigli').addEventListener('click',e=>{ const b=e.target.closest('[data-
   const text = a.list.lines.map(l=>`${l.q} ${l.name} ${l.set} ${l.num}`).join('\n');
   window.DeckLab.importList(text, a.name); location.hash='deck'; });
 App.renderConsigli = render;
-App.on(w=>{ if(w==='data' || (w==='page' && App.page==='consigli')) render(); });
-render();
+// drawn only when the page is open: at the start of the site it is not
+App.on(w=>{ if((w==='data' || w==='page') && App.page==='consigli') render(); });
 })();
