@@ -7,7 +7,7 @@ Quando un punto si chiude, lo si sposta in fondo tra i **Fatti**, con la data. G
 **da fare**, **in corso**, **in pausa** (fermo per scelta), **da valutare** (idea messa da parte, da riprendere solo se serve), **serve una prova** (pronto, manca un test sul telefono o
 una partita), **da decidere**.
 
-Ultimo aggiornamento: 2026-12-23
+Ultimo aggiornamento: 2026-12-24
 
 ## Poke Report
 
@@ -38,6 +38,9 @@ Di nuovo in corso: il bot migliora con i registri annotati delle partite.
 
 ## Fatti
 
+- 2026-12-24 · Sito e simulatore, testi leggibili: testate colorate (anche nell'editor dei mazzi, con il colore della cartella), attacchi senza Energie con il bordo tratteggiato invece che sbiaditi, scritte piccole più grandi e più scure.
+- 2026-12-24 · Simulatore: con la panchina a 8 posti (Area Zero) carte larghe almeno 40 px dai telefoni da 390 px in su; sugli schermi bassi la barra in basso resta visibile anche con un avviso aperto; nel registro singolari giusti ("1 carta", "1 premio").
+- 2026-12-24 · Sito: avvio più leggero sui telefoni lenti (circa metà del tempo bloccato).
 - 2026-12-23 · Simulatore: con uno Stadio in gioco si leggono di nuovo il risultato e l'avviso "Stai rivedendo la mossa"; nel registro niente righe vuote (le scelte dicono che cosa è stato scelto, le carte nascoste del bot restano nascoste) e frasi corrette ("Il tuo Budew usa…", "1 segnalino danno"); in partita tasti con un'area di tocco di almeno 40 px; il calcolo dei danni sta sotto il nome dell'attacco.
 - 2026-12-23 · Sito e simulatore, colori più leggibili: barra in basso, danni sulle carte, rosso del tema scuro, verdi del Laboratorio. In I miei mazzi la ricerca non è più tagliata.
 - 2026-12-23 · Riepilogo del mattino: ora legge anche le segnalazioni degli utenti (poke-feedback).
