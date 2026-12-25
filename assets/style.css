@@ -1060,6 +1060,9 @@ button.sync.has-av .av{width:26px;height:26px;border-radius:50%;display:grid;pla
 .wallboot .w-btn{position:fixed;left:calc(50% - 40px);top:calc(50vh - 40px);width:80px;height:80px;border:5px solid #fff;box-shadow:0 0 0 4px var(--d),0 4px 10px rgba(0,0,0,.3);display:grid;place-items:center;overflow:hidden}
 .wallboot .w-btn img{width:86%;height:86%;image-rendering:pixelated;object-fit:contain;filter:drop-shadow(0 2px 0 rgba(0,0,0,.28))}
 @media (min-width:761px){ .wallboot .w-lens{left:22px;top:16px;width:50px;height:50px} .wallboot .w-dots{left:84px;top:18px} }
+/* Christmas snow (index.html: snowfall): behind the Pokéball during the animation, then over the page until it melts */
+.snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:auto}
+body>.snow{z-index:90}
 @keyframes blink{50%{opacity:0}}
 
 

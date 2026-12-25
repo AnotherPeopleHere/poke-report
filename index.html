@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Press+Start+2P&display=swap">
-<link rel="stylesheet" id="mainCss" href="assets/style.css?v=2026-12-24.2">
+<link rel="stylesheet" id="mainCss" href="assets/style.css?v=2026-12-25.1">
 </head>
 <body>
 <!-- opening animation: the Pokédex closed like a red wall; a white Pokéball is drawn around the blue sphere, turns and opens,
@@ -368,13 +368,43 @@
 /* Opening animation (once a day): the red wall of the Pokédex, a white Pokéball drawn around the blue sphere that turns and
    opens, the greeting, then the cut lights up and the halves become the bars of the site. A tap skips it; with "reduce motion",
    or switched off in the profile, the wall only fades. To remove it, delete .wallboot from the #boot element above. */
+/* Christmas: a light snowfall during the opening animation, from 8 December to 6 January. The flakes fall behind the
+   Pokéball, go on over the site for a moment when the wall opens, then melt. To remove it: this function, its two calls in
+   dexOpen and .snow in the stylesheet. Returns the function that ends it. */
+function snowfall(b){
+  const d=new Date(), m=d.getMonth()+1, day=d.getDate();
+  if(!((m===12 && day>=8) || (m===1 && day<=6))) return ()=>{};
+  const c=document.createElement('canvas'), g=c.getContext('2d'); if(!g) return ()=>{};
+  c.className='snow'; c.setAttribute('aria-hidden','true'); b.insertBefore(c,b.querySelector('.w-ball'));
+  const k=Math.min(2,devicePixelRatio||1), W=innerWidth, H=innerHeight, r=Math.random; c.width=W*k; c.height=H*k; g.scale(k,k);
+  // near flakes are bigger, faster and few of them are crystals with six arms
+  const F=Array.from({length:Math.round(Math.min(110,40+W*H/16000))},()=>{ const z=r(); return {x:r()*W, y:r()*H, s:1.1+z*2.4, v:26+z*52, a:.45+z*.5, w:r()*6.3, sw:8+r()*16, star:z>.8, t:r()*6.3, dt:(r()-.5)*1.2}; });
+  const T0=performance.now(); let last=T0, end=0, ink='#fff';
+  const MELT=2600;
+  (function frame(now){
+    const dt=Math.min(.05,(now-last)/1000); last=now;
+    const all=Math.min(1,(now-T0)/700)*(end?Math.max(0,1-(now-end)/MELT):1);
+    if(end && all<=0) return c.remove();
+    g.clearRect(0,0,W,H); g.fillStyle=g.strokeStyle=ink; g.lineCap='round';
+    F.forEach(f=>{ f.y+=f.v*dt; f.w+=dt; f.t+=f.dt*dt; if(f.y>H+10 && !end){ f.y=-10; f.x=r()*W; }
+      const x=f.x+Math.sin(f.w)*f.sw; g.globalAlpha=f.a*all; g.beginPath();
+      if(!f.star){ g.arc(x,f.y,f.s,0,6.3); return g.fill(); }
+      const R=f.s*1.9; g.lineWidth=1.2;
+      for(let i=0;i<6;i++){ const a=f.t+i*Math.PI/3, X=Math.cos(a), Y=Math.sin(a); g.moveTo(x,f.y); g.lineTo(x+X*R,f.y+Y*R);
+        for(const q of [-.8,.8]){ g.moveTo(x+X*R*.58,f.y+Y*R*.58); g.lineTo(x+X*R*.58+Math.cos(a+q)*R*.34,f.y+Y*R*.58+Math.sin(a+q)*R*.34); } }
+      g.stroke(); });
+    requestAnimationFrame(frame);
+  })(T0);
+  // the wall is gone: the snow stays over the page (light blue where the page is light) and melts
+  return ()=>{ if(end) return; end=performance.now(); ink=getComputedStyle(document.documentElement).colorScheme.includes('dark')?'#fff':'#8fb4e3'; document.body.appendChild(c); };
+}
 function dexOpen(){
   const b=document.getElementById('boot'); if(!b) return;
   // the day is marked as seen only when the animation ends or is skipped: a reload in the middle (a new version of the
   // site, the app that reopens) does not use it up. A new key: the old animation of today does not count
   const DAY='pr.wallDay', today=new Date().toISOString().slice(0,10);
-  let played=false;
-  const done=()=>{ if(b.classList.contains('gone')) return; if(played) try{ localStorage.setItem(DAY,today); }catch(_){}
+  let played=false, melt=()=>{};
+  const done=()=>{ if(b.classList.contains('gone')) return; melt(); if(played) try{ localStorage.setItem(DAY,today); }catch(_){}
     b.classList.add('gone'); setTimeout(()=>b.remove(),320); };
   if(!b.classList.contains('wallboot')) return b.remove();
   try{ if(localStorage.getItem('pr.noIntro')==='true') return done(); }catch(_){}
@@ -382,7 +412,7 @@ function dexOpen(){
   try{ const last=localStorage.getItem(DAY); seen=!!(last || localStorage.getItem('pr.dexDay')); if(last===today) return done();
     who=localStorage.getItem('pr.who')||''; }catch(_){}
   if(matchMedia('(prefers-reduced-motion: reduce)').matches || !b.animate) return done();
-  played=true; b.addEventListener('click',done,{once:true}); b.classList.add('run');
+  played=true; b.addEventListener('click',done,{once:true}); b.classList.add('run'); melt=snowfall(b);
   const $=s=>b.querySelector(s), R=s=>{ const e=document.querySelector(s); return e && e.getBoundingClientRect(); };
   const wait=ms=>new Promise(r=>setTimeout(r,ms)), alive=()=>!b.classList.contains('gone');
   const go=(el,k,o)=>el.animate(k,{fill:'forwards',...o});
@@ -427,7 +457,7 @@ function dexOpen(){
 /* Load the data files, expose them to the app as JSON script blocks, then start the app scripts in order. */
 (async function(){
   const files = {cardData:'cards.json', sampleData:'sample.json', metaData:'meta.json', tourData:'tourneys.json', newsData:'news.json', coachData:'coaches.json', recoData:'reco.json', snapData:'snap.json', namesData:'names.json', dexData:'pokedex.json'};
-  const BUILD='2026-12-24.2'; window.PR_BUILD=BUILD;               // bump on every change to assets/ so browsers load the new files
+  const BUILD='2026-12-25.1'; window.PR_BUILD=BUILD;               // bump on every change to assets/ so browsers load the new files
   // the stylesheet follows BUILD too: if its ?v= in the <head> was not bumped with it, load it again with BUILD
   { const css=document.getElementById('mainCss'); if(css && !css.href.endsWith('v='+BUILD)) css.href='assets/style.css?v='+BUILD; }
   const v = Math.floor(Date.now()/36e5);
