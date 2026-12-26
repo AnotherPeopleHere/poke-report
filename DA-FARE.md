@@ -7,7 +7,7 @@ Quando un punto si chiude, lo si sposta in fondo tra i **Fatti**, con la data. G
 **da fare**, **in corso**, **in pausa** (fermo per scelta), **da valutare** (idea messa da parte, da riprendere solo se serve), **serve una prova** (pronto, manca un test sul telefono o
 una partita), **da decidere**.
 
-Ultimo aggiornamento: 2026-12-24
+Ultimo aggiornamento: 2026-12-26
 
 ## Poke Report
 
@@ -38,6 +38,9 @@ Di nuovo in corso: il bot migliora con i registri annotati delle partite.
 
 ## Fatti
 
+- 2026-12-26 · Simulatore: Indietro ed Esc non bloccano più la partita quando una carta chiede una scelta; nel foglio c'è "Torna indietro" per annullare la mossa; i tocchi ripetuti non scrivono più righe doppie nel registro. (Il tasto Indietro è ancora da provare sull'app Android vera.)
+- 2026-12-26 · Sito e simulatore, ritocchi: "Benvenuto" e novità non si aprono più una dopo l'altra, ✕ delle finestre rotonda, nomi lunghi dei mazzi interi in Home, "tocca a te" su una riga, testi piccoli più scuri nel tema chiaro.
+- 2026-12-25 · Sito: leggera nevicata sull'animazione di apertura, dall'8 dicembre al 6 gennaio (si accende e si spegne da sola ogni anno).
 - 2026-12-24 · Sito e simulatore, testi leggibili: testate colorate (anche nell'editor dei mazzi, con il colore della cartella), attacchi senza Energie con il bordo tratteggiato invece che sbiaditi, scritte piccole più grandi e più scure.
 - 2026-12-24 · Simulatore: con la panchina a 8 posti (Area Zero) carte larghe almeno 40 px dai telefoni da 390 px in su; sugli schermi bassi la barra in basso resta visibile anche con un avviso aperto; nel registro singolari giusti ("1 carta", "1 premio").
 - 2026-12-24 · Sito: avvio più leggero sui telefoni lenti (circa metà del tempo bloccato).
