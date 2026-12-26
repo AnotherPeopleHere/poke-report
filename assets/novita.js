@@ -172,12 +172,13 @@ function banner(n){
     const a=e.target.closest('[data-nvb-go]'); if(a){ if(!goOf(n)){ e.preventDefault(); open(false); } close(); if(n.go && n.go.profile) setTimeout(()=>App.accountDialog&&App.accountDialog(), 300); if(n.go && n.go.topcut) setTimeout(()=>App.topCut&&App.topCut(), 300); }
   });
 }
-let done=false;
+let done=false, welcome=false;
 function maybe(){ if(done) return;
   let asked=false; try{ asked=!!localStorage.getItem('pr.levelAsked'); }catch(_){ done=true; return; }
-  // the first time: after the welcome (“Quanto giochi?”), then the banner
-  if(document.getElementById('boot') || document.querySelector('dialog[open]') || document.querySelector('.tour.on') || (!asked && !App.level())){ setTimeout(maybe, 800); return; }
+  // the very first visit has the welcome (“Quanto giochi?”): the news waits for the next one, never two windows in a row
+  if(document.getElementById('boot') || document.querySelector('dialog[open]') || document.querySelector('.tour.on') || (!asked && !App.level())){ if(!asked) welcome=true; setTimeout(maybe, 800); return; }
   done=true;
+  if(welcome && asked) return;
   const n=topNews();
   if(n && !bannerSeen(n.id) && (get()==null || unseen().some(x=>x.id===n.id))) banner(n);
   else if(get()==null) markSeen();
