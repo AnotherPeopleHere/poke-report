@@ -365,9 +365,6 @@
 <script src="assets/vendor/supabase-2.118.0.js"></script>
 <script src="assets/config.js?v=2"></script>
 <script>
-/* Opening animation (once a day): the red wall of the Pokédex, a white Pokéball drawn around the blue sphere that turns and
-   opens, the greeting, then the cut lights up and the halves become the bars of the site. A tap skips it; with "reduce motion",
-   or switched off in the profile, the wall only fades. To remove it, delete .wallboot from the #boot element above. */
 /* Christmas: a light snowfall during the opening animation, from 8 December to 6 January. The flakes fall behind the
    Pokéball, go on over the site for a moment when the wall opens, then melt. To remove it: this function, its two calls in
    dexOpen and .snow in the stylesheet. Returns the function that ends it. */
@@ -398,6 +395,9 @@ function snowfall(b){
   // the wall is gone: the snow stays over the page (light blue where the page is light) and melts
   return ()=>{ if(end) return; end=performance.now(); ink=getComputedStyle(document.documentElement).colorScheme.includes('dark')?'#fff':'#8fb4e3'; document.body.appendChild(c); };
 }
+/* Opening animation (once a day): the red wall of the Pokédex, a white Pokéball drawn around the blue sphere that turns and
+   opens, the greeting, then the cut lights up and the halves become the bars of the site. A tap skips it; with "reduce motion",
+   or switched off in the profile, the wall only fades. To remove it, delete .wallboot from the #boot element above. */
 function dexOpen(){
   const b=document.getElementById('boot'); if(!b) return;
   // the day is marked as seen only when the animation ends or is skipped: a reload in the middle (a new version of the
