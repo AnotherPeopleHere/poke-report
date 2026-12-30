@@ -2695,11 +2695,13 @@ svg.mh-deco{position:absolute;right:-10px;bottom:-26px;width:150px;height:150px;
   .mhead .mc-sw button,.seg > button{min-height:40px} .lab-train{min-width:40px;justify-content:center}
   #deck details > summary{min-height:40px;display:flex;align-items:center}
   nav.tabs > button,label.switch{min-height:40px}
-  .tbl td a{display:inline-block;padding:11px 0;margin:-11px 0;position:relative;z-index:1}
+  .tbl td a{display:inline-block;padding:13px 0;margin:-13px 0;position:relative;z-index:1}
   a.link.go::after,.src .linkbtn::after{inset:-12px -8px}
   .xclose:not(.nv-b-x),.src a.link,.nv-bug .linkish{position:relative}
   .xclose::after{content:'';position:absolute;inset:-6px}
-  .src a.link::after,.nv-bug .linkish::after{content:'';position:absolute;inset:-12px -4px}
+  .src a.link::after,.nv-bug .linkish::after{content:'';position:absolute;inset:-13px -4px}
+  .gl,.mhead .pg-head .link{position:relative}
+  .gl::after,.mhead .pg-head .link::after{content:'';position:absolute;inset:-13.5px -4px}   /* words of the glossary and links inside a text */
 }
 
 /* ===== Live tournament: the plan (Swiss rounds, top cut, points that usually get you in) ===== */
