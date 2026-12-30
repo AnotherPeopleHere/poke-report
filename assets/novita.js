@@ -11,6 +11,16 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 
 // newest first
 const NEWS = [
+  { id:'2026-12-30-bot-semplice', date:'2026-12-30', big:true, top:true, title:'Contro il bot si gioca in due tocchi',
+    text:'Nel simulatore ora tocchi una carta della mano, sul tavolo si illumina dove può andare e con il secondo tocco la giochi. Vale per Energie, evoluzioni e panchina, e anche per scegliere chi entra quando ti ritiri.',
+    items:[
+      'Per leggere una carta tienila premuta, oppure toccala e scegli Leggi.',
+      'Le carte che puoi giocare hanno il bordo verde. Quando non ti resta altro da fare, “Fine turno” diventa giallo.',
+      'Dopo il turno del bot un riassunto ti dice che cosa ha fatto. Con “Rivedi” lo riguardi una mossa alla volta.',
+      'Prima di giocare puoi vedere la lista di ogni mazzo in immagini.',
+      'In “Liste famose” trovi i primi 8 degli ultimi grandi tornei.',
+    ],
+    go:{ href:'../poke-sim/', label:'Sfida il bot' } },
   { id:'2026-12-19-proxy', date:'2026-12-19', title:'Proxy da stampare',
     text:'Vuoi provare un mazzo dal vivo prima di comprare le carte? Apri il mazzo, tocca Esporta lista e scegli Proxy: ottieni un PDF da stampare con le carte a grandezza reale, 9 per foglio, pronte da ritagliare e mettere nelle bustine.',
     items:[
@@ -19,7 +29,7 @@ const NEWS = [
       'Stampa al 100% (“Dimensioni reali”). Le proxy servono solo per provare: non valgono nei tornei ufficiali.',
     ],
     go:{ href:'#deck', label:'Apri i miei mazzi' } },
-  { id:'2026-12-19-che-mazzo', date:'2026-12-19', big:true, top:true, title:'Che mazzo porto?',
+  { id:'2026-12-19-che-mazzo', date:'2026-12-19', big:true, title:'Che mazzo porto?',
     text:'Prima di un torneo, scegli il mazzo con i numeri: il sito ti dice quanto è probabile arrivare al top cut con ognuno dei mazzi che stai pensando di giocare, contro il meta di adesso.',
     items:[
       'Scegli il torneo (League Cup, torneo grande, Regional) oppure scrivi giocatori, round e top cut.',
