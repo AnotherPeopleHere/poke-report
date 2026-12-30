@@ -447,6 +447,9 @@ const W = {
     <a href="#deck"><svg class="i"><use href="#i-deck"/></svg>I miei mazzi</a><a href="#tornei"><svg class="i"><use href="#i-trophy"/></svg>Registra un torneo</a>
     <a href="#news"><svg class="i"><use href="#i-news"/></svg>Notizie</a><a href="#metafy"><svg class="i"><use href="#i-coach"/></svg>Metafy</a></div>`},
   deck:{title:'Mazzo in lavorazione', desc:'Il mazzo aperto nel deck builder e la sua legalità', go:'#deck', render:()=>{
+    // the sample deck, never saved, is not a deck of yours: “I miei mazzi” says there are none, and so does Home
+    if(DL.isSample()) return App.data.decks.length ? '<p class="src">Nessun mazzo aperto. <a class="link" href="#deck">Scegline uno</a> tra i tuoi.</p>'
+      : '<p class="src">Nessun mazzo ancora. <a class="link" href="#deck">Crea il primo mazzo</a>, importa una lista o parti dal mazzo di esempio.</p>';
     const d=DL.getDeck(), v=DL.validate(), cs=d.cards.map(k=>DL.BY_KEY.get(k)), p=cs.filter(c=>c.sup==='P').length, t=cs.filter(c=>c.sup==='T').length;
     const stars=[...new Set(cs.filter(c=>c.sup==='P'&&(c.sub.includes('ex')||c.sub.includes('Stage 2'))).map(c=>c.name))].slice(0,3);
     return `<div style="display:flex;align-items:center;gap:8px"><b style="font-family:var(--display);font-size:20px">${esc(d.name)}</b><span class="status ${v.issues.length?'bad':'ok'}" style="margin-left:auto">${v.issues.length?v.issues.length+' problemi':'Legale'}</span></div>
