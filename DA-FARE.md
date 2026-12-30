@@ -7,7 +7,7 @@ Quando un punto si chiude, lo si sposta in fondo tra i **Fatti**, con la data. G
 **da fare**, **in corso**, **in pausa** (fermo per scelta), **da valutare** (idea messa da parte, da riprendere solo se serve), **serve una prova** (pronto, manca un test sul telefono o
 una partita), **da decidere**.
 
-Ultimo aggiornamento: 2026-12-26
+Ultimo aggiornamento: 2026-12-30
 
 ## Poke Report
 
@@ -22,7 +22,7 @@ Idee messe da parte: da riprendere solo se servono davvero.
 
 | # | Cosa | Stato | Note |
 |---|---|---|---|
-| 17 | **Storico delle versioni del mazzo.** Ogni modifica alla lista diventa una versione, ognuna con il suo record, per vedere se il cambio di due carte ha aiutato davvero. | da valutare | Idea dalla ricerca del 19/12 (DeckSequence). Prossimo passo: decidere quando una modifica diventa una versione nuova (a ogni salvataggio o solo quando lo scegli tu) e una bozza. |
+| 17 | **Storico delle versioni del mazzo.** Ogni modifica alla lista diventa una versione, ognuna con il suo record, per vedere se il cambio di due carte ha aiutato davvero. | da valutare | Idea dalla ricerca del 19/12 (DeckSequence). Prossimo passo: decidere quando una modifica diventa una versione nuova (a ogni salvataggio, oppure solo quando lo scegli tu: consigliata la seconda), poi una bozza. |
 
 ## Simulatore e bot
 
@@ -34,10 +34,17 @@ Di nuovo in corso: il bot migliora con i registri annotati delle partite.
 | 9 | **Piano di Dragapult**, il prossimo archetipo (è il mazzo più giocato). | in corso | Il 20/12 dal registro annotato contro Zoroark: l'ultimo Drakloak resta Drakloak (Recon Directive) finché c'è un Dragapult ex e lui non ha Energie (81,3% → 81,9% contro i mazzi top). Il 16/12 pubblicato in versione "in sviluppo", con un gioco tutto suo: prima due o tre linee di Dreepy, Fire e Psychic sulle linee (il tipo che manca per Phantom Dive), Darkness solo su Munkidori, Risky Ruins solo dopo aver messo i nostri Base in panchina, Ultra Ball mai a costo della linea, Budew attivo all'inizio, sempre per primo. Contro gli 8 mazzi top: livello 1 dal 73% al 78%, intermedio dal 71% al 73%. Il 17/12 il primo Phantom Dive passa dal turno 9 al 7: a pari KO sceglie Phantom Dive invece di Jet Headbutt, e un attivo che non può ritirarsi (Fezandipiti ex dall'inizio) prende l'Energia per lasciare il posto a Dragapult ex carico; vittorie invariate (livello 1 83%, intermedio 71%). Resta il limite delle Energie (8 più Crispin). Prossimo passo: le note dei registri delle partite contro il bot. |
 | 10 | **Zoroark: chi mandare KO e quando, in base ai premi** (per esempio Drakloak adesso con Shred e Dragapult ex il turno dopo). | in corso | Il 20/12 dal registro annotato contro Dragapult: niente KO da 1 premio che regala Unfair Stamp mentre uno Zoroark ex è pronto per il KO su un Pokémon ex il turno dopo (Itchy Pollen al suo posto). Effetto misurato quasi nullo (68% → 68%). Prima: Da fare dopo altre partite di prova: la preparazione su più turni nel simulatore non ha dato miglioramenti misurabili. Il 20/12 dal secondo registro: con tre Energie Oscurità in mano Ultra Ball scartava Judge e l'altra Ultra Ball; ora la terza Energia è la prima da scartare (contro Dragapult 36% → 39%). Servono altri registri annotati, meglio se di partite perse contro Dragapult. |
 | 11 | **Partite condivise con il gruppo.** Salvare una partita con le note e farla rivedere agli amici mossa per mossa. | serve una prova | Pubblicato il 17/12 (sito e simulatore): Condividi dal menu ⋯ del simulatore, sezione Partite nel Gruppo, modalità rivedi con commenti su ogni mossa, Gioca da qui, notifiche per partite nuove e commenti. Supabase pronto (tabelle, funzione push, due Database Webhooks). Il 23/12 corretti i nomi: chi guarda una partita contro il bot legge il nome dell'autore, non "Tu" (vale anche per le partite già condivise). Prossimo passo: una prova con un amico del gruppo, notifiche comprese. |
+| 21 | **Scelte degli effetti sul tavolo.** Il seguito di “carta, poi bersaglio”: quando un effetto chiede un Pokémon (per esempio Boss's Orders) o serve il nuovo attivo dopo un KO, toccarlo direttamente sul tavolo invece che in un elenco. | da fare | Prossimo passo: una bozza. |
+| 22 | **Nomi coperti sui telefoni stretti.** A 320 px, in partita, i contatori di mano, mazzo e scarti coprono il nome dei giocatori e del mazzo. | da fare | Prossimo passo: una bozza (ritocco piccolo). |
+| 23 | **Nuovi gesti sull'app Android vera.** Pressione lunga su una carta della mano (si apre il testo, senza il menu del telefono) e tasto Indietro (rimette giù la carta alzata, chiude i fogli). | serve una prova | Provati solo in un browser che simula il telefono. Prossimo passo: una partita sul telefono. |
 | 12 | **Carte nuove.** Le carte nuove vanno rese automatiche quando entrano nelle liste del meta. | in pausa | Il prossimo set, Mega Evolution: Flowing Fists, esce il 6/2/2027: le sue carte si aggiungono quando entrano nelle liste. Quando una carta non funziona come dovrebbe, segnalarla (registro o "Segnala un problema"). |
 
 ## Fatti
 
+- 2026-12-30 · Simulatore, il bot più semplice da giocare (piano in cinque passi, tutti pubblicati): foglio del Pokémon e menu ⋯ più corti; partenza veloce con gli ultimi mazzi usati, mazzo a sorpresa e nuova fine partita; carte giocabili con il bordo verde e "Fine turno" giallo quando non resta altro da fare; riassunto del turno del bot con "Rivedi" mossa per mossa; "carta, poi bersaglio" (un tocco alza la carta e illumina dove può andare, il secondo la gioca).
+- 2026-12-30 · Simulatore, scelta dei mazzi: "Vedi la lista" mostra ogni mazzo in immagini prima di giocare; "Liste famose" ha i primi 8 degli ultimi 8 grandi tornei, con la ricerca, e segue da sola i tornei del sito.
+- 2026-12-30 · Sito: novità "Contro il bot si gioca in due tocchi" (popup alla prossima visita ed elenco delle novità).
+- 2026-12-30 · Sito, voci del riepilogo del mattino: senza mazzi salvati la Home invita a creare il primo invece di mostrare quello di esempio; nelle notizie "Caos Nascente" sempre con il nome italiano; su telefono i link della Home, del glossario e di Limitless hanno un'area di tocco di 40 px.
 - 2026-12-26 · Simulatore: Indietro ed Esc non bloccano più la partita quando una carta chiede una scelta; nel foglio c'è "Torna indietro" per annullare la mossa; i tocchi ripetuti non scrivono più righe doppie nel registro. (Il tasto Indietro è ancora da provare sull'app Android vera.)
 - 2026-12-26 · Sito e simulatore, ritocchi: "Benvenuto" e novità non si aprono più una dopo l'altra, ✕ delle finestre rotonda, nomi lunghi dei mazzi interi in Home, "tocca a te" su una riga (dal 30/12 anche con uno Stadio in gioco), testi piccoli più scuri nel tema chiaro.
 - 2026-12-25 · Sito: leggera nevicata sull'animazione di apertura, dall'8 dicembre al 6 gennaio (si accende e si spegne da sola ogni anno).
