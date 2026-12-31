@@ -7,7 +7,7 @@ Quando un punto si chiude, lo si sposta in fondo tra i **Fatti**, con la data. G
 **da fare**, **in corso**, **in pausa** (fermo per scelta), **da valutare** (idea messa da parte, da riprendere solo se serve), **serve una prova** (pronto, manca un test sul telefono o
 una partita), **da decidere**.
 
-Ultimo aggiornamento: 2026-12-30
+Ultimo aggiornamento: 2026-12-31
 
 ## Poke Report
 
@@ -39,6 +39,8 @@ Di nuovo in corso: il bot migliora con i registri annotati delle partite.
 
 ## Fatti
 
+- 2026-12-31 · Simulatore, riassunto del turno del bot: i KO si vedono anche contro il livello Base (nomi di due parole, come "Prof. Oak"); niente effetti su un Pokémon appena andato KO; sugli schermi bassi solo l'attacco e gli effetti che ti riguardano, con "Tutto" per il resto.
+- 2026-12-31 · Sito e simulatore, altre voci del riepilogo del mattino: le quote dei mazzi dicono che cosa misurano (punti nei grandi tornei in Home, tornei online nel simulatore); a fine partita il pulsante si chiama "Riepilogo"; nome dello Stadio intero sui telefoni; "Piano in sviluppo" più leggibile; "Bordo tratteggiato: mancano Energie"; contatori e premi con un'area di tocco di 40 px.
 - 2026-12-30 · Simulatore, Phantom Dive sul tavolo (punto 24): un tocco sul Pokémon mette un segnalino, con il danno aggiunto e "KO" quando basta; "Togli" leva l'ultimo. Lo stesso gesto vale per le Energie da distribuire, e dice quale Energia si sta dando.
 - 2026-12-30 · Simulatore, scelte sul tavolo (punto 21): quando un effetto chiede un Pokémon (Boss's Orders, Crispin…) o serve il nuovo attivo dopo un KO, lo si tocca sul tavolo; "Elenco" apre la lista con i PS. Una partita riaperta sul nuovo attivo da scegliere non sembra più bloccata. Resta nel foglio la scelta di carte (per esempio l'Energia da togliere con Crushing Hammer).
 - 2026-12-30 · Simulatore, telefoni stretti (punto 22): fino a 430 px i nomi di giocatori e mazzi non finiscono più sotto i contatori.
