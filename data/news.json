@@ -1,6 +1,14 @@
 [
  {
   "date": "2026-12",
+  "cat": "Annunci",
+  "title": "CoroCoro Ichiban! chiude dopo 22 anni",
+  "summary": "La rivista giapponese CoroCoro Ichiban!, nata nel 2005, uscirà per l'ultima volta il 19 febbraio 2027. Negli anni ha distribuito circa 50 carte promo Pokémon, l'ultima nel 2025; la rivista principale CoroCoro continua.",
+  "source": "PokéBeach",
+  "url": "https://www.pokebeach.com/2026/12/corocoro-ichiban-magazine-to-end-publication-after-22-years"
+ },
+ {
+  "date": "2026-12",
   "cat": "Espansioni",
   "title": "Set speciale in inglese il 3 aprile",
   "summary": "Secondo PokéBeach, sabato 3 aprile esce un set speciale in inglese, ancora senza nome, che dovrebbe chiudere la serie Megaevoluzione e basarsi sul giapponese MEGA x MEGA Parade. Le buste si troveranno solo dentro prodotti speciali, come Elite Trainer Box e blister.",
@@ -150,13 +158,5 @@
   "summary": "Vinícius Fernandez vince i Campionati Internazionali Latinoamericani di San Paolo (2.646 giocatori) con Zoroark; secondo Damian Fernandez Urroz con Talonflame/Dusknoir. Dragapult piazza cinque mazzi in top 8.",
   "source": "Limitless",
   "url": "https://limitlesstcg.com/tournaments/574"
- },
- {
-  "date": "2026-11",
-  "cat": "Annunci",
-  "title": "Cina: 30 carte di Pikachu in oro puro",
-  "summary": "Pokémon China ha presentato 30 carte di Pikachu in oro puro per celebrare il 30° anniversario del GCC. Sono pezzi da esposizione e non è prevista la vendita.",
-  "source": "PokéBeach",
-  "url": "https://www.pokebeach.com/2026/11/pokemon-china-unveils-30-pure-gold-pikachu-cards-for-30th-anniversary-celebration"
  }
 ]
