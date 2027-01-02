@@ -23,7 +23,8 @@ const archS = (name, icons, url) => `<span class="arch">${sprites(icons,name)}${
 const iconKey = icons => (icons||[]).slice().sort().join('+');
 const ONLINE = new Map((RECO_M.archetypes||[]).map(a=>[iconKey(a.icons), a]));
 function usageTrend(icons){
-  const a=ONLINE.get(iconKey(icons)); if(!a || a.sharePrev==null || a.players<30) return '';
+  // without data, an empty space as wide as the arrow: the ranks stay in line
+  const a=ONLINE.get(iconKey(icons)); if(!a || a.sharePrev==null || a.players<30) return '<span class="utr"></span>';
   const d=a.share7-a.sharePrev, t=`Tornei online: ${pct(a.sharePrev,1)} → ${pct(a.share7,1)}`;
   if(Math.abs(d) < .005) return `<span class="utr flat" title="${t}">–</span>`;
   return `<span class="utr ${d>0?'up':'down'}" title="${t}">${d>0?'↗':'↘'}</span>`;
